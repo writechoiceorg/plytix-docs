@@ -8,10 +8,12 @@ The tracking script is wired in `app/layout.tsx`. It renders only when
 
 ## Current configuration
 
-Plytix shared the live portal's tracking code on 2026-11-23:
+Plytix shared the live portal's tracking code on 2026-11-23. On 2026-12-01
+Plytix asked to drop its `data-host-url="https://docs.plytix.com"` override
+(FB-067), so the site renders:
 
 ```html
-<script defer src="https://cloud.umami.is/script.js" data-website-id="04bcf1a3-81f2-4814-af19-d7aa2a2cbd9c" data-host-url="https://docs.plytix.com"></script>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="04bcf1a3-81f2-4814-af19-d7aa2a2cbd9c"></script>
 ```
 
 These values are committed in `fumadocs/.env.production`, which `next build`
@@ -22,14 +24,20 @@ extra step. They're public: they appear in every page's HTML.
 |---|---|---|
 | `NEXT_PUBLIC_UMAMI_SRC` | `https://cloud.umami.is/script.js` | `src` |
 | `NEXT_PUBLIC_UMAMI_WEBSITE_ID` | `04bcf1a3-81f2-4814-af19-d7aa2a2cbd9c` | `data-website-id` |
-| `NEXT_PUBLIC_UMAMI_HOST_URL` | `https://docs.plytix.com` | `data-host-url` (optional) |
+| `NEXT_PUBLIC_UMAMI_HOST_URL` | Not set | `data-host-url` (optional) |
 
-**Open question (FB-067):** `data-host-url` makes the tracker send pageviews
-to `https://docs.plytix.com/api/send` instead of Umami Cloud directly. This
-site has no `/api/send` route, so once it serves `docs.plytix.com`, something
-must forward that path to `https://cloud.umami.is/api/send`, or pageviews are
-lost. Ask Plytix how the live portal serves it today before the cutover. Until
-then, deploys on other hosts send pageviews to the live portal's `/api/send`.
+**Don't set `NEXT_PUBLIC_UMAMI_HOST_URL` (FB-067).** With `data-host-url`,
+the tracker sends pageviews to `<data-host-url>/api/send`, and this site has no
+`/api/send` route. Plytix decided on 2026-12-01 to use Umami Cloud's default
+collection endpoint instead of adding a proxy. `app/layout.tsx` still supports
+the variable, in case a proxy is added later.
+
+**After each production deploy**, open a page on `docs.plytix.com` and confirm
+the pageview appears in Umami Cloud (Plytix's request, 2026-12-01).
+
+**Open question (FB-072):** staging and preview builds load the same
+`.env.production`, so their pageviews count toward the production website ID.
+See [Optional: scope tracking to production only](#optional-scope-tracking-to-production-only).
 
 The steps below are for setting up a new Umami Cloud website, or changing
 the values.
@@ -58,8 +66,10 @@ Update the values in `fumadocs/.env.production`:
 ```bash
 NEXT_PUBLIC_UMAMI_SRC=<the src from the tracking code>
 NEXT_PUBLIC_UMAMI_WEBSITE_ID=<the data-website-id from the tracking code>
-NEXT_PUBLIC_UMAMI_HOST_URL=<the data-host-url, if the snippet has one>
 ```
+
+Leave `NEXT_PUBLIC_UMAMI_HOST_URL` unset unless something serves
+`<host>/api/send` and forwards it to Umami Cloud.
 
 **Local dev:** `npm run dev` doesn't load `.env.production`, so local
 pageviews aren't tracked. To test the integration, put the values in a
@@ -74,11 +84,11 @@ before `npm run cf:deploy` / `npm run cf:preview` overrides the file.
 
 ## 3. Verify
 
-After deploying, open the live site and check devtools → Network for a
-request to `script.js` and a `POST` that sends the pageview. With
-`data-host-url` set, that `POST` goes to `<data-host-url>/api/send`;
-without it, to the host the script loads from. Then confirm a pageview lands in the Umami Cloud dashboard within a
-minute.
+After deploying, open a page on the live domain (`docs.plytix.com`) and check
+devtools → Network for a request to `script.js` and a `POST` that sends the
+pageview. Without `data-host-url`, that `POST` goes to the host the script
+loads from (`https://cloud.umami.is/api/send`). Then confirm the pageview
+lands in the Umami Cloud dashboard within a minute.
 
 ## Optional: scope tracking to production only
 

@@ -2,7 +2,7 @@
 
 Record of every `feedback-corrector` run: the feedback received, what our sources said, what changed on the page, and the reply sent to David. One section per page, newest run first. Open questions for Plytix live in [`feedback-flags.md`](feedback-flags.md).
 
-**Last updated:** 2026-11-24
+**Last updated:** 2026-12-01
 
 ## Index
 
@@ -22,7 +22,7 @@ Record of every `feedback-corrector` run: the feedback received, what our source
 | [Connect an AI assistant to the Plytix docs](#connect-an-ai-assistant-to-the-plytix-docs) | 1 | 2026-10-14 |
 | [Not migrated and new in V3](#not-migrated-and-new-in-v3) | 1 | 2026-10-14 |
 | [Migrating to V3](#migrating-to-v3) | 1 | 2026-10-14 |
-| [Plytix MCP](#plytix-mcp) | 8 | 2026-11-24 |
+| [Plytix MCP](#plytix-mcp) | 9 | 2026-12-01 |
 
 ---
 
@@ -1169,6 +1169,75 @@ Open questions:
 ## Plytix MCP
 
 **Page:** `fumadocs/content/docs/guides/mcp/overview.mdx` · **Page type:** Concept overview plus five child pages. Moved on 2026-11-06 from `guides/platform-mcp/` (`index.mdx`, `connect.mdx`, `capabilities-and-permissions.mdx`, `example-workflows.mdx`, `troubleshooting.mdx`, `changelog.mdx`; split into six pages on 2026-11-04) to `guides/mcp/` (`overview.mdx`, `quickstart.mdx`, `tools.mdx`, and the same last three), served at `/mcp/**`.
+
+### Run 2026-12-01
+
+**Feedback from:** David, written answers to our six questions of 24 Nov 2026 (attribute definitions, Umami, asset URLs, Dev access, MCP clients, Other MCP clients and ChatGPT). Cross-page run, logged here: also touches Export your full catalog (`exporting-your-full-catalog.mdx`, How-to), the assets overlay, and Endpoint mapping (flag only). He also asked for "a direct link to each MCP client's setup" to share with beta users.
+**Approved by the user:** all (F2a, F2b, F3a, F3b, F3c, F5/F6 FLAG comment, F7).
+
+#### Feedback items
+
+| # | Feedback (short) | Type | Location | Verdict | Outcome |
+|---|---|---|---|---|---|
+| F1 | Hold the `/product-attribute-definitions` rename until Core confirms the item routes and shares the updated spec | Scope | Endpoint mapping, 12 reference pages, overlays | Supported | Not changed (held), FB-065 |
+| F2 | Remove `data-host-url`; keep the Cloud script and website ID; confirm a pageview after deploy | Scope | `fumadocs/.env.production` line 8; `UMAMI-SETUP.md` | Supported | Applied; post-deploy check is a follow-up |
+| F3 | Keep using the URL from the asset lookup or search; don't call it permanent; replacing keeps the URL, renaming changes it | Factual | Export your full catalog, Download the asset files step 2 (line 125); assets overlay | Supported (help center `rename-a-file.md` line 26, `replace-a-file.md` line 11) | Applied |
+| F4 | Send the timestamp of one failed key exchange and the Dev account name by DM | Question | n/a | n/a | Retested: `401` at 2026-12-01 16:58:30 UTC; DM drafted |
+| F5 | No beta setup steps or screenshots for Codex, Cursor, VS Code; two Perplexity clients, no info; wants a direct link per client | Question | Quickstart | Already aligned (anchors and jump list) | FLAG comment updated; links in reply |
+| F6 | Other MCP clients: direct remote connection only, no `mcp-remote` | Scope | Quickstart, Other MCP clients | Already aligned | No change |
+| F7 | ChatGPT: show setup on the web and mention the workspace permissions required | Scope | Quickstart, ChatGPT prerequisites (line 135) | Supported (developers.openai.com/api/docs/guides/custom-mcp-server, read 2026-12-01) | Applied |
+
+#### Applied changes
+
+| # | Change made | Source |
+|---|---|---|
+| F2a | `NEXT_PUBLIC_UMAMI_HOST_URL=https://docs.plytix.com` removed from `fumadocs/.env.production`, with a comment pointing to FB-067. `app/layout.tsx` unchanged (it omits the attribute when the variable is unset) | David, answer 2 |
+| F2b | `UMAMI-SETUP.md`: snippet without `data-host-url`, table shows "Not set", the FB-067 open question replaced by the decision, a post-deploy check, and the staging question (FB-072); step 2 says to leave the variable unset; step 3 expects the `POST` at `https://cloud.umami.is/api/send` | David, answer 2 |
+| F3a | Export your full catalog, step 2 adds: "Read `url` from Get an asset or Search assets each time you export, rather than reusing an address you saved earlier. Renaming an asset changes its `url`, while replacing its file keeps it." | David, answer 3; `materials/help-center/rename-a-file.md` → "The URL of the asset will also update to match the asset's new name."; `replace-a-file.md` → "will keep its name, URL, and link to any products" |
+| F3b | `overlays/schemas/assets.yaml`, `AssetOutputDto.url`: "Address of the file. Renaming the asset changes it; replacing the file keeps it. Request it without your access token, …". `npm run api:build` run; `openapi.json` changed on that line only | Same as F3a |
+| F3c | Export guide FLAG comment: rename/replace answer recorded; still open: expiry and expanded `assets` | David, answer 3 |
+| F5/F6 | Quickstart FLAG comment records David's 1 Dec answers (no beta materials, Perplexity unconfirmed, no `mcp-remote`, ChatGPT on the web) | David, answers 5 and 6 |
+| F7 | ChatGPT prerequisites now: "ChatGPT on the web, on a plan and workspace that allow custom MCP servers. Your workspace's permissions and security restrictions, including Lockdown, control whether you can add and use a custom MCP server. If you don't see **Add custom MCP server**, ask your workspace admin to check these settings. For plan details, see OpenAI's guide linked at the end of this section." The unsourced "only admins and owners" sentence is removed | OpenAI guide → "Access: Use ChatGPT on the web. Workspace permissions and security restrictions, including Lockdown, apply to adding and using custom MCP servers." |
+
+#### Not changed
+
+- **F1:** held at David's request; the docs keep `/api/v3/product-attributes`.
+- **F4:** not a docs change. Key exchange retested on 2026-12-01: `POST https://auth.dev.plytix.com/auth/api/get-token` → `401 "Bad api_key or api_password: Query did not throw any results"` at 16:58:30 UTC (13:58:30 UTC−3), account "David's Dev Account" (`6a38f5a5b22478f30bfd755c`, user `TestDH`).
+- **F5, F6:** already aligned.
+
+#### Flags
+
+Resolved: FB-067, FB-070, FB-071 · Updated (still open): FB-065, FB-066, FB-068, FB-069 · Added: FB-072 (details in [`feedback-flags.md`](feedback-flags.md))
+
+#### Follow-ups on other pages
+
+- After the production deploy: open a page on `docs.plytix.com` and confirm the pageview appears in Umami Cloud.
+- Earlier follow-ups from the 2026-11-24 run (card text on `overview.mdx` and `troubleshooting.mdx`, `tools.mdx` line 49) are still open.
+
+#### Reply to David
+
+```text
+Thanks, David. Here's what I changed based on your answers:
+
+1. Attribute definitions: on hold. The docs keep /api/v3/product-attributes until you've confirmed the item routes with Core and shared the updated spec.
+2. Umami: data-host-url is removed. The site keeps the Umami Cloud script and the same website ID, so pageviews go to Umami's default endpoint. After the next production deploy, I'll open a page on docs.plytix.com and confirm the pageview shows up in Umami.
+3. Asset URLs: the export guide still uses the url from Get an asset or Search assets and doesn't call it permanent. It now tells readers to read url each time they export, because renaming an asset changes it and replacing the file keeps it. The same note is on the url field in the API reference.
+4. Dev access: I'll send you the timestamp and account name by DM.
+5. MCP clients: no changes for now. We'll test each client section against production ourselves. Direct links to each client's setup:
+   - Claude Desktop: https://docs.plytix.com/mcp/quickstart#claude-desktop
+   - Claude Code: https://docs.plytix.com/mcp/quickstart#claude-code
+   - Microsoft Copilot Studio: https://docs.plytix.com/mcp/quickstart#microsoft-copilot-studio
+   - ChatGPT: https://docs.plytix.com/mcp/quickstart#chatgpt
+   - Codex: https://docs.plytix.com/mcp/quickstart#codex
+   - Cursor: https://docs.plytix.com/mcp/quickstart#cursor
+   - Perplexity: https://docs.plytix.com/mcp/quickstart#perplexity
+   - VS Code: https://docs.plytix.com/mcp/quickstart#vs-code
+   - Other MCP clients: https://docs.plytix.com/mcp/quickstart#other-mcp-clients
+6. Other MCP clients and ChatGPT: Other MCP clients already covers only the direct remote connection, without mcp-remote. The ChatGPT section covers the web, and its prerequisites now say that workspace permissions and security restrictions, including Lockdown, control who can add a custom MCP server. If the option is missing, readers are told to ask their workspace admin.
+
+Open question:
+- Staging and preview builds use the same Umami website ID, so their pageviews count with production. Should we limit tracking to docs.plytix.com?
+```
 
 ### Run 2026-11-24
 

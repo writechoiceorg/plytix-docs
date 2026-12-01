@@ -122,12 +122,12 @@ An asset record includes `url`, the address of the file itself. To download the 
 
 2. **Download each file from its `url`.**
 
-   Request the `url` without your token: it's a file address, not an API endpoint, so don't send the `Authorization` header to it. Save each file under its `filename`.
+   Request the `url` without your token: it's a file address, not an API endpoint, so don't send the `Authorization` header to it. Save each file under its `filename`. Read `url` from Get an asset or Search assets each time you export, rather than reusing an address you saved earlier. Renaming an asset changes its `url`, while replacing its file keeps it.
 
 These asset requests count against the same [rate limits](/reference/v3/rate-limits) as the product pages, so pace them too. The V1 API returns the same asset IDs and the same `url`, so an integration that already reads assets through V1 can keep doing so.
 
 {/* FLAG (open):
-  ASSET-25, FB-066. Plytix confirmed on Dev (2026-11-23) that V3 Get an asset and Search assets return `url`, that V1 returns the same ID and `url`, and that the file downloads without a token (a 16-byte range request returned `206` with JPEG bytes). The 2026-10-19 spec doesn't declare `url` on `AssetOutputDto` (added by overlay). Still open: is `url` permanent or does it expire, and do a product's expanded `assets` include it? Not tested by us: the Dev key exchange now returns `401`.
+  ASSET-25, FB-066. Plytix confirmed on Dev (2026-11-23) that V3 Get an asset and Search assets return `url`, that V1 returns the same ID and `url`, and that the file downloads without a token (a 16-byte range request returned `206` with JPEG bytes). The 2026-10-19 spec doesn't declare `url` on `AssetOutputDto` (added by overlay). 2026-12-01: Plytix asks us to keep using the `url` from the asset lookup or search and not to call it permanent; renaming an asset changes it and replacing the file keeps it (help center: rename-a-file, replace-a-file). Still open: does `url` expire, and do a product's expanded `assets` include it? Not tested by us: the Dev key exchange still returns `401` (2026-12-01).
 */}
 
 ## Export by ID instead of page number
