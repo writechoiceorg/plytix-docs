@@ -120,3 +120,23 @@ Written from the spec, the audit's own Dev results, or earlier captures, not rep
 | Remove one asset from a gallery: `PATCH .../attributes/<gallery>` with `[A, C]` on a gallery holding `[A, B, C]` leaves `[A, C]` in that order, and `B` leaves `assets` | `guides/safely-removing-categories-assets-or-relationships.mdx` (NEW-001) | |
 | Filter table for a never-set, a cleared and a filled text attribute: `[!exists]`, `[exists]`, `[length]=0`, `[null]` | `guides/migrating-to-v3/filter-operators.mdx` (STG-007) | PROD-20 |
 
+## December 3 spec and supplements (2026-12-04)
+
+Written from the 2026-12-03 spec, the Product Bulk, Bulk Jobs, and Accounts supplements, the Dev appendix (`materials/api-references/v3-reference/2026-12-03/plytix-api-v3-writechoice-appendix.md`), and the Access Model, not replayed by us. Replay them on the beta build (D19) with an account manager token and a regular member token.
+
+| Check | Overlay or page | Closes |
+|---|---|---|
+| PATCH on every resource returns `200` with the updated record in `data` (appendix: products only); DELETE still `204` | `ops/*.yaml` | |
+| Product link: `POST /products/{id or SKU}/-/link/product-categorizations/product_category_id/{id}` with no body and with `{"order": 1}` → `201` (what's in `data`?); again → `409`?; GET and PATCH `{"order": 2}` → `200`; DELETE → `204`, then GET → `404`? | `ops/products.yaml`, `00-fixes.yaml` | LINK-1 |
+| Family link: POST with no body (`no_level`) and with `{"level": "parent_level"}` → `201`; again → `409`?; a system attribute; PATCH `level` → `200`, or `403` without automatic inheritance; DELETE → `204`. A GET right after may lag (appendix) | `ops/family-attributes.yaml`, `00-fixes.yaml` | LINK-1, ATTR-31 |
+| Group link: POST with and without `order` → `201`; PATCH `order` → `200`; DELETE → `204`; `_fields=product-attribute-groupings.*` on the group lists the attribute with its `order` | `ops/product-attribute-groups.yaml` | LINK-1, GRP-24 |
+| `_fields=product-family-attributes.*` on a family and on an attribute definition; `_fields=product-categorizations.*` on a product | `ops/product-families.yaml`, `ops/product-attributes.yaml`, `ops/products.yaml` | FAM-23 |
+| `POST /assets` with `downloaded_from` → `201`; with `url` (still accepted?); with neither → `422` (new message) | `ops/assets.yaml`, `schemas/assets.yaml` | ASSET-26 |
+| `PATCH /products/{id}` with a new `sku` → `200`; with a SKU in use → `409`; `sku: null` → `422` | `ops/products.yaml`, `schemas/products.yaml` | PROD-22, PROD-13 |
+| `POST /product-attribute-groups` with `order` | `schemas/product-attribute-groups.yaml` | GRP-25 |
+| Bulk create, whole-product update, and delete (`/api/v3/-/bulk/products`) → `202` with `data.bulk_job_id`; an unknown SKU in the update → `422`, no job, other products unchanged (appendix saw this on the field-path route); a reused `external_reference` → rejected (status?) | `ops/bulk.yaml`, `guides/updating-products-in-bulk.mdx` | BULK-1, BULK-3 |
+| `GET /api/v3/-/bulk/-/jobs/{id}`: states while running, no `summary` until done; `success` with `failed` > 0; `_fields=id&_fields=state&_fields=data&_fields=logs.*` returns one `error` log per failed product | `ops/bulk.yaml`, bulk guide | BULK-2 |
+| `GET /api/v3/-/auth-context` with any token → `200` (user, membership, account, `scopes`); no token → `401` body | `ops/accounts.yaml`, `00-fixes.yaml` | ACCT-1, ACCT-4 |
+| `GET /api/v3/users`, `/users/{id}`, `/memberships`, `/memberships/{id}`: account manager → `200` (with `_fields=membership.*` and `_fields=user.*`); regular member → `403` body; unknown ID → `404` | `ops/accounts.yaml` | ACCT-2, ACCT-3, ERR-1 |
+
+The two Phase 3 rows above about "Newly public `POST /products/{id}/categories`" and "Newly public `POST /product-attributes/{id}/groups`" are superseded: those routes are gone from the 2026-12-03 spec.

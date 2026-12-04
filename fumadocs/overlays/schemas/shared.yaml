@@ -9,9 +9,3 @@ actions:
     description: spec docstring ("Failure -> errors is set, data is an empty list"), Q#18
     update:
       description: The response envelope. On success, `data` holds the result (a list for searches). On failure, `errors` lists what went wrong and `data` is an empty list.
-  - target: $.components.schemas.CategoryBaseOutputDto.properties.path
-    remove: true
-  - target: $.components.schemas.CategoryBaseOutputDto.properties.slug
-    remove: true
-  - target: $.components.schemas.CategoryBaseOutputDto.properties.n_children
-    remove: true

@@ -6,6 +6,7 @@
 # Q#84, Q#91, Q#113, Q#116), bruno-collection/14-Relationships/ (captures
 # 2026-09-15 to 2026-09-22), the data model guide (intent).
 #
+# (2026-12-04: superseded. The 2026-12-03 spec returns 200 with the record in data on every PATCH.)
 # - PATCH success is documented as 204 from the spec plus Q#84/Q#116; the only
 #   relationship capture (2026-09-15) predates that change and shows 200 (VERIFY.md).
 # - The field routes were never tested except the GET discovery 400; PATCH and

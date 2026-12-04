@@ -22,36 +22,14 @@ actions:
       examples:
         - Mugs
 
-  # --- fields Plytix's 16 Oct 2026 handoff excludes from the public model -----------
-  # Create input: attributes, parent_attributes and variant_attributes are excluded
-  # (attributes are assigned through family_attributes), so AttributeRefInputDto,
-  # used only by them, goes too. Output: account and counters. The live API still
-  # accepts and returns them (QUESTIONS.md OAS-26). 2026-10-22.
-  - target: $.components.schemas.ProductFamilyCreateInputDto.properties.attributes
-    remove: true
-  - target: $.components.schemas.ProductFamilyCreateInputDto.properties.parent_attributes
-    remove: true
-  - target: $.components.schemas.ProductFamilyCreateInputDto.properties.variant_attributes
-    remove: true
-  - target: $.components.schemas.AttributeRefInputDto
-    remove: true
-  - target: $.components.schemas.ProductFamilyOutputDto.properties.total_products
-    remove: true
-  - target: $.components.schemas.ProductFamilyOutputDto.properties.total_attributes
-    remove: true
-  - target: $.components.schemas.ProductFamilyOutputDto.properties.total_models
-    remove: true
-  - target: $.components.schemas.ProductFamilyCreateOutputDto.properties.total_products
-    remove: true
-  - target: $.components.schemas.ProductFamilyCreateOutputDto.properties.total_attributes
-    remove: true
-  - target: $.components.schemas.ProductFamilyCreateOutputDto.properties.total_models
-    remove: true
-  # --- output: family_attributes (16 Oct handoff: expandable with _fields) ----------
-  - target: $.components.schemas.ProductFamilyOutputDto.properties.family_attributes
-    description: 16 Oct handoff (expandable); spec "_fields=family_attributes.*"; never tested live (FAM-23, VERIFY.md)
+  # The create input's attributes, parent_attributes and variant_attributes, and the
+  # output counters, were removed here from 2026-10-22 (16 Oct handoff, OAS-26).
+  # The December 3 spec drops them upstream, so those actions went on 2026-12-04.
+  # --- output: product-family-attributes (December 3 spec; was family_attributes) ---
+  - target: $.components.schemas.ProductFamilyOutputDto.properties['product-family-attributes']
+    description: December 3 spec ("_fields=product-family-attributes.*", replaces family_attributes); never tested live (FAM-23, VERIFY.md)
     update:
-      description: The family's attribute links, each with the attribute and its `level`. Returned only when you name `family_attributes` in `_fields`. To list them on their own, use [List a product family's attributes](/reference/v3/family-attributes/list-family-attributes).
+      description: The family's attribute links, each with the attribute's ID and its `level`. Returned only when you name `product-family-attributes.*` in `_fields`. To read one link, use [Get a product family attribute](/reference/v3/family-attributes/get-family-attribute).
 
   # --- update body ---------------------------------------------------------------
   - target: $.components.schemas.ProductFamilyUpdateInputDto

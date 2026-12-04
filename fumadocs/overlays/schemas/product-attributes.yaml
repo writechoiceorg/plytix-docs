@@ -83,10 +83,6 @@ actions:
     description: spec discriminator; ProductAttributeUpdateInputDto docstring
     update:
       description: Attribute type. Must be `DateAttribute` for this body, and can't be changed later.
-  - target: $.components.schemas.DateAttributeCreateInputDto.properties.include_time
-    description: Create Text Attribute.bru type table (2026-09-07)
-    update:
-      description: Whether values include a time as well as a date. Defaults to `false`.
   - target: $.components.schemas.DecimalAttributeCreateInputDto
     update:
       title: Decimal
@@ -474,9 +470,6 @@ actions:
     description: spec AttributeType enum vs create oneOf (13 types, Q#110); see ATTR-21
     update:
       description: Attribute type. One of the 13 types in the create body, from `TextAttribute` to `CompletenessAttribute`. Responses can also show `MultilineAttribute` and `ProductAttribute`.
-  - target: $.components.schemas.AttributeStatus
-    update:
-      description: "Status of the attribute: `ACTIVE` or `DELETED`."
   - target: $.components.schemas.ProductAttributeUpdateInputDto
     description: Rewritten 2026-10-20 from the migrated docstring (upstream description); Q#66, Q#104
     update:
@@ -494,9 +487,6 @@ actions:
       description: "Text and multiline text attributes: maximum number of characters a value can hold. At least `10`."
       examples:
         - 100
-  - target: $.components.schemas.ProductAttributeUpdateInputDto.properties.include_time
-    update:
-      description: "Date attributes: whether values include a time as well as a date."
   - target: $.components.schemas.ProductAttributeUpdateInputDto.properties.options
     update:
       description: "Dropdown and multi-select attributes: the values products can choose from."
@@ -520,9 +510,3 @@ actions:
   - target: $.components.schemas.ProductAttributeUpdateInputDto.properties.formula_str
     update:
       description: "Formula attributes: the formula, written as text."
-  - target: $.components.schemas.FormulaAttributeCreateInputDto.properties.formula
-    remove: true
-  - target: $.components.schemas.FormulaAttributeCreateOutputDto.properties.formula
-    remove: true
-  - target: $.components.schemas.FormulaAttributeGetOutputDto.properties.formula
-    remove: true

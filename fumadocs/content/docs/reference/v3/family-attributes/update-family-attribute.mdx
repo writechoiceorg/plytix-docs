@@ -5,16 +5,20 @@ _openapi:
   preload:
     - ./openapi.json
   method: PATCH
-  path: "/api/v3/product-families/{product_family_id}/attributes/{attribute_id}"
+  path: "/api/v3/product-families/{product_family_id}/-/link/product-family-attributes/product_attribute_definition_id/{attribute_identifier}"
   webhook: false
   toc: []
   structuredData:
     headings: []
     contents:
       - content: >-
-          Changes the `level` of an attribute's link to the product family. Send
-          the new level, for example `{"level": "variant_level"}`. A successful
-          change returns `204` with an empty body.
+          Changes the inheritance `level` of an attribute in the product family.
+          Send the new level, such as `{"level": "variant_level"}`. A successful
+          change returns `200`.
+
+
+          Only `level` can change. The family and the attribute stay as they
+          are.
 
 
           Changing a level needs automatic inheritance on your account. Without
@@ -34,7 +38,7 @@ export default function Layout(props) {
   return (
     <>
       {props.children}
-      <Comp document="./openapi.json" operations={[{"path":"/api/v3/product-families/{product_family_id}/attributes/{attribute_id}","method":"patch"}]} showDescription preloaded={props.preloaded} />
+      <Comp document="./openapi.json" operations={[{"path":"/api/v3/product-families/{product_family_id}/-/link/product-family-attributes/product_attribute_definition_id/{attribute_identifier}","method":"patch"}]} showDescription preloaded={props.preloaded} />
     </>
   );
 }

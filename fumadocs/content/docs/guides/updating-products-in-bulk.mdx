@@ -1,0 +1,266 @@
+---
+title: "Update products in bulk and check the results"
+description: "Send a batch of product updates, creates, or deletes with the V3 API, then read the bulk job to see which products changed and which failed."
+---
+
+import { DocumentEditRegular, TaskListLtrRegular } from '@/components/icons';
+
+Change many products with one request instead of one request per product: send a batch to the V3 bulk endpoints, then check the bulk job that processes it. This guide covers updating products in bulk, how creating and deleting differ, and how to tell which products failed. Bulk requests are asynchronous. A bulk request returns `202 Accepted` with a job ID in `data.bulk_job_id`, which means Plytix accepted the batch, not that the products changed. You read the outcome from the job with [Get a bulk job](/reference/v3/bulk/get-bulk-job). A job can finish with `state` set to `success` even when some products in it failed, so always read the counts in `data.data.summary` as well. A batch with a problem Plytix finds before it starts the job, such as an unknown SKU, is rejected with `422` and changes nothing. All requests use the V3 API at `https://pim.plytix.com/api/v3` with your access token as a bearer token. Each item in a batch takes the same fields as the single-product request, so read [Update and delete records](/reference/v3/updates-and-deletes) before you send a batch that changes `attributes`.
+
+{/* FLAG (open):
+  Sources: Plytix's Product Bulk and Bulk Jobs specs and the Dev-verified appendix (`materials/api-references/v3-reference/2026-12-03/`), plus Plytix's illustrative partial-failure example in the same folder. Open questions for David (D8-D11 in `materials/project-references/brief/2026-12-04-david-december-update.md`):
+  - The update example uses the whole-product bulk update, `PATCH /api/v3/-/bulk/products` with `{"id", "patch": {...}}` items. The update verified in Dev used the field path, `PATCH /api/v3/-/bulk/products/label` with a bare value per item, which is the `/{path}` route held for review (D14). Confirm the whole-product form behaves the same, and whether the field-path form should be documented.
+  - Final job states: Plytix's example names `success`, `failed`, and `cancelled`. The spec lists 15 states, including `skipped`. Which ones are final, and how often should a client check a job?
+  - The `422` body for an unknown SKU wasn't captured. Does the same check apply to create (an SKU that already exists) and delete (an unknown ID)?
+  - `data.data.summary` is untyped in the spec; its keys come from Plytix's example. The number of logs per job is capped: what's the cap?
+  - Which access token permissions bulk requests and the job lookup need, the largest batch accepted, and how bulk requests count toward the V3 rate limits (David: don't assume each request counts as one).
+  - Whether a patch that names `attributes` replaces the whole map, as the single-product PATCH does.
+  - The `webhook` field ("Where the process manager reports the job when it ends") isn't covered: the report's format isn't documented.
+  The MCP bulk workflow is documented separately (D8).
+*/}
+
+## Prerequisites
+
+Before you start, make sure you have the following:
+
+- A V3 access token with **Write** access to products, created in the **API v3** tab of your account settings. See [Authentication](/reference/v3/authentication).
+- The products you want to change, identified by product ID or SKU.
+- A test product or test account to try your first batch on, since a batch can change many products at once.
+
+## Submit a batch and read the outcome
+
+Follow the steps below to send a batch of product updates, wait for the bulk job to finish, and find the products that failed.
+
+1. **Get an access token.**
+
+   Use the access token from the prerequisites. The examples below send it as `Authorization: Bearer <access_token>`. A `401` means the token expired or was revoked.
+
+2. **Send the batch.**
+
+   ```bash
+   curl -X PATCH "https://pim.plytix.com/api/v3/-/bulk/products" \
+     -H "Authorization: Bearer <access_token>" \
+     -H "Content-Type: application/json" \
+     -d '{
+       "data": [
+         { "id": "GF-Basket", "patch": { "label": "Gift basket, deluxe" } },
+         { "id": "GF-Wine", "patch": { "label": "Red wine, Reserve" } }
+       ],
+       "external_reference": "relabel-gift-baskets-2026-12"
+     }'
+   ```
+
+   The request body has the following fields:
+
+   - `data`: the batch, one item per product. In each item, `id` is the product ID or SKU, as in the single-product URL, and `patch` holds the fields to change, the same fields that [Update a product](/reference/v3/products/update-product) accepts.
+   - `external_reference`: optional. Your own name for the job, such as the name of the change you're making. It must be unique, because Plytix rejects a request that reuses one.
+
+   <Callout type="warn" title="Send only the fields you want to change">
+     Top-level fields such as `label` and `status` change on their own. On the single-product request, a patch that names `attributes` replaces the product's whole attributes map, as described in [Update and delete records](/reference/v3/updates-and-deletes). Try a batch that changes `attributes` on a test product before you run it on your catalog.
+   </Callout>
+
+3. **Save the job ID.**
+
+   A `202 Accepted` response means Plytix accepted the batch and started a job to process it:
+
+   ```json
+   {
+     "data": {
+       "bulk_job_id": "6a1f0c2e9b3d4a5f8c7e1f01"
+     },
+     "errors": []
+   }
+   ```
+
+   Store `data.bulk_job_id`. The products haven't changed yet when you get this response, so don't read them back as a check at this point.
+
+4. **Check the job until it finishes.**
+
+   ```bash
+   curl "https://pim.plytix.com/api/v3/-/bulk/-/jobs/6a1f0c2e9b3d4a5f8c7e1f01" \
+     -H "Authorization: Bearer <access_token>"
+   ```
+
+   The response includes the job's `state`. Repeat the request until `state` is `success`, `failed`, or `cancelled`, and wait between requests rather than checking in a tight loop. While the job is still running, it has no summary yet.
+
+5. **Read the summary, not only the state.**
+
+   When the job finishes, `data.data.summary` counts the products by outcome. In this example, one product was updated and one failed, but the job's `state` is still `success`:
+
+   ```json
+   {
+     "data": {
+       "id": "6a1f0c2e9b3d4a5f8c7e1f01",
+       "state": "success",
+       "external_reference": "relabel-gift-baskets-2026-12",
+       "created": "2026-12-04T09:50:01.120000",
+       "modified": "2026-12-04T09:50:03.870000",
+       "data": {
+         "operation": "update",
+         "entity": "products",
+         "summary": {
+           "succeeded": 1,
+           "failed": 1,
+           "unchanged": 0,
+           "cancelled": 0
+         }
+       }
+     },
+     "errors": []
+   }
+   ```
+
+   The summary has the following counts:
+
+   | Key | Products counted |
+   |---|---|
+   | `succeeded` | Changed by the job |
+   | `unchanged` | Already had the value you sent, so nothing changed |
+   | `failed` | Not changed because of an error |
+   | `cancelled` | Not processed because the job was cancelled |
+
+   A `success` state means the job ran to the end, not that every product succeeded. Check `failed` before you treat the batch as done. The job's `state` is `failed` only when Plytix couldn't record the results for the job at all. In that case, read the products back to see which ones changed.
+
+6. **Find the products that failed.**
+
+   If `failed` is above zero, request the job again with its logs. The logs are returned only when you name them in `_fields`, so list the other fields you need as well:
+
+   ```bash
+   curl -G "https://pim.plytix.com/api/v3/-/bulk/-/jobs/6a1f0c2e9b3d4a5f8c7e1f01" \
+     -H "Authorization: Bearer <access_token>" \
+     --data-urlencode "_fields=id" \
+     --data-urlencode "_fields=state" \
+     --data-urlencode "_fields=data" \
+     --data-urlencode "_fields=logs.*"
+   ```
+
+   Each failed product has one log, with the product ID in `resource_id` and the error in `data`. Products that succeeded or didn't change have no log. This illustrative example shows the log for the failed product. The error message depends on why the product failed:
+
+   ```json
+   {
+     "data": {
+       "id": "6a1f0c2e9b3d4a5f8c7e1f01",
+       "state": "success",
+       "data": {
+         "operation": "update",
+         "entity": "products",
+         "summary": { "succeeded": 1, "failed": 1, "unchanged": 0, "cancelled": 0 }
+       },
+       "logs": [
+         {
+           "id": "6a1f0c2e9b3d4a5f8c7e1f11",
+           "resource_id": "6a1f0c2e9b3d4a5f8c7e1a02",
+           "resource_result": "error",
+           "data": {
+             "id": "6a1f0c2e9b3d4a5f8c7e1a02",
+             "sku": "GF-Wine",
+             "errors": "Value is not valid for the attribute label"
+           },
+           "created": "2026-12-04T09:50:03.500000"
+         }
+       ]
+     },
+     "errors": []
+   }
+   ```
+
+   The number of logs a job keeps is capped, so `failed` can be higher than the number of logs. If it is, read the products in the batch back and compare them with the values you sent to find the rest.
+
+7. **Retry only the failed products.**
+
+   Fix the cause of each error, then send a new batch that contains only the failed products, with a new `external_reference`. Check the new job the same way, from step 3.
+
+## Create or delete products in bulk
+
+Creating and deleting products in bulk works the same way as updating them: the request returns `202` with `data.bulk_job_id`, and you check the job from step 4 of [Submit a batch and read the outcome](#submit-a-batch-and-read-the-outcome). Only the request body changes. Pick the operation below:
+
+<Tabs items={['Create', 'Delete']}>
+  <Tab value="Create">
+    ```bash
+    curl -X POST "https://pim.plytix.com/api/v3/-/bulk/products" \
+      -H "Authorization: Bearer <access_token>" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "data": [
+          { "sku": "GF-Chocolates", "label": "Chocolate box" },
+          { "sku": "GF-Emmental", "label": "Emmental cheese" }
+        ]
+      }'
+    ```
+
+    Each item in `data` is a new product, with the same fields that [Create a product](/reference/v3/products/create-product) accepts. `sku` is the only required field. The job reports counts and failed products, not the IDs of the products it created, so search for their SKUs afterward to get their IDs.
+  </Tab>
+  <Tab value="Delete">
+    ```bash
+    curl -X DELETE "https://pim.plytix.com/api/v3/-/bulk/products" \
+      -H "Authorization: Bearer <access_token>" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "data": ["GF-Chocolates", "GF-Emmental"]
+      }'
+    ```
+
+    `data` lists the products to delete, by product ID or SKU.
+
+    <Callout type="error" title="Deleting products can't be undone">
+      A bulk delete removes every product in the batch that it can. Check the list before you send it, and try the request on a test product first.
+    </Callout>
+  </Tab>
+</Tabs>
+
+## Handle a batch rejected before the job starts
+
+Some problems stop the whole batch before Plytix creates a job. For example, an update batch that names a SKU that doesn't exist in your account:
+
+```bash
+curl -X PATCH "https://pim.plytix.com/api/v3/-/bulk/products" \
+  -H "Authorization: Bearer <access_token>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "data": [
+      { "id": "GF-Basket", "patch": { "label": "Gift basket, deluxe" } },
+      { "id": "GF-Basket-XXL", "patch": { "label": "Gift basket, XXL" } }
+    ]
+  }'
+```
+
+`GF-Basket-XXL` doesn't match a product, so the request returns `422 Unprocessable Content` with the error in `errors`, and no `bulk_job_id`. No job is created, and none of the products in the batch change, including `GF-Basket`. Fix the batch and send it again.
+
+The two kinds of failure need different handling:
+
+| What happened | How you see it | What changed | What to do |
+|---|---|---|---|
+| The batch was rejected | `422`, no `bulk_job_id` | Nothing | Fix the batch and send it again |
+| Some products in the job failed | `202`, then a finished job with `failed` above zero | The other products in the batch | Find the failed products in the logs and retry only those |
+
+## Troubleshooting
+
+Check the problems below if you run into issues while following this guide.
+
+<Accordions type="multiple">
+  <Accordion title="The job state is success, but some products didn't change" value="success-with-failures">
+    If the job finished with `state` set to `success` and a product still has its old value, check `data.data.summary` on the job. The product is counted in `failed` if the update failed, or in `unchanged` if it already had the value you sent. Request the job with `_fields=logs.*` to see the error for each failed product, as shown in step 6 of [Submit a batch and read the outcome](#submit-a-batch-and-read-the-outcome).
+  </Accordion>
+  <Accordion title={<>A bulk request returns <code>422</code> with no <code>bulk_job_id</code></>} value="bulk-422">
+    If the response is `422` and has no job ID, Plytix rejected the whole batch before starting a job, so no product changed. Read `errors` in the response for the reason, such as an `id` that doesn't match a product. Fix the batch and send all of it again.
+  </Accordion>
+  <Accordion title={<><code>failed</code> is higher than the number of logs</>} value="failed-more-than-logs">
+    If the summary counts more failed products than the job has logs, the job reached its log limit. Read the products in the batch back and compare them with the values you sent to find the ones that didn't change.
+  </Accordion>
+  <Accordion title={<>A batch with an <code>external_reference</code> you used before is rejected</>} value="external-reference-reused">
+    If you resend a batch with the same `external_reference`, Plytix rejects it, because each job needs a unique reference. Give each batch you send its own reference, including retries.
+  </Accordion>
+</Accordions>
+
+## Related articles
+
+Now that you can send batches and read their results, you can explore these related pages.
+
+<Cards>
+  <Card icon={<DocumentEditRegular />} title="Update and delete records" href="/reference/v3/updates-and-deletes">
+    Check how V3 writes treat the attributes map, empty values, and deletes.
+  </Card>
+  <Card icon={<TaskListLtrRegular />} title="Get a bulk job" href="/reference/v3/bulk/get-bulk-job">
+    See every field of a bulk job, its states, and its logs.
+  </Card>
+</Cards>

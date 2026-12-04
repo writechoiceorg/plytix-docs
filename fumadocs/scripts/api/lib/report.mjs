@@ -16,7 +16,40 @@ const HOW_TO_FIX = {
     'The type of an edited node changed upstream. Check our description and examples still hold, then run `npm run api:accept`.',
   UPSTREAM_CHANGED:
     'Upstream changed a field we override. Maybe Plytix fixed what we patched: compare the new upstream value with ours, keep or drop our override, then run `npm run api:accept`.',
+  SUPPLEMENT_INVALID:
+    'A supplement in upstream/supplements/ could not be merged. Fix the file or its entry in manifest.yaml (file name, pathPrefix).',
+  SUPPLEMENT_CONFLICT:
+    'The baseline spec now has an operation a supplement also defines. Compare the two; set the operation to `supplement` (ours wins) or `baseline` in upstream/supplements/manifest.yaml, or remove it from the supplement if the baseline caught up.',
+  COMPONENT_CONFLICT:
+    'A supplement defines a component with the same name as the baseline but a different shape. Set it to `baseline` or `rename:<NewName>` in upstream/supplements/manifest.yaml after checking which shape the supplement operations need.',
+  SUPPLEMENT_BASELINE_CHANGED:
+    'The baseline changed an operation a supplement replaces. Check whether the baseline now has what the supplement adds (then drop the supplement) and run `npm run api:accept` to keep the override.',
 };
+
+const list = (items) => (items.length ? items.map((i) => `\`${i}\``).join(', ') : 'none');
+
+function renderSupplements(result) {
+  const held = result.filter?.excluded?.review ?? [];
+  if (!result.supplements?.length && !held.length) return [];
+  const lines = ['## Supplements', ''];
+  for (const s of result.supplements ?? []) {
+    lines.push(
+      `### ${s.name} (\`upstream/supplements/${s.file}\`${s.sha256 ? `, sha256 ${s.sha256.slice(0, 12)}` : ''})`,
+      '',
+      ...(s.why ? [s.why, ''] : []),
+      `- Operations added: ${list(s.added)}`,
+      `- Operations replacing the baseline's: ${list(s.overridden)}`,
+      `- Baseline operations kept over the supplement's: ${list(s.kept)}`,
+      `- Same contract as the baseline (remove from the supplement): ${list(s.redundant)}`,
+      `- Components added: ${s.componentsAdded.length}; identical to the baseline's: ${s.componentsDeduped.length}; differing only in wording (baseline's kept): ${list(s.componentsDocsOnly)}; renamed: ${list(s.componentsRenamed)}`,
+      '',
+    );
+  }
+  if (held.length) {
+    lines.push(`### Held for review (${held.length})`, '', 'Marked `review` in visibility.yaml: not published until Plytix decides.', '', ...held.map((k) => `- \`${k}\``), '');
+  }
+  return lines;
+}
 
 export function renderReport(result, { source }) {
   const { drift, filter, coverage } = result;
@@ -42,6 +75,8 @@ export function renderReport(result, { source }) {
       '',
     );
   }
+
+  lines.push(...renderSupplements(result));
 
   if (drift?.errors.length) {
     lines.push('## Drift (blocking)', '');

@@ -5,7 +5,7 @@ _openapi:
   preload:
     - ./openapi.json
   method: DELETE
-  path: "/api/v3/product-attributes/{identifier}/{path}"
+  path: "/api/v3/product-attribute-definitions/{identifier}/{path}"
   webhook: false
   toc: []
   structuredData:
@@ -24,7 +24,7 @@ export default function Layout(props) {
   return (
     <>
       {props.children}
-      <Comp document="./openapi.json" operations={[{"path":"/api/v3/product-attributes/{identifier}/{path}","method":"delete"}]} showDescription preloaded={props.preloaded} />
+      <Comp document="./openapi.json" operations={[{"path":"/api/v3/product-attribute-definitions/{identifier}/{path}","method":"delete"}]} showDescription preloaded={props.preloaded} />
     </>
   );
 }

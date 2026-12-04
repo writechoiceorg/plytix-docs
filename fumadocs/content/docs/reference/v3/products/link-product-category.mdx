@@ -5,31 +5,36 @@ _openapi:
   preload:
     - ./openapi.json
   method: POST
-  path: "/api/v3/products/{identifier}/categories"
+  path: "/api/v3/products/{product_identifier}/-/link/product-categorizations/product_category_id/{product_category_id}"
   webhook: false
   toc: []
   structuredData:
     headings: []
     contents:
       - content: >-
-          Files a product under one existing product category. Send the
-          category's ID as `{"id": "<category_id>"}`. A successful link returns
-          `201` with the linked category's ID.
+          Files a product under an existing product category. Name the product
+          and the category in the URL. A successful link returns `201`.
 
 
-          Send one category per request: the body doesn't take a list of IDs.
-          The product's other categories stay linked.
+          The request body is optional. To set where the category appears among
+          the product's categories, send a 1-based `order`, such as `{"order":
+          1}`. Without `order`, the category goes after the product's other
+          categories.
 
 
-          If the category is already linked to the product, the request returns
-          `409` and nothing changes. A category ID that doesn't exist returns
-          `404`.
+          Link one category per request. The product's other categories stay
+          linked.
 
 
-          Products don't accept `category_ids` on create or update (`422`), so
-          this is how to add a category to a product. To check the result, read
-          the product with `_fields=categories`. To remove the link, use [Unlink
-          a category from a
+          Products don't take categories on create or update, so this is how you
+          add a category to a product. To check the result, read the product
+          with `_fields=product-categorizations.*`: each row has the category's
+          ID and its `order`.
+
+
+          To move the category to another position, use [Update a product
+          categorization](/reference/v3/products/update-product-category-link).
+          To remove the link, use [Unlink a category from a
           product](/reference/v3/products/delete-product-category-link). See
           [Update and delete records](/reference/v3/updates-and-deletes).
 ---
@@ -43,7 +48,7 @@ export default function Layout(props) {
   return (
     <>
       {props.children}
-      <Comp document="./openapi.json" operations={[{"path":"/api/v3/products/{identifier}/categories","method":"post"}]} showDescription preloaded={props.preloaded} />
+      <Comp document="./openapi.json" operations={[{"path":"/api/v3/products/{product_identifier}/-/link/product-categorizations/product_category_id/{product_category_id}","method":"post"}]} showDescription preloaded={props.preloaded} />
     </>
   );
 }

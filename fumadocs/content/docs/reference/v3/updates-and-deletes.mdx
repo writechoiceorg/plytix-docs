@@ -9,11 +9,11 @@ This page documents which method to use for each kind of change, what comes back
 
 Key points on this page:
 
-- Each write returns the status and body its operation declares. PATCH returns `204` with no body, so an update has to be read back.
+- Each write returns the status and body its operation declares. PATCH returns `200` with the updated record in `data`, and DELETE returns `204` with no body.
 - PATCH is the standard way to change a record, because it touches only the top-level fields you name.
 - Naming a map field such as `attributes` in a PATCH on the record replaces that whole map, deleting anything you left out. A partial map sent to `PATCH .../attributes` is merged instead.
 - On the attribute types tested, sending `""`, `[]`, or `null` clears the value, so the attribute ends up absent rather than stored as empty.
-- DELETE erases a field or record rather than setting it to null. Erasing a variant's value doesn't bring back an inherited value.
+- DELETE erases a field or record rather than setting it to null. On a variant, erasing a value it overrode brings back the value it inherits from its parent.
 
 ## Choose a method
 
@@ -23,18 +23,18 @@ Key points on this page:
 | Change some fields on a record | PATCH | `/api/v3/<entities>/<identifier>` |
 | Remove a record | DELETE | `/api/v3/<entities>/<identifier>` |
 | Read one field | GET | `/api/v3/<entities>/<identifier>/<field>` |
-| Change one field | PATCH | `/api/v3/<entities>/<identifier>/<field>`. On a product, `<field>` is a custom attribute, `attributes/<label>` |
+| Change one field | PATCH | `/api/v3/<entities>/<identifier>/<field>`. On a product, `<field>` is a top-level field such as `label`, or a custom attribute, `attributes/<label>` |
 | Remove one field's value | DELETE | `/api/v3/<entities>/<identifier>/<field>` |
 
 POST works only on a collection, to create a record, and on the link routes below. There's no POST on a field path: to set a field, PATCH it.
 
-Links between records have their own routes, one per kind of link:
+Links between records have their own routes, under `/-/link/` on one of the two records. A link route takes POST to link, GET to read the link, PATCH to change the link's own setting, and DELETE to unlink:
 
-| Link | Add | Change | Remove |
-|---|---|---|---|
-| Product to category | [`POST /api/v3/products/<identifier>/categories`](/reference/v3/products/link-product-category) | Not applicable | [`DELETE /api/v3/products/<identifier>/categories/<category_id>`](/reference/v3/products/delete-product-category-link) |
-| Attribute to group | [`POST /api/v3/product-attributes/<identifier>/groups`](/reference/v3/product-attributes/link-product-attribute-group) | Not applicable | [`DELETE /api/v3/product-attributes/<identifier>/groups/<group_id>`](/reference/v3/product-attributes/delete-product-attribute-group-link) |
-| Attribute to family | [`POST /api/v3/product-families/<family_id>/attributes`](/reference/v3/family-attributes/add-attribute-to-family) | [`PATCH /api/v3/product-families/<family_id>/attributes/<attribute_id>`](/reference/v3/family-attributes/update-family-attribute), to change `level` | [`DELETE /api/v3/product-families/<family_id>/attributes/<attribute_id>`](/reference/v3/family-attributes/remove-attribute-from-family) |
+| Link | Route | PATCH changes |
+|---|---|---|
+| Product to category | [`/api/v3/products/<identifier>/-/link/product-categorizations/product_category_id/<category_id>`](/reference/v3/products/link-product-category) | `order`, the category's position among the product's categories |
+| Attribute to group | [`/api/v3/product-attribute-groups/<group_id>/-/link/product-attribute-groupings/product_attribute_definition_id/<attribute_id>`](/reference/v3/product-attribute-groups/link-product-attribute-group) | `order`, the attribute's position in the group |
+| Attribute to family | [`/api/v3/product-families/<family_id>/-/link/product-family-attributes/product_attribute_definition_id/<attribute_id>`](/reference/v3/family-attributes/add-attribute-to-family) | `level`, how the attribute's values pass down the family |
 
 Assets connect to a product through its media attributes and `thumbnail_id`, not a link route. See [Unlink categories, assets, or relationships](/guides/safely-removing-categories-assets-or-relationships).
 
@@ -48,13 +48,14 @@ Assets connect to a product through its media attributes and `thumbnail_id`, not
 
 ## What a write returns
 
-Each operation declares its own success status and response body, so check the operation's page in the API reference rather than assuming one shape for every write. PATCH and DELETE return no body at all, so the only way to see the result of an update is to read the record back.
+Each operation declares its own success status and response body, so check the operation's page in the API reference rather than assuming one shape for every write. A PATCH returns the whole updated record in `data`, even when you change one field. A DELETE returns no body.
 
 | Operation | Status | Body |
 |---|---|---|
-| Create | `201` | As declared by the operation. Creating a product returns the new product in `data`, without expanded relations. Linking a category to a product returns only the linked category's `id` |
-| Update | `204` | None |
+| Create | `201` | As declared by the operation. Creating a product returns the new product in `data`, without expanded relations |
+| Update | `200` | The updated record in `data`. A PATCH on a field path returns the whole record, not only that field |
 | Delete | `204` | None |
+| Bulk create, update, or delete | `202` | `data.bulk_job_id`. The batch was accepted, not finished: check the job with [Get a bulk job](/reference/v3/bulk/get-bulk-job) |
 
 ## What a PATCH replaces
 
@@ -81,7 +82,7 @@ curl --request PATCH \
 
 Sending the number as a quoted string, `"34.99"`, returns `422` with `Attribute 'price' is a DecimalAttribute: its value must be a number.` See [Update a product field](/reference/v3/products/update-product-field) for the format each attribute type takes.
 
-This returns `204` and leaves every other attribute intact.
+This returns `200` with the updated product in `data`, and leaves every other attribute intact.
 
 ## How empty values are treated
 
@@ -100,11 +101,11 @@ curl --request DELETE \
   --header 'Authorization: Bearer <token>'
 ```
 
-<Callout type="warn" title="Erasing a variant's value doesn't restore inheritance">
-  In testing, deleting a value that a variant had overridden left the variant with no value for that attribute. It didn't bring back the parent's value. Check on a test record before running a delete across a catalog.
+<Callout type="info" title="Deleting a variant's value restores the inherited one">
+  On a variant, DELETE on `attributes/<label>` removes the value the variant set, and the variant shows its parent's value again. The variant's `attribute_sources.inherited` lists `attributes.<label>` again. Check on a test record before running a delete across a catalog.
 </Callout>
 
-On a product, field-level writes apply to custom attributes only: PATCH or DELETE `attributes/<label>`. Change other product fields, such as `label` or `thumbnail_id`, with PATCH on the product. Other resources have field routes for their own fields, such as a category's `name`; each resource's reference lists them.
+On a product, PATCH on a field path works for a custom attribute, `attributes/<label>`, and for a top-level field such as `label`. DELETE on a field path removes a custom attribute's value. Other resources have field routes for their own fields, such as a category's `name`; each resource's reference lists them.
 
 ## Change a single field
 
@@ -117,9 +118,9 @@ curl --request GET \
   --header 'Authorization: Bearer <token>'
 ```
 
-A field path goes one level below the record: `<field>`, or `attributes/<label>` on a product. The only deeper field routes belong to a link, such as a family's link to an attribute, `/api/v3/product-families/<family_id>/attributes/<attribute_id>/<field>`. Other nested paths aren't part of V3.
+A field path goes one level below the record: `<field>`, or `attributes/<label>` on a product. Link routes, under `/-/link/`, are the only deeper paths. Other nested paths aren't part of V3.
 
-{/* FLAG (open): The "Advanced updates" (JSON Patch, `application/json-patch+json`) and "Async operations" (`202` with `process_id`, Process Manager API) sections were removed on 2026-10-22. Neither is declared in the public V3 spec, and Plytix's 16 Oct handoff keeps bulk and job-management operations out of current examples ("Use each operation's declared status and schema"). Restore only if Plytix publishes them. */}
+{/* FLAG (open): The "Advanced updates" section (JSON Patch, `application/json-patch+json`) was removed on 2026-10-22: it isn't declared in the public V3 spec. Restore only if Plytix publishes it. The "Async operations" section (`202` with `process_id`) went at the same time. Bulk product writes (`202` with `data.bulk_job_id`) are public since the December 3 spec and its supplements; this page points to the bulk guide instead of restoring the old section. */}
 
 ## Write safely
 
@@ -127,8 +128,8 @@ Follow these practices when you write to the API:
 
 - **Read before you write.** Confirm which records match your filter before applying a change to them.
 - **Test deletes on one record.** Erasure and inheritance interact in ways that are hard to predict from a filter alone.
-- **Don't parse a write response for values.** Read the record back instead.
-- **Pace a long run of writes.** V3 has no bulk write endpoints, so a large change is many single requests. See [Rate limits](/reference/v3/rate-limits).
+- **Check what a write returns.** A PATCH returns the updated record in `data`, so you can confirm the change without reading the record again. A read right after you link or unlink a family attribute may not show the change yet, so check again later instead of repeating the write.
+- **Send large product changes as a bulk request.** To create, update, or delete many products, send one batch and check the job's results. See [Update products in bulk and check the results](/guides/updating-products-in-bulk). For other resources, a large change is many single requests, so pace them. See [Rate limits](/reference/v3/rate-limits).
 
 ## Related resources
 

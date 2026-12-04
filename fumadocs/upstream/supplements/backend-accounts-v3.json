@@ -1,0 +1,1690 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Backend Accounts API v3",
+    "version": "0.1.0"
+  },
+  "servers": [
+    {
+      "url": "/api/v3"
+    }
+  ],
+  "paths": {
+    "/-/auth-context": {
+      "get": {
+        "tags": [
+          "v3"
+        ],
+        "summary": "Who am I",
+        "description": "The user, membership and account of the caller.",
+        "operationId": "get_auth_context___auth_context_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse_AuthContextDto_"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/memberships": {
+      "get": {
+        "tags": [
+          "v3",
+          "memberships"
+        ],
+        "summary": "Search-Memberships",
+        "description": "Any other query parameter is a filter on a field:\n\n* `field=value` or `field[op]=value`. Operators: `eq`, `null`, `exists`, `contains`, `contains:ignorecase`, `in`, `includes`, `intersects`, `gt`, `gte`, `lt`, `lte`, `!eq`, `!null`, `!exists`, `!contains`, `!contains:ignorecase`, `!in`, `!includes`, `!intersects`, `!gt`, `!gte`, `!lt`, `!lte`.\n* `field[func:param][op]=value` applies a function first; omitting `[op]` uses `eq`.\n  Functions: `upper`, `lower`, `trim`, `length`, `len`, `days_passed`, `year`, `month`, `day`, `dayofweek`, `abs`, `ceil`, `floor`, `round`.\n* `_or[N]field[op]=value` groups filters sharing index `N`; `_and`, `_exists` and the negated `_!or`,\n  `_!and` and `_!exists` work the same way.",
+        "operationId": "search_memberships_memberships_get",
+        "parameters": [
+          {
+            "name": "_fields",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "title": "Fields",
+              "description": "Fields to return. Repeat the parameter for several fields; a relation name expands it.",
+              "default": []
+            },
+            "description": "Fields to return. Repeat the parameter for several fields; a relation name expands it."
+          },
+          {
+            "name": "_page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "title": "Page",
+              "description": "1-based page number.",
+              "default": 1
+            },
+            "description": "1-based page number."
+          },
+          {
+            "name": "_page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "minimum": 1,
+              "title": "Page size",
+              "description": "Items per page.",
+              "default": 25
+            },
+            "description": "Items per page."
+          },
+          {
+            "name": "_sort_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "title": "Sort by",
+              "description": "Fields to sort by, `-field` for descending. Several fields sort in the order given",
+              "default": []
+            },
+            "description": "Fields to sort by, `-field` for descending. Several fields sort in the order given"
+          },
+          {
+            "name": "filters",
+            "in": "query",
+            "required": false,
+            "description": "Any other query parameter is a filter. See the operation description for the grammar.",
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "propertyNames": {
+                "pattern": "^(_(and|or|exists|!exists)\\[\\d+\\])*[^\\[\\]]+(\\[[^\\[\\]]+\\])*$",
+                "not": {
+                  "enum": [
+                    "_fields",
+                    "_page",
+                    "_page_size",
+                    "_sort_by"
+                  ]
+                }
+              },
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "example": {
+              "status[eq]": "Draft",
+              "label[lower][contains:ignorecase]": "shirt",
+              "_or[0]sku[eq]": "A1",
+              "_or[0]price[gte]": "100"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchMembershipsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/memberships/{identifier}": {
+      "get": {
+        "tags": [
+          "v3",
+          "memberships"
+        ],
+        "summary": "Get-Memberships",
+        "operationId": "get_memberships_memberships__identifier__get",
+        "parameters": [
+          {
+            "name": "identifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Identifier"
+            }
+          },
+          {
+            "name": "_fields",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "title": "Fields",
+              "description": "Fields to return. Repeat the parameter for several fields; a relation name expands it.",
+              "default": []
+            },
+            "description": "Fields to return. Repeat the parameter for several fields; a relation name expands it."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetMembershipsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/memberships/{identifier}/{path}": {
+      "get": {
+        "tags": [
+          "v3",
+          "memberships"
+        ],
+        "summary": "Get-Memberships Subpath",
+        "operationId": "get_memberships_subpath_memberships__identifier___path__get",
+        "parameters": [
+          {
+            "name": "identifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Identifier"
+            }
+          },
+          {
+            "name": "path",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Path"
+            }
+          },
+          {
+            "name": "_fields",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "title": "Fields",
+              "description": "Fields to return. Repeat the parameter for several fields; a relation name expands it.",
+              "default": []
+            },
+            "description": "Fields to return. Repeat the parameter for several fields; a relation name expands it."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method Not Allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users": {
+      "get": {
+        "tags": [
+          "v3",
+          "users"
+        ],
+        "summary": "Search-Users",
+        "description": "Any other query parameter is a filter on a field:\n\n* `field=value` or `field[op]=value`. Operators: `eq`, `null`, `exists`, `contains`, `contains:ignorecase`, `in`, `includes`, `intersects`, `gt`, `gte`, `lt`, `lte`, `!eq`, `!null`, `!exists`, `!contains`, `!contains:ignorecase`, `!in`, `!includes`, `!intersects`, `!gt`, `!gte`, `!lt`, `!lte`.\n* `field[func:param][op]=value` applies a function first; omitting `[op]` uses `eq`.\n  Functions: `upper`, `lower`, `trim`, `length`, `len`, `days_passed`, `year`, `month`, `day`, `dayofweek`, `abs`, `ceil`, `floor`, `round`.\n* `_or[N]field[op]=value` groups filters sharing index `N`; `_and`, `_exists` and the negated `_!or`,\n  `_!and` and `_!exists` work the same way.",
+        "operationId": "search_users_users_get",
+        "parameters": [
+          {
+            "name": "_fields",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "title": "Fields",
+              "description": "Fields to return. Repeat the parameter for several fields; a relation name expands it.",
+              "default": []
+            },
+            "description": "Fields to return. Repeat the parameter for several fields; a relation name expands it."
+          },
+          {
+            "name": "_page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "title": "Page",
+              "description": "1-based page number.",
+              "default": 1
+            },
+            "description": "1-based page number."
+          },
+          {
+            "name": "_page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "minimum": 1,
+              "title": "Page size",
+              "description": "Items per page.",
+              "default": 25
+            },
+            "description": "Items per page."
+          },
+          {
+            "name": "_sort_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "title": "Sort by",
+              "description": "Fields to sort by, `-field` for descending. Several fields sort in the order given",
+              "default": []
+            },
+            "description": "Fields to sort by, `-field` for descending. Several fields sort in the order given"
+          },
+          {
+            "name": "filters",
+            "in": "query",
+            "required": false,
+            "description": "Any other query parameter is a filter. See the operation description for the grammar.",
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "propertyNames": {
+                "pattern": "^(_(and|or|exists|!exists)\\[\\d+\\])*[^\\[\\]]+(\\[[^\\[\\]]+\\])*$",
+                "not": {
+                  "enum": [
+                    "_fields",
+                    "_page",
+                    "_page_size",
+                    "_sort_by"
+                  ]
+                }
+              },
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "example": {
+              "status[eq]": "Draft",
+              "label[lower][contains:ignorecase]": "shirt",
+              "_or[0]sku[eq]": "A1",
+              "_or[0]price[gte]": "100"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchUsersResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/{identifier}": {
+      "get": {
+        "tags": [
+          "v3",
+          "users"
+        ],
+        "summary": "Get-Users",
+        "operationId": "get_users_users__identifier__get",
+        "parameters": [
+          {
+            "name": "identifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Identifier"
+            }
+          },
+          {
+            "name": "_fields",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "title": "Fields",
+              "description": "Fields to return. Repeat the parameter for several fields; a relation name expands it.",
+              "default": []
+            },
+            "description": "Fields to return. Repeat the parameter for several fields; a relation name expands it."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetUsersResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/{identifier}/{path}": {
+      "get": {
+        "tags": [
+          "v3",
+          "users"
+        ],
+        "summary": "Get-Users Subpath",
+        "operationId": "get_users_subpath_users__identifier___path__get",
+        "parameters": [
+          {
+            "name": "identifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Identifier"
+            }
+          },
+          {
+            "name": "path",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Path"
+            }
+          },
+          {
+            "name": "_fields",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "title": "Fields",
+              "description": "Fields to return. Repeat the parameter for several fields; a relation name expands it.",
+              "default": []
+            },
+            "description": "Fields to return. Repeat the parameter for several fields; a relation name expands it."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method Not Allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AccountOutputDto": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id",
+            "description": "Account ID"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name",
+            "description": "Name"
+          },
+          "picture": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Picture",
+            "description": "Picture URL"
+          },
+          "website": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Website",
+            "description": "Website"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone",
+            "description": "Phone"
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address",
+            "description": "Address"
+          },
+          "zip_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zip Code",
+            "description": "Zip code"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City",
+            "description": "City"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State",
+            "description": "State"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country",
+            "description": "Country"
+          },
+          "company_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CompanyTypes"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Type of company"
+          },
+          "created": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created",
+            "description": "Creation date"
+          },
+          "modified": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modified",
+            "description": "Last modification date"
+          }
+        },
+        "type": "object",
+        "title": "AccountOutputDto",
+        "description": "Output DTO for the company data of an account."
+      },
+      "AuthContextDto": {
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/UserBaseOutputDto"
+          },
+          "membership": {
+            "$ref": "#/components/schemas/MembershipBaseOutputDto"
+          },
+          "account": {
+            "$ref": "#/components/schemas/AccountOutputDto"
+          },
+          "scopes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Scopes",
+            "description": "Scopes granted to the credential of the caller"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user",
+          "membership",
+          "account",
+          "scopes"
+        ],
+        "title": "AuthContextDto",
+        "description": "Who the caller is: their user, their membership and their account, and what their credential may do."
+      },
+      "CompanyTypes": {
+        "type": "string",
+        "enum": [
+          "Brand/Manufacturer",
+          "Retailer",
+          "Distributor",
+          "Agency",
+          "Other"
+        ],
+        "title": "CompanyTypes"
+      },
+      "Error": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "description"
+        ],
+        "title": "Error",
+        "description": "Error details embedded in a failed response."
+      },
+      "GetMembershipsResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/MembershipOutputDto"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "type": "array",
+            "title": "Errors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "GetMembershipsResponse"
+      },
+      "GetUsersResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/UserOutputDto"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "type": "array",
+            "title": "Errors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "GetUsersResponse"
+      },
+      "MembershipBaseOutputDto": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id",
+            "description": "Membership ID"
+          },
+          "created": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created",
+            "description": "Creation date"
+          },
+          "modified": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modified",
+            "description": "Last modification date"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role",
+            "description": "Role of the user in the account"
+          }
+        },
+        "type": "object",
+        "title": "MembershipBaseOutputDto",
+        "description": "The fields of a membership that every caller may see."
+      },
+      "MembershipOutputDto": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id",
+            "description": "Membership ID"
+          },
+          "created": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created",
+            "description": "Creation date"
+          },
+          "modified": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modified",
+            "description": "Last modification date"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role",
+            "description": "Role of the user in the account"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id",
+            "description": "ID of the user"
+          },
+          "user": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserOutputDto"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The user of the membership"
+          }
+        },
+        "type": "object",
+        "title": "MembershipOutputDto",
+        "description": "Output DTO for the membership entity.\n\nIt lists every field the model does not hide. The ones the model declares internal are left out of a\nresponse unless the caller may see internal fields, and out of the JSON schema."
+      },
+      "OperationResponse": {
+        "properties": {
+          "data": {
+            "title": "Data"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "type": "array",
+            "title": "Errors"
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/Pagination"
+          }
+        },
+        "type": "object",
+        "title": "OperationResponse",
+        "description": "Standard response envelope for every non-DELETE operation.\n\nExactly one of ``data`` / ``errors`` is populated:\n\n* GET / CREATE / BULK_CREATE / BULK_DELETE / BULK_PATCH / UPDATE success → ``data`` is the returned object/value.\n* SEARCH success → ``data`` is a list of results.\n* Failure → ``errors`` is set, ``data`` is an empty list.\n\nExample::\n\n    # GET / CREATE / BULK_CREATE / BULK_DELETE / BULK_PATCH / UPDATE success\n    OperationResponse(data={\"id\": 1, \"name\": \"Widget\"})\n\n    # SEARCH success\n    OperationResponse(data=[{\"id\": 1, \"name\": \"Widget\"}])\n\nAn error-shaped instance (``errors`` set) is what a registered exception\nhandler returns — see :mod:`plytix_api_tools.core.exception_registry`.\nApplication code signals failure by raising, not by constructing one of\nthese directly."
+      },
+      "OperationResponse_AuthContextDto_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/AuthContextDto"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "type": "array",
+            "title": "Errors"
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/Pagination"
+          }
+        },
+        "type": "object",
+        "title": "OperationResponse[AuthContextDto]"
+      },
+      "Pagination": {
+        "properties": {
+          "next_page": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Page"
+          },
+          "previous_page": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Page"
+          }
+        },
+        "type": "object",
+        "title": "Pagination",
+        "description": "Pagination links included in search responses."
+      },
+      "Role": {
+        "type": "string",
+        "enum": [
+          "SUPER_ADMIN",
+          "ADMIN",
+          "AGENT",
+          "USER"
+        ],
+        "title": "Role"
+      },
+      "SearchMembershipsResponse": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/MembershipOutputDto"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "type": "array",
+            "title": "Errors"
+          },
+          "pagination": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pagination"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "title": "SearchMembershipsResponse"
+      },
+      "SearchUsersResponse": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/UserOutputDto"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "type": "array",
+            "title": "Errors"
+          },
+          "pagination": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pagination"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "title": "SearchUsersResponse"
+      },
+      "UserBaseOutputDto": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id",
+            "description": "User ID"
+          },
+          "created": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created",
+            "description": "Creation date"
+          },
+          "modified": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modified",
+            "description": "Last modification date"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email",
+            "description": "Email"
+          },
+          "username": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Username",
+            "description": "Username"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name",
+            "description": "Name"
+          },
+          "last_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Name",
+            "description": "Last name"
+          },
+          "picture": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Picture",
+            "description": "Picture URL"
+          },
+          "job_functions": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Functions",
+            "description": "Job functions"
+          }
+        },
+        "type": "object",
+        "title": "UserBaseOutputDto",
+        "description": "The fields of a user that every caller may see."
+      },
+      "UserOutputDto": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id",
+            "description": "User ID"
+          },
+          "created": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created",
+            "description": "Creation date"
+          },
+          "modified": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modified",
+            "description": "Last modification date"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email",
+            "description": "Email"
+          },
+          "username": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Username",
+            "description": "Username"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name",
+            "description": "Name"
+          },
+          "last_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Name",
+            "description": "Last name"
+          },
+          "picture": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Picture",
+            "description": "Picture URL"
+          },
+          "job_functions": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Functions",
+            "description": "Job functions"
+          },
+          "membership": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MembershipOutputDto"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Membership of the user in the current account"
+          }
+        },
+        "type": "object",
+        "title": "UserOutputDto",
+        "description": "Output DTO for the user entity.\n\nIt lists every field the model does not hide. The ones the model declares internal are left out of a\nresponse unless the caller may see internal fields, and out of the JSON schema."
+      },
+      "UserStatus": {
+        "type": "string",
+        "enum": [
+          "ACTIVE",
+          "DELETED",
+          "PENDING",
+          "BANNED"
+        ],
+        "title": "UserStatus"
+      }
+    }
+  }
+}

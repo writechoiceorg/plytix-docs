@@ -14,10 +14,10 @@ _openapi:
       - content: |-
           Adds a file to Plytix DAM as an asset and returns the new asset, including its `id`. Send the file in one of two ways:
 
-          - `url`: Plytix downloads the file from that address when you create the asset.
+          - `downloaded_from`: Plytix downloads the file from that address when you create the asset.
           - `content` and `filename`: the file's bytes, base64-encoded, plus its file name.
 
-          Send exactly one of `url` or `content`. A body with neither returns `422`. With `url`, you can also send `filename` to name the stored file.
+          Send exactly one of `downloaded_from` or `content`. A body with neither returns `422`. With `downloaded_from`, you can also send `filename` to name the stored file.
 
           Plytix doesn't check for duplicates, so each request creates a new asset, even for a URL you've used before. Before you retry a request that timed out, search your assets to check whether the first request went through.
 

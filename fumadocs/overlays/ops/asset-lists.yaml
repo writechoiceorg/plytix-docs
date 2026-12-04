@@ -4,6 +4,7 @@
 # Q#20, Q#34, Q#35, Q#36, Q#38a, Q#77, Q#79, Q#84, Q#91, Q#92, Q#116, Q#117,
 # GEN-1 (duplicates now 409), spec 2026-10-02 (AssetListCreateInputDto if/then:
 # a Static list takes no query). PATCH captures in Bruno (200 + body) predate
+# (2026-12-04: superseded. The 2026-12-03 spec returns 200 with the record in data on every PATCH.)
 # Q#84/Q#116; PATCH 204 on asset lists is from Q#116's general retest (VERIFY.md).
 # How assets join a static list is not documented here: the dedicated
 # /assets/{identifier}/static_lists routes are `pending` (LIST-20).
@@ -216,7 +217,7 @@ actions:
       summary: Update an asset list
       operationId: update-asset-list
       description: |-
-        Renames an asset list, replaces a `Smart` list's `query`, or both. A successful update returns `204` with an empty body. To see the result, read the list back.
+        Renames an asset list, replaces a `Smart` list's `query`, or both. A successful update returns `200` with the updated asset list in `data`.
 
         Send `query` only for a `Smart` list. A `query` you send replaces the list's whole query. It isn't merged with the old one, so include every group and condition you want to keep. Renaming a list without sending `query` leaves the query as it is.
 
@@ -245,10 +246,10 @@ actions:
                   operator: '!exists'
                   value: true
 
-  - target: $.paths['/api/v3/asset-lists/{identifier}'].patch.responses['204']
-    description: Q#84, Q#116
+  - target: $.paths['/api/v3/asset-lists/{identifier}'].patch.responses['200']
+    description: Q#84, Q#116; PATCH returns 200 with the record in data since the 2026-12-03 spec (Plytix appendix, verified in Dev for products)
     update:
-      description: Updated. The response has no body. Read the list to see the new values.
+      description: Updated. `data` holds the updated asset list.
 
   # --- DELETE /api/v3/asset-lists/{identifier} --------------------------------------
   - target: $.paths['/api/v3/asset-lists/{identifier}'].delete

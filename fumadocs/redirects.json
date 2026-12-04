@@ -166,7 +166,7 @@
   },
   {
     "source": "/docs/reference/v3/familyattributes/delete_family_attributes_drill_in_api_v3_product_families__product_family_id__attributes__attribute_id___path__delete",
-    "destination": "/reference/v3/family-attributes/delete-family-attribute-field",
+    "destination": "/reference/v3/family-attributes/remove-attribute-from-family",
     "permanent": true
   },
   {
@@ -176,12 +176,12 @@
   },
   {
     "source": "/docs/reference/v3/familyattributes/get_family_attributes_collection_api_v3_product_families__product_family_id__attributes_get",
-    "destination": "/reference/v3/family-attributes/list-family-attributes",
+    "destination": "/reference/v3/product-families/get-product-family",
     "permanent": true
   },
   {
     "source": "/docs/reference/v3/familyattributes/get_family_attributes_drill_in_api_v3_product_families__product_family_id__attributes__attribute_id___path__get",
-    "destination": "/reference/v3/family-attributes/get-family-attribute-field",
+    "destination": "/reference/v3/family-attributes/get-family-attribute",
     "permanent": true
   },
   {
@@ -191,7 +191,7 @@
   },
   {
     "source": "/docs/reference/v3/familyattributes/patch_family_attributes_drill_in_api_v3_product_families__product_family_id__attributes__attribute_id___path__patch",
-    "destination": "/reference/v3/family-attributes/update-family-attribute-field",
+    "destination": "/reference/v3/family-attributes/update-family-attribute",
     "permanent": true
   },
   {
@@ -206,12 +206,12 @@
   },
   {
     "source": "/docs/reference/v3/familyattributes/post_family_attributes_identity_api_v3_product_families__product_family_id__attributes__attribute_id__post",
-    "destination": "/reference/v3/family-attributes/add-attribute-to-family-by-id",
+    "destination": "/reference/v3/family-attributes/add-attribute-to-family",
     "permanent": true
   },
   {
     "source": "/docs/reference/v3/familyattributes/search_family_attributes_api_v3_family_attributes_get",
-    "destination": "/reference/v3/family-attributes/search-family-attributes",
+    "destination": "/reference/v3/product-families/search-product-families",
     "permanent": true
   },
   {
@@ -1001,12 +1001,12 @@
   },
   {
     "source": "/reference/v3/product-attributes/add-product-attribute-to-group",
-    "destination": "/reference/v3/product-attributes/search-product-attributes",
+    "destination": "/reference/v3/product-attribute-groups/link-product-attribute-group",
     "permanent": true
   },
   {
     "source": "/reference/v3/product-attributes/remove-product-attribute-from-group",
-    "destination": "/reference/v3/product-attributes/search-product-attributes",
+    "destination": "/reference/v3/product-attribute-groups/delete-product-attribute-group-link",
     "permanent": true
   },
   {
@@ -1087,6 +1087,46 @@
   {
     "source": "/docs/guides/platform-mcp/:page",
     "destination": "/mcp/:page",
+    "permanent": true
+  },
+  {
+    "source": "/reference/v3/family-attributes/list-family-attributes",
+    "destination": "/reference/v3/product-families/get-product-family",
+    "permanent": true
+  },
+  {
+    "source": "/reference/v3/family-attributes/search-family-attributes",
+    "destination": "/reference/v3/product-families/search-product-families",
+    "permanent": true
+  },
+  {
+    "source": "/reference/v3/family-attributes/add-attribute-to-family-by-id",
+    "destination": "/reference/v3/family-attributes/add-attribute-to-family",
+    "permanent": true
+  },
+  {
+    "source": "/reference/v3/family-attributes/get-family-attribute-field",
+    "destination": "/reference/v3/family-attributes/get-family-attribute",
+    "permanent": true
+  },
+  {
+    "source": "/reference/v3/family-attributes/update-family-attribute-field",
+    "destination": "/reference/v3/family-attributes/update-family-attribute",
+    "permanent": true
+  },
+  {
+    "source": "/reference/v3/family-attributes/delete-family-attribute-field",
+    "destination": "/reference/v3/family-attributes/remove-attribute-from-family",
+    "permanent": true
+  },
+  {
+    "source": "/reference/v3/product-attributes/link-product-attribute-group",
+    "destination": "/reference/v3/product-attribute-groups/link-product-attribute-group",
+    "permanent": true
+  },
+  {
+    "source": "/reference/v3/product-attributes/delete-product-attribute-group-link",
+    "destination": "/reference/v3/product-attribute-groups/delete-product-attribute-group-link",
     "permanent": true
   },
   {

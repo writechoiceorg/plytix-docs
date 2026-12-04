@@ -48,6 +48,8 @@ const TAG_ICONS = {
   familyattributes: "ListTree",
   productattributes: "Tags",
   productattributegroups: "Group",
+  bulk: "Boxes",
+  accounts: "Users",
 };
 
 const TAG_LABELS = {
@@ -63,6 +65,8 @@ const TAG_LABELS = {
   familyattributes: 'Family Attributes',
   productrelationships: 'Product Relationships',
   relatedproducts: 'Related Products',
+  bulk: 'Bulk Operations',
+  accounts: 'Accounts',
 };
 
 await generateFiles({

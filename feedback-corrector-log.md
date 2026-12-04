@@ -2,7 +2,7 @@
 
 Record of every `feedback-corrector` run: the feedback received, what our sources said, what changed on the page, and the reply sent to David. One section per page, newest run first. Open questions for Plytix live in [`feedback-flags.md`](feedback-flags.md).
 
-**Last updated:** 2026-12-01
+**Last updated:** 2026-12-04
 
 ## Index
 
@@ -21,8 +21,10 @@ Record of every `feedback-corrector` run: the feedback received, what our source
 | [Bulk operations for large catalogs (internal draft)](#bulk-operations-for-large-catalogs-internal-draft) | 1 | 2026-10-14 |
 | [Connect an AI assistant to the Plytix docs](#connect-an-ai-assistant-to-the-plytix-docs) | 1 | 2026-10-14 |
 | [Not migrated and new in V3](#not-migrated-and-new-in-v3) | 1 | 2026-10-14 |
-| [Migrating to V3](#migrating-to-v3) | 1 | 2026-10-14 |
-| [Plytix MCP](#plytix-mcp) | 9 | 2026-12-01 |
+| [Migrating to V3](#migrating-to-v3) | 2 | 2026-12-04 |
+| [Plytix MCP](#plytix-mcp) | 11 | 2026-12-04 |
+| [Update and delete records](#update-and-delete-records) | 1 | 2026-12-04 |
+| [Responses and updates](#responses-and-updates) | 1 | 2026-12-04 |
 
 ---
 
@@ -1093,6 +1095,73 @@ Open questions:
 
 **Page:** `fumadocs/content/docs/guides/migrating-to-v3/index.mdx` · **Page type:** How-to
 
+### Run 2026-12-04
+
+**Feedback from:** David, December update (three messages, numbered D1-D19 in `materials/project-references/brief/2026-12-04-david-december-update.md`), with the Dev appendix of 2026-12-03. Page 3 of the December page-by-page pass.
+**Approved by the user:** all (F1-F7)
+
+#### Feedback items
+
+| # | Feedback (short) | Type | Location | Verdict | Outcome |
+|---|---|---|---|---|---|
+| F1 | D2: PATCH returns `200` with the updated resource in `data` | Factual | Step 7, lines 159, 164, 168; troubleshooting, line 193 | Supported | Applied |
+| F2 | D3 and the December 3 baseline: link routes changed | Factual | Step 5 table, lines 134-141 | Supported | Applied |
+| F3 | D1 baseline: attributes moved to `/api/v3/product-attribute-definitions` | Factual | Step 4, line 117 | Supported (FB-065) | Applied |
+| F4 | D1 baseline: asset create takes `downloaded_from` instead of `url` | Factual | Keep on V1/V2 table, line 40; troubleshooting, line 213 | Supported (QUESTIONS.md ASSET-26) | Applied |
+| F5 | D6: deleting a variant's override restores the parent's value | Factual | Step 8, line 175 | Supported by the newer Dev result; conflicts with our 2026-10-15 test (FB-075) | Applied |
+| F6 | D8-D11: V3 has bulk product writes | Scope | Step 1, line 47 | Supported | Applied |
+| F7 | D12: users and memberships | Scope | Keep on V1/V2 table, line 44 | Supported | Applied |
+| F8 | D5: relationship directions | Factual | Keep on V1/V2 table, line 45 | Already aligned (routes held as `pending`) | Not changed |
+| F9 | D4: removed fields | Factual | Not on this page | Not applicable | Not changed |
+| F10 | D7: quotas | Factual | Step 1, line 47 | Already aligned | Not changed |
+| F11 | D13: auth-context | Scope | Not on this page | Not applicable (Authentication page) | Not changed |
+
+#### Applied changes
+
+| # | Change made | Source |
+|---|---|---|
+| F1 | Step 7: "V3 returns the record in `data` on a create and on an update, and the body's shape changes:"; Update (PATCH) row: "`200` with `data` as an object holding the updated record, also for a PATCH on one field. For products, it has the same fields as a create"; "Code that reads `data[0]` from a V1 create or update has to read `data` instead. For products, neither response includes expanded relations, so read the record back where your code needs `categories` or `assets`." Accordion "Your code breaks after a successful update": "V3's PATCH returns `200` with the updated record in `data` as an object, not inside an array. Code that reads `data[0]`, or that expects expanded relations such as `categories` in the response, fails even though the write succeeded. Read `data` as an object, read the record back where you need its relations, and audit every place your V1 code branches on a write's status code or reads its body before you switch versions." | `fumadocs/upstream/openapi-v3.json` → `PATCH /api/v3/products/{identifier}` → `200` → `UpdateProductsResponse.data` → `ProductCreateOutputDto`; appendix → "Update a product" |
+| F2 | Step 5 table: product-to-category link is `POST /api/v3/products/{identifier}/-/link/product-categorizations/product_category_id/{category_id}`, attribute-to-group link is `POST /api/v3/product-attribute-groups/{group_id}/-/link/product-attribute-groupings/product_attribute_definition_id/{attribute_id}`, each unlinked with "`DELETE` on the same route". Added: "For every link route, including an attribute's link to a family, and what a PATCH on one changes, see [Update and delete records](/reference/v3/updates-and-deletes#choose-a-method)." Asset-category rows unchanged. | `fumadocs/upstream/openapi-v3.json` → the `/-/link/product-categorizations/` and `/-/link/product-attribute-groupings/` paths; `fumadocs/upstream/visibility.yaml` |
+| F3 | Step 4: `/api/v1/attributes/product` → `/api/v3/product-attribute-definitions` | `fumadocs/upstream/openapi-v3.json` → `paths['/api/v3/product-attribute-definitions']` |
+| F4 | "V3 accepts `downloaded_from` or `content` only when the asset is created" and "with `POST /api/v3/assets` and a `downloaded_from` or `content`" | `fumadocs/upstream/openapi-v3.json` → `AssetCreateInputDto` (`downloaded_from`, `content`, `filename`, `alt_text`) |
+| F5 | Step 8: "On a variant, deleting an override brings back the value it inherits from its parent." | Appendix → "Read and restore an inherited value" |
+| F6 | "**Bulk product writes run as jobs in V3.** To create, update, or delete many products, send one batch to `/api/v3/-/bulk/products`. The `202` response holds a `bulk_job_id`, and the job's result counts the products that succeeded and failed. See [Update products in bulk and check the results](/guides/updating-products-in-bulk). Other resources have no bulk endpoints, so a large change to them is many single requests, paced under your [rate limit](/reference/v3/rate-limits)." | `fumadocs/upstream/supplements/product-bulks.json`, `bulk-jobs.json`; appendix → "Submit a bulk product update and check the outcome" |
+| F7 | Keep on V1/V2 row is now "Searching API credentials \| `POST /api/v1/accounts/api-credentials/search` \| No equivalent. Managing keys in the Plytix dashboard doesn't replace searching them through the API". New Move to V3 row: "Listing and reading account users and memberships \| `GET /api/v3/users` and `GET /api/v3/memberships` list them for the current account, with lookups by ID. They're read-only and for account managers only: other callers get `403`" | `fumadocs/upstream/supplements/backend-accounts-v3.json`; David, Message 3: "restricted to account managers; other authenticated callers receive 403 Forbidden" |
+
+#### Not changed
+
+- **F8:** already aligned. The relationship routes are held as `pending` (decision of 2026-12-04), so "Not available yet" stays.
+- **F9:** not applicable. The page lists none of the removed fields.
+- **F10:** already aligned. The page states no quota and links to Rate limits.
+- **F11:** not applicable. The auth-context link goes on the Authentication page (page 6 of the pass).
+
+#### Flags
+
+Added: none · Updated: FB-065 (this page uses the new path), FB-075 (raised again here) (details in [`feedback-flags.md`](feedback-flags.md)). The `downloaded_from` question is `fumadocs/overlays/QUESTIONS.md` → ASSET-26.
+
+#### Follow-ups on other pages
+
+- This page (step 5) and Endpoint mapping (lines 180-181) list the asset-category link routes, which are `pending` (ASSET-24, unchanged since October). Keep them, or ask Plytix to publish them.
+
+#### Reply to David
+
+```text
+Thanks, David. I've updated the Migration overview (still staged):
+
+- D2: step 7 and the "code breaks after a successful update" tip now say PATCH returns 200 with the updated record in data, as an object. For products it has the same fields as a create, so readers re-read the record only when they need relations such as categories.
+- D3: the linking table in step 5 uses the new /-/link/ routes for product categories and attribute groups, and points to the full link table, which includes the family link.
+- D6: step 8 now says deleting a variant's override brings back the parent's value.
+- D8-D11: "Bulk writes aren't in V3 yet" is gone. The page now says bulk product writes run as jobs (202 with bulk_job_id) and links to the new bulk guide.
+- D12: listing and reading users and memberships moved to the "Move these to V3" table, for account managers only, with 403 for other callers. Searching API credentials stays on V1.
+- From the December 3 spec: attribute paths are now /api/v3/product-attribute-definitions, and asset uploads use downloaded_from instead of url.
+- D5: no change. The relationship routes are still held from the public reference, so the page keeps "not available yet".
+- D4 and D7 don't touch this page: it lists no removed fields and no quotas.
+
+Open questions
+- Is url still accepted on asset create, or only downloaded_from?
+- The asset-to-category link routes (POST /assets/{id}/categories and its DELETE) are still marked pending on our side. Can they be published, or should the migration pages stop listing them?
+```
+
 ### Run 2026-10-14
 
 **Feedback from:** David, written review ("Required corrections" on authentication, legacy bulk, creation responses, and filters; "Technical claims requiring confirmation" 5-6; "Migration validation")
@@ -1169,6 +1238,93 @@ Open questions:
 ## Plytix MCP
 
 **Page:** `fumadocs/content/docs/guides/mcp/overview.mdx` · **Page type:** Concept overview plus five child pages. Moved on 2026-11-06 from `guides/platform-mcp/` (`index.mdx`, `connect.mdx`, `capabilities-and-permissions.mdx`, `example-workflows.mdx`, `troubleshooting.mdx`, `changelog.mdx`; split into six pages on 2026-11-04) to `guides/mcp/` (`overview.mdx`, `quickstart.mdx`, `tools.mdx`, and the same last three), served at `/mcp/**`.
+
+### Run 2026-12-04 (2)
+
+**Feedback from:** David, December plan message, item 3 (D15), follow-ups from Run 2026-12-04 on the other MCP pages. Pages: `overview.mdx` (Concept), `troubleshooting.mdx` (Reference), and `fumadocs/app/llms.txt/route.ts` (the `llms.txt` summary for AI tools).
+**Approved by the user:** all (O1, T1, L1).
+
+#### Feedback items
+
+| # | Feedback (short) | Type | Location | Verdict | Outcome |
+|---|---|---|---|---|---|
+| O1 | "the Studio steps don't apply to Copilot Chat" | Factual | Overview, Connect your AI assistant card (line 45) | Supported | Applied |
+| T1 | Same | Factual | Troubleshooting, Connect your AI assistant card (line 38) | Supported | Applied |
+| L1 | Same | Factual | `app/llms.txt/route.ts` line 10 | Supported | Applied |
+| (none) | Same | Factual | Capabilities and permissions, line 49 | Already aligned ("Copilot Studio lets you choose…") | No change |
+
+#### Applied changes
+
+| # | Change made | Source |
+|---|---|---|
+| O1 | Card: "Add the Plytix MCP to Claude, ChatGPT, or Microsoft Copilot Studio, authorize it, and check the connection." | `2026-12-04-david-december-update.md` → "the Studio steps don't apply to Copilot Chat" |
+| T1 | Same card text as O1 | Same |
+| L1 | `llms.txt` summary: "connect Claude, ChatGPT, or Microsoft Copilot Studio to a Plytix account." | Same |
+
+#### Not changed
+
+- `quickstart.mdx` line 122 keeps **Make agent available in Microsoft Copilot**: it's Microsoft's label in Copilot Studio.
+
+#### Flags
+
+None added or resolved.
+
+#### Follow-ups on other pages
+
+- Still open from 2026-11-24: whether the Overview and Troubleshooting cards should name all eight clients, now that the Quickstart covers them.
+
+#### Reply to David
+
+```text
+Also on item 3: the Overview and Troubleshooting pages, and the llms.txt summary that AI tools read, now say Microsoft Copilot Studio instead of Microsoft Copilot, to match Connect your AI assistant.
+```
+
+### Run 2026-12-04
+
+**Feedback from:** David, December plan message, item 3 ("Close out the MCP docs"), saved as `materials/project-references/brief/2026-12-04-david-december-update.md` (item D15). Page: `fumadocs/content/docs/guides/mcp/quickstart.mdx` (How-to). The same message's other MCP items (D16 change-history note, held until the December 14 rollout; D17 main and deploy commit) and its API V3 items are handled in separate runs.
+**Approved by the user:** all (F1, F2).
+
+#### Feedback items
+
+| # | Feedback (short) | Type | Location | Verdict | Outcome |
+|---|---|---|---|---|---|
+| F1 | "Keep Copilot Studio separate from Microsoft 365 Copilot Chat" | Structure | Microsoft Copilot Studio, prerequisites (line 106) | Supported (consistent with David's 23 Nov answer A1: Studio, then publish to Microsoft 365 Copilot and Teams) | Applied |
+| F2 | "the Studio steps don't apply to Copilot Chat" | Factual | Prerequisites (line 16) | Supported | Applied |
+| F3 | "Core is checking whether we can support the custom federated connector's OAuth requirements" | Question | Not on the page | Unverifiable | Flagged, FB-073 |
+
+#### Applied changes
+
+| # | Change made | Source |
+|---|---|---|
+| F1 | Copilot Studio prerequisites, after "…available in Microsoft 365 Copilot and Teams.": "These steps are for Copilot Studio agents. They don't apply to Microsoft 365 Copilot Chat, and connecting Copilot Chat to the Plytix MCP directly isn't supported yet." | `2026-12-04-david-december-update.md` → "Keep Copilot Studio separate from Microsoft 365 Copilot Chat: the Studio steps don't apply to Copilot Chat" |
+| F2 | Prerequisites: "such as Claude, ChatGPT, or Microsoft Copilot." → "such as Claude, ChatGPT, or Microsoft Copilot Studio." | Same |
+
+#### Not changed
+
+- **F3:** a status from Plytix Core, not page content. Logged as FB-073 so the page can change if Copilot Chat becomes supported.
+- The Studio publish steps (Microsoft 365 Copilot and Teams channel) stay: they publish a Studio agent, which David's 23 Nov answer asked for.
+- "Copilot Chat" in the VS Code section (line 236) is GitHub Copilot Chat in VS Code, not Microsoft 365 Copilot Chat. No change.
+
+#### Flags
+
+Added: FB-073 (details in [`feedback-flags.md`](feedback-flags.md))
+
+#### Follow-ups on other pages
+
+- `overview.mdx` line 45, `troubleshooting.mdx` line 38, `tools.mdx` line 49, `fumadocs/app/llms.txt/route.ts` line 10: "Microsoft Copilot" → "Microsoft Copilot Studio" (done in Run 2026-12-04 (2)).
+- Change-history note (D16): draft in `internal-drafts/guides/mcp/change-history.md`, held until Plytix confirms the December 14 production rollout.
+
+#### Reply to David
+
+```text
+Thanks, David. On item 3, Copilot Studio vs Microsoft 365 Copilot Chat, I've updated Connect your AI assistant:
+
+- The Copilot Studio section now says its steps are for Copilot Studio agents, that they don't apply to Microsoft 365 Copilot Chat, and that connecting Copilot Chat to the Plytix MCP directly isn't supported yet. The steps to publish a Studio agent to Microsoft 365 Copilot and Teams stay.
+- The page's prerequisites now name Microsoft Copilot Studio instead of Microsoft Copilot.
+
+Open question:
+- Could you let us know what Core decides about the federated connector's OAuth requirements? If Copilot Chat becomes supported, we'll need to know who sets up the connector (a Microsoft 365 admin or each user) and whether there are Plytix-side settings.
+```
 
 ### Run 2026-12-01
 
@@ -1776,4 +1932,129 @@ Open questions:
 - Which Plytix role does the person signing in need, and does the assistant see only what that user can see?
 - Can a user or admin see or revoke MCP connections from inside Plytix?
 - Is your sheet the tool list for the release? Our Claude connection to the DEV server shows 25 read-only tools, including "Get product categorization", which isn't in the sheet. The sheet also doesn't have the display titles. Could you share them?
+```
+
+---
+
+## Update and delete records
+
+**Page:** `fumadocs/content/docs/reference/v3/updates-and-deletes.mdx` · **Page type:** Reference
+
+### Run 2026-12-04
+
+**Feedback from:** David, December update (three messages, numbered D1-D19 in `materials/project-references/brief/2026-12-04-david-december-update.md`), with the Dev appendix of 2026-12-03. Page 1 of the December page-by-page pass.
+**Approved by the user:** all (F1-F5)
+
+#### Feedback items
+
+| # | Feedback (short) | Type | Location | Verdict | Outcome |
+|---|---|---|---|---|---|
+| F1 | D2: PATCH returns `200` with the updated resource in `data`, also on field paths | Factual | Key points, line 12; What a write returns, lines 51, 56; What a PATCH replaces, line 84; Write safely, line 130 | Supported | Applied |
+| F2 | D3 (and the D1 baseline): family routes use `product_attribute_definition_id`; the link routes changed | Factual | Choose a method, lines 31-37; What a write returns, line 55; Change a single field, line 120 | Supported, with a flag | Applied |
+| F3 | D6: deleting a variant's field path restores the inherited value | Factual | Key points, line 16; What DELETE removes, callout lines 103-105 | Supported by the newer Dev result; conflicts with our 2026-10-15 test (flag) | Applied |
+| F4 | D2 (appendix): `PATCH /products/{id}/label` returns `200` | Factual | Choose a method, line 26; What DELETE removes, line 107 | Supported, with a flag | Applied |
+| F5 | D8-D11: V3 now has bulk writes (`202`, then a job) | Scope | What a write returns, table lines 53-57; hidden note line 122; Write safely, line 131 | Supported | Applied |
+| F6 | D7: don't carry over quotas, or assume each request counts as one | Factual | Write safely, line 131 | Already aligned | Not changed |
+| F7 | D4, D5: removed fields, relationship directions | Factual | Not on this page | Not applicable | Not changed |
+
+#### Applied changes
+
+| # | Change made | Source |
+|---|---|---|
+| F1 | Key point: "PATCH returns `200` with the updated record in `data`, and DELETE returns `204` with no body." What a write returns: "A PATCH returns the whole updated record in `data`, even when you change one field. A DELETE returns no body." Update row: "`200` \| The updated record in `data`. A PATCH on a field path returns the whole record, not only that field". After the field-path example: "This returns `200` with the updated product in `data`, and leaves every other attribute intact." Write safely: "Don't parse a write response for values" became "**Check what a write returns.** A PATCH returns the updated record in `data`, so you can confirm the change without reading the record again. A read right after you link or unlink a family attribute may not show the change yet, so check again later instead of repeating the write." | `fumadocs/upstream/CHANGES.md` (all 26 PATCH operations return `200` with `Update<Entity>Response`); appendix → "Update a product": "`data` contains the product, not just the label" |
+| F2 | The three-row link table (`/categories`, `/groups`, `/attributes`) became an intro sentence ("Links between records have their own routes, under `/-/link/` on one of the two records…") and a Link \| Route \| PATCH changes table with the product-to-category, attribute-to-group, and attribute-to-family `/-/link/` routes, linked to their reference pages. Create row: dropped "Linking a category to a product returns only the linked category's `id`". Change a single field: "Link routes, under `/-/link/`, are the only deeper paths. Other nested paths aren't part of V3." | `fumadocs/upstream/CHANGES.md` → "Link routes are restructured"; appendix: "use the new `product_attribute_definition_id` path segment" |
+| F3 | Key point: "On a variant, erasing a value it overrode brings back the value it inherits from its parent." The warn callout "Erasing a variant's value doesn't restore inheritance" became `info`, "Deleting a variant's value restores the inherited one": "On a variant, DELETE on `attributes/<label>` removes the value the variant set, and the variant shows its parent's value again. The variant's `attribute_sources.inherited` lists `attributes.<label>` again. Check on a test record before running a delete across a catalog." | Appendix → "Read and restore an inherited value": "`"Text parent"`; `data.attribute_sources.inherited` contains `attributes.test_text` again" |
+| F4 | Change one field row: "On a product, `<field>` is a top-level field such as `label`, or a custom attribute, `attributes/<label>`". What DELETE removes: "On a product, PATCH on a field path works for a custom attribute, `attributes/<label>`, and for a top-level field such as `label`. DELETE on a field path removes a custom attribute's value." | Appendix → "Update a product": "`PATCH /api/v3/products/{id}/label` … `200 OK`" |
+| F5 | New row: "Bulk create, update, or delete \| `202` \| `data.bulk_job_id`. The batch was accepted, not finished: check the job with [Get a bulk job](/reference/v3/bulk/get-bulk-job)". Write safely: "Pace a long run of writes. V3 has no bulk write endpoints…" became "**Send large product changes as a bulk request.** To create, update, or delete many products, send one batch and check the job's results. See [Update products in bulk and check the results](/guides/updating-products-in-bulk). For other resources, a large change is many single requests, so pace them. See [Rate limits](/reference/v3/rate-limits)." Hidden note: the "Async operations" part now says bulk product writes are public since the December 3 spec and its supplements, and the page points to the bulk guide. | `fumadocs/upstream/supplements/product-bulks.json` (`202`, `BulkJobAcceptedResponse`); `bulk-jobs.json`; appendix: "`202 Accepted` means the request was accepted for processing, not that the products were updated" |
+
+#### Not changed
+
+- **F6:** already aligned. The page states no quota and doesn't count requests; it only links to Rate limits.
+- **F7:** not applicable. Removed fields belong on the migration pages and the asset and category reference (done in the overlays); relationship directions belong on the data model page.
+
+#### Flags
+
+Added: FB-075, FB-076, FB-077 (details in [`feedback-flags.md`](feedback-flags.md))
+
+#### Follow-ups on other pages
+
+- `fumadocs/overlays/ops/products.yaml`, Update a product field: still says the field route changes one custom attribute. Add top-level fields such as `label` (F4, FB-076).
+- `.claude/skills/writer/references/glossary.md`: the Product Family notes cite `POST /api/v3/product-families/{id}/attributes`, and the Variant notes cite `overwritten_attributes`. Update both to the December 3 spec.
+
+#### Reply to David
+
+```text
+Thanks, David. I've updated Update and delete records in the V3 reference (still staged):
+
+- D2: PATCH now returns 200 with the updated record in data, on the record and on a field path. DELETE stays 204 with no body. The page no longer tells readers to read the record back after an update.
+- D2: a product's field path now covers top-level fields such as label, following the appendix's PATCH /products/{id}/label example.
+- D3: the link routes are the new /-/link/ routes, with product_attribute_definition_id for families. The December 3 spec also moved the product-to-category and attribute-to-group links to /-/link/ routes, with a PATCH for order, so the page lists all three. It also warns that a read right after linking or unlinking a family attribute may not show the change yet.
+- D6: deleting a value a variant overrode now brings back the parent's value, and attribute_sources.inherited lists it again.
+- D8-D11: bulk create, update, and delete are in the table (202 with data.bulk_job_id), and the page points to the new bulk guide instead of saying V3 has no bulk endpoints.
+- D7: no change needed here. The page states no quota and only links to Rate limits.
+- D4 and D5 (removed fields, relationship directions) aren't on this page. I'll cover them on the migration and data model pages in the next passes.
+
+Open questions
+- In October, our own test found that deleting a variant's value left it empty, with no fallback to the parent. Is restoring the inherited value new since attribute_sources, and will it hold on the beta and in production?
+- Which top-level product fields can be changed through the field path: label only, or also status, gtin, and thumbnail_id? Do GET and DELETE work on them too?
+- The new link routes don't declare a response body. What does data hold after a link (201), and on a link read or update (200)?
+```
+
+---
+
+## Responses and updates
+
+**Page:** `fumadocs/content/docs/guides/migrating-to-v3/responses-and-updates.mdx` · **Page type:** Reference (migration guide)
+
+Earlier run (2026-10-14, David's written review) predates this log; its results are in [`feedback-flags.md`](feedback-flags.md) → Responses and updates.
+
+### Run 2026-12-04
+
+**Feedback from:** David, December update (three messages, numbered D1-D19 in `materials/project-references/brief/2026-12-04-david-december-update.md`), with the Dev appendix of 2026-12-03. Page 2 of the December page-by-page pass.
+**Approved by the user:** all (F1-F3)
+
+#### Feedback items
+
+| # | Feedback (short) | Type | Location | Verdict | Outcome |
+|---|---|---|---|---|---|
+| F1 | D2: PATCH returns `200` with the updated resource in `data` | Factual | Frontmatter, line 3; Response conventions, line 20; Response shapes, lines 26, 66-70; Updates return no body, lines 83-87; How PATCH treats the attributes map, lines 121, 139, 164 | Supported | Applied |
+| F2 | D3: link routes changed | Factual | Empty values, null, and deletion, line 211 | Supported | Applied |
+| F3 | D6: deleting a variant's field path restores the inherited value | Factual | Empty values, null, and deletion, line 210; callout and flag, lines 213-218 | Supported by the newer Dev result; conflicts with our 2026-10-15 test (FB-075, FB-021) | Applied |
+| F4 | D4: removed asset and category fields | Factual | Not on this page | Not applicable | Not changed |
+| F5 | D5: relationship directions | Factual | Not on this page | Not applicable | Not changed |
+| F6 | D7: quotas | Factual | Not on this page | Not applicable | Not changed |
+| F7 | D8-D11: bulk | Scope | Not on this page | Not applicable | Not changed |
+
+#### Applied changes
+
+| # | Change made | Source |
+|---|---|---|
+| F1 | Description: "Compare V1/V2 and V3 response conventions, and learn the update and delete behaviors that break migrated code, such as replacing the attributes map." Update (PATCH) row, V3: "`200` with `data` as an object holding the updated record, also for a PATCH on one field. For products, it has the same fields as a create". Response shapes: "the `204` from a DELETE has no body to parse" and "a single-record GET, a create, and an update return an object"; the `HTTP/1.1 204 No Content` example became a `200` JSON example with `"label": "Gift basket, deluxe"` in `data`. "Updates return no body" became "Updates return the updated record": "V3's PATCH returns `200` with the updated record in `data`, so you can check the result without reading the record again. A PATCH on one field, such as `attributes/brand`, returns the whole record too, not only that field." and "Code that reads V1/V2 update or create responses needs checking: `data` is now an object rather than an array. For products, an update and a create both leave out expanded relations such as `categories`, `assets`, and `thumbnail`, so read the record back if your integration needs them." The three attribute-map examples now say "The updated product shows…", and the single-attribute example "This returns `200` with the whole product in `data`, and leaves every other attribute untouched." | `fumadocs/upstream/openapi-v3.json` → `PATCH /api/v3/products/{identifier}` and `/{path}` → `200` → `UpdateProductsResponse.data` → `ProductCreateOutputDto` (same as `CreateProductsResponse.data`; no `categories`, `assets`, `thumbnail`); appendix → "Update a product" |
+| F2 | Link row: "DELETE on a link, such as `/products/{identifier}/-/link/product-categorizations/product_category_id/{id}`" | `fumadocs/upstream/openapi-v3.json` → `paths['/api/v3/products/{product_identifier}/-/link/product-categorizations/product_category_id/{product_category_id}']` |
+| F3 | Attribute row: added "On a variant that overrode its parent's value, the parent's value shows again". The `warn` callout "Erasing an override doesn't bring back the parent's value" became `info`, "Erasing an override brings back the parent's value": "If a variant overrides a value it inherits from its parent, DELETE on the attribute's path removes the override, and the variant shows the parent's value again. The variant's `attribute_sources` says where its values come from: `overwritten` lists `attributes.<label>` while the override is in place, and `inherited` lists it again after the DELETE. Test on a disposable record before you rely on this across a catalog." Dropped "Sending `null` … has the same result". Hidden flag rewritten to cite FB-075, FB-021, and FB-078 and the beta retest (D19). | Appendix → "Read and restore an inherited value"; `ProductAttributeSourcesOutputDto` (`inherited`, `overwritten`) |
+
+#### Not changed
+
+- **F4:** not applicable. The page lists none of the removed fields; the reference overlays handle them.
+- **F5:** not applicable. Relationship directions belong on the data model and endpoint mapping pages.
+- **F6:** not applicable. The page states no limits.
+- **F7:** not applicable. Bulk is covered on the migration overview (page 3) and Update and delete records.
+
+#### Flags
+
+Added: FB-078 · Updated: FB-021 (appendix answer, still open), FB-075 (raised again here) (details in [`feedback-flags.md`](feedback-flags.md))
+
+#### Reply to David
+
+```text
+Thanks, David. I've updated Responses and updates in the migration guide (still staged):
+
+- D2: the response table, the examples and the "Updates return the updated record" section now say PATCH returns 200 with the updated record in data, also on a single field. For products, data has the same fields as a create, so the page tells readers to read the record back only if they need expanded relations such as categories or assets.
+- D3: the link example in the deletion table uses the new /-/link/product-categorizations/ route.
+- D6: deleting a variant's override now brings back the parent's value, and the callout explains how attribute_sources shows the change. I dropped the line saying null works the same way, since the appendix only tests DELETE.
+- D4, D5 and D7 don't touch this page: it lists no removed fields, relationships or limits. Bulk is covered on the migration overview, which I'm updating next.
+
+Open questions
+- Same as on Update and delete records: is restoring the inherited value new since attribute_sources? Our October test found the variant left empty.
+- On a variant, does PATCH with null on an overridden attribute also bring back the parent's value now, or does it still leave no value?
 ```

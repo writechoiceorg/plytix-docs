@@ -6,8 +6,11 @@
 # Written in Phase 3 (2026-10-20). Sources: config/api-testing.config.md (Q#),
 # bruno-collection/05-Product-Attribute-Groups/ and 06-Product-Attributes/Link
 # and Unlink Attribute Group.bru, glossary ("Attribute Group"), ATTR-3 answer.
-# Membership is changed only through /product-attributes/{identifier}/groups,
-# public since 2026-10-22 (ops/product-attributes.yaml).
+# Membership is changed through the link route added in the December 3 spec,
+# /product-attribute-groups/{id}/-/link/product-attribute-groupings/... (end of
+# this file). It replaces /product-attributes/{identifier}/groups (public since
+# 2026-10-22). The spec's `product-attribute-groupings` expansion lists a group's
+# attributes with their order, which answers GRP-24 (untested, VERIFY.md).
 # `order` on PATCH is in the spec DTO but Q#108 says only `name` is patchable
 # (GRP-20), so the op text documents `name` only.
 overlay: 1.0.0
@@ -24,7 +27,7 @@ actions:
       description: |-
         Returns the attribute groups in your account, one page at a time. Each group has a `name` and an `order`, its display position.
 
-        To add an attribute to a group or take it out, use [Link an attribute to a group](/reference/v3/product-attributes/link-product-attribute-group) and [Unlink an attribute from a group](/reference/v3/product-attributes/delete-product-attribute-group-link). To see the groups an attribute belongs to, read the attribute with `_fields=groups`.
+        To add an attribute to a group or take it out, use [Link an attribute to a group](/reference/v3/product-attribute-groups/link-product-attribute-group) and [Unlink an attribute from a group](/reference/v3/product-attribute-groups/delete-product-attribute-group-link). To see the groups an attribute belongs to, read the attribute with `_fields=groups`.
 
         Groups organize attributes for display. They don't change which attributes a product can hold. Product families control which attributes apply to their products. See [The Plytix data model](/guides/data-model#product-attributes).
 
@@ -60,7 +63,7 @@ actions:
 
         A successful create returns `201` with the new group in `data`. If a group with the same name already exists, the request returns `409` and creates nothing.
 
-        You can't add attributes in the same request, and fields other than `name` return `422`. Add attributes afterwards with [Link an attribute to a group](/reference/v3/product-attributes/link-product-attribute-group).
+        You can't add attributes in the same request, and fields other than `name` return `422`. Add attributes afterwards with [Link an attribute to a group](/reference/v3/product-attribute-groups/link-product-attribute-group).
 
         See [Update and delete records](/reference/v3/updates-and-deletes).
 
@@ -161,9 +164,9 @@ actions:
       summary: Update a product attribute group
       operationId: update-product-attribute-group
       description: |-
-        Renames an attribute group. Send the new `name`. A successful update returns `204` with an empty body; read the group back to see it.
+        Renames an attribute group. Send the new `name`. A successful update returns `200` with the updated attribute group in `data`.
 
-        The group's attributes can't be changed here, and fields other than `name` return `422`. Use [Link an attribute to a group](/reference/v3/product-attributes/link-product-attribute-group) and [Unlink an attribute from a group](/reference/v3/product-attributes/delete-product-attribute-group-link) instead.
+        The group's attributes can't be changed here, and fields other than `name` return `422`. Use [Link an attribute to a group](/reference/v3/product-attribute-groups/link-product-attribute-group) and [Unlink an attribute from a group](/reference/v3/product-attribute-groups/delete-product-attribute-group-link) instead.
 
         See [Update and delete records](/reference/v3/updates-and-deletes).
 
@@ -176,10 +179,10 @@ actions:
           value:
             name: Rich Content
 
-  - target: $.paths['/api/v3/product-attribute-groups/{identifier}'].patch.responses['204']
-    description: Update Product Attribute Group.bru (2026-10-13)
+  - target: $.paths['/api/v3/product-attribute-groups/{identifier}'].patch.responses['200']
+    description: Update Product Attribute Group.bru (2026-10-13); PATCH returns 200 with the record in data since the 2026-12-03 spec (Plytix appendix, verified in Dev for products)
     update:
-      description: Updated. The response has no body.
+      description: Updated. `data` holds the updated attribute group.
 
   - target: $.paths['/api/v3/product-attribute-groups/{identifier}'].patch.responses['422'].content['application/json']
     description: Update Product Attribute Group.bru "Update attribute_labels - 422 Extra Inputs" (2026-10-13)
@@ -240,7 +243,7 @@ actions:
       summary: Update a product attribute group field
       operationId: update-product-attribute-group-field
       description: |-
-        Renames an attribute group through its `name` field. Set `path` to `name` and send the new name on its own as the request body: `"Technical details"`, not `{"name": "Technical details"}`. A successful update returns `204` with an empty body.
+        Renames an attribute group through its `name` field. Set `path` to `name` and send the new name on its own as the request body: `"Technical details"`, not `{"name": "Technical details"}`. A successful update returns `200` with the updated attribute group in `data`.
 
         See [Update and delete records](/reference/v3/updates-and-deletes).
 
@@ -249,10 +252,10 @@ actions:
     update:
       description: The field to change, `name`.
 
-  - target: $.paths['/api/v3/product-attribute-groups/{identifier}/{path}'].patch.responses['204']
-    description: Update Product Attribute Group.bru (2026-10-13)
+  - target: $.paths['/api/v3/product-attribute-groups/{identifier}/{path}'].patch.responses['200']
+    description: Update Product Attribute Group.bru (2026-10-13); PATCH returns 200 with the record in data since the 2026-12-03 spec (Plytix appendix, verified in Dev for products)
     update:
-      description: Updated. The response has no body.
+      description: Updated. `data` holds the whole attribute group, not only the field you changed.
 
   # --- DELETE /api/v3/product-attribute-groups/{identifier}/{path} ----------------
   - target: $.paths['/api/v3/product-attribute-groups/{identifier}/{path}'].delete
@@ -261,3 +264,86 @@ actions:
       summary: Delete a product attribute group field
       operationId: delete-product-attribute-group-field
       description: To delete the group itself, use [Delete a product attribute group](/reference/v3/product-attribute-groups/delete-product-attribute-group).
+
+  # --- /api/v3/product-attribute-groups/{id}/-/link/product-attribute-groupings/... -
+  # December 3 spec (2026-12-04, CHANGES.md): replaces POST
+  # /product-attributes/{identifier}/groups and DELETE
+  # /product-attributes/{identifier}/groups/{id} (public since 2026-10-22). The old
+  # operationIds are kept; the pages move from product-attributes/ to
+  # product-attribute-groups/. No response on these routes is captured yet, and
+  # the success bodies are untyped (VERIFY.md, LINK-1). The 422 schema is fixed in
+  # 00-fixes.yaml. Old captures (Link and Unlink Attribute Group.bru) still back
+  # "the attribute and the group aren't deleted" and "other groups stay".
+  - target: $.paths['/api/v3/product-attribute-groups/{product_attribute_group_id}/-/link/product-attribute-groupings/product_attribute_definition_id/{attribute_identifier}'].post
+    description: December 3 spec (ProductAttributeGroupingLinkInputDto); groups and attributes take no membership list on create or update (Q#104); LINK-1
+    update:
+      operationId: link-product-attribute-group
+      description: |-
+        Adds an existing attribute to the attribute group. Name the group and the attribute in the URL. A successful link returns `201`.
+
+        The request body is optional. To set where the attribute appears in the group, send a 1-based `order`, such as `{"order": 1}`. Without `order`, the attribute goes after the group's other attributes.
+
+        Add one attribute per request. Groups and attributes don't take membership lists on create or update (`422`), so this is how to put an attribute in a group.
+
+        To check the result, read the group with `_fields=product-attribute-groupings.*`: each row has the attribute's ID and its `order`. To move the attribute within the group, use [Update an attribute's place in a group](/reference/v3/product-attribute-groups/update-product-attribute-group-link). To take it out, use [Unlink an attribute from a group](/reference/v3/product-attribute-groups/delete-product-attribute-group-link).
+
+  - target: $.paths['/api/v3/product-attribute-groups/{product_attribute_group_id}/-/link/product-attribute-groupings/product_attribute_definition_id/{attribute_identifier}'].post.requestBody.content['application/json']
+    description: December 3 spec (ProductAttributeGroupingLinkInputDto, order is 1-based, minimum 1)
+    update:
+      examples:
+        first:
+          summary: Add as the group's first attribute
+          value:
+            order: 1
+
+  - target: $.paths['/api/v3/product-attribute-groups/{product_attribute_group_id}/-/link/product-attribute-groupings/product_attribute_definition_id/{attribute_identifier}'].post.responses['201']
+    description: December 3 spec; body untyped (LINK-1)
+    update:
+      description: Linked.
+
+  - target: $.paths['/api/v3/product-attribute-groups/{product_attribute_group_id}/-/link/product-attribute-groupings/product_attribute_definition_id/{attribute_identifier}'].get
+    description: December 3 spec (ProductAttributeGroupingRowOutputDto lists order, product_attribute_group_id, product_attribute_definition_id); LINK-1
+    update:
+      operationId: get-product-attribute-group-link
+      description: |-
+        Returns the link between one attribute group and one attribute, including the attribute's 1-based `order` in the group.
+
+        To get every attribute in the group, read the group with `_fields=product-attribute-groupings.*`. See [Get a product attribute group](/reference/v3/product-attribute-groups/get-product-attribute-group).
+
+  - target: $.paths['/api/v3/product-attribute-groups/{product_attribute_group_id}/-/link/product-attribute-groupings/product_attribute_definition_id/{attribute_identifier}'].patch
+    description: December 3 spec (ProductAttributeGroupingUpdateInputDto requires order and forbids other fields); LINK-1
+    update:
+      summary: Update an attribute's place in a group
+      operationId: update-product-attribute-group-link
+      description: |-
+        Moves an attribute to another position in the attribute group. Send the new 1-based position, such as `{"order": 2}`. A successful update returns `200`.
+
+        Only `order` can change. To move the attribute to a different group, unlink it with [Unlink an attribute from a group](/reference/v3/product-attribute-groups/delete-product-attribute-group-link) and link it to the other group with [Link an attribute to a group](/reference/v3/product-attribute-groups/link-product-attribute-group).
+
+  - target: $.paths['/api/v3/product-attribute-groups/{product_attribute_group_id}/-/link/product-attribute-groupings/product_attribute_definition_id/{attribute_identifier}'].patch.requestBody.content['application/json']
+    description: December 3 spec (ProductAttributeGroupingUpdateInputDto)
+    update:
+      examples:
+        second:
+          summary: Move the attribute to second place
+          value:
+            order: 2
+
+  - target: $.paths['/api/v3/product-attribute-groups/{product_attribute_group_id}/-/link/product-attribute-groupings/product_attribute_definition_id/{attribute_identifier}'].patch.responses['200']
+    description: December 3 spec; body untyped (LINK-1)
+    update:
+      description: Updated.
+
+  - target: $.paths['/api/v3/product-attribute-groups/{product_attribute_group_id}/-/link/product-attribute-groupings/product_attribute_definition_id/{attribute_identifier}'].delete
+    description: December 3 spec; the old route's 204 unlink kept the attribute and the group (Link and Unlink Attribute Group.bru, 2026-10-13), not replayed on this route (VERIFY.md)
+    update:
+      operationId: delete-product-attribute-group-link
+      description: |-
+        Takes an attribute out of the attribute group. A successful call returns `204` with an empty body.
+
+        The attribute and the group aren't deleted, and the attribute's other groups stay as they are. To add it to the group again, use [Link an attribute to a group](/reference/v3/product-attribute-groups/link-product-attribute-group).
+
+  - target: $.paths['/api/v3/product-attribute-groups/{product_attribute_group_id}/-/link/product-attribute-groupings/product_attribute_definition_id/{attribute_identifier}'].delete.responses['204']
+    description: December 3 spec
+    update:
+      description: Unlinked. The response has no body.

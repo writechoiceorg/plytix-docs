@@ -32,19 +32,20 @@ Before you start, you need:
    | Linking products to categories, assets to categories, and attributes to groups | Dedicated link and unlink endpoints, rather than rewriting an array |
    | Creating variants | `parent_id` and `product_family_id` on the product itself |
    | Connecting assets to a product | Media and media gallery attributes: a media attribute takes a bare asset ID and a gallery takes an array of IDs. `thumbnail_id` sets the main image |
+   | Listing and reading account users and memberships | `GET /api/v3/users` and `GET /api/v3/memberships` list them for the current account, with lookups by ID. They're read-only and for account managers only: other callers get `403` |
 
    **Keep these on V1/V2.** They have no confirmed V3 equivalent today:
 
    | Operation | V1 endpoint | Status in V3 |
    |---|---|---|
-   | Replacing the binary content of an existing asset | `PUT /api/v1/assets/{asset_id}/content` | No equivalent. V3 accepts `url` or `content` only when the asset is created; its update schema carries only `filename` and `alt_text` |
+   | Replacing the binary content of an existing asset | `PUT /api/v1/assets/{asset_id}/content` | No equivalent. V3 accepts `downloaded_from` or `content` only when the asset is created; its update schema carries only `filename` and `alt_text` |
    | Discovering the available filters for a resource | `GET /api/v1/filters/product`, `/filters/asset`, `/filters/relationships` | No equivalent. Keep these calls on V1 to discover the available fields and operators |
    | Resyncing variants against their parent | `POST /api/v1/products/{parent_product_id}/variants/resync` | No equivalent |
    | Reading a total result count | `total_count` on every V1 search response | No equivalent anywhere in V3. See step 6 |
-   | Searching API credentials and account memberships | `POST /api/v1/accounts/api-credentials/search`, `/accounts/memberships/search` | No equivalent. Managing keys and users in the Plytix dashboard doesn't replace searching them through the API |
+   | Searching API credentials | `POST /api/v1/accounts/api-credentials/search` | No equivalent. Managing keys in the Plytix dashboard doesn't replace searching them through the API |
    | Relationship types, and linking, updating, or removing related products | `/api/v1/relationships`, `POST /api/v1/products/{product_id}/relationships/{relationship_id}` and its `/unlink` | Not available yet. V3's earlier relationship routes are retired, and their replacement, product relationship types, isn't documented yet. See [Product relationships](/guides/migrating-to-v3/endpoint-mapping#product-relationships) |
 
-   **Bulk writes aren't in V3 yet.** The current V3 contract has no bulk create, update, or delete endpoints. Bulk endpoints are part of Plytix's V3 design (planned), so a large change is many single requests for now, paced under your [rate limit](/reference/v3/rate-limits).
+   **Bulk product writes run as jobs in V3.** To create, update, or delete many products, send one batch to `/api/v3/-/bulk/products`. The `202` response holds a `bulk_job_id`, and the job's result counts the products that succeeded and failed. See [Update products in bulk and check the results](/guides/updating-products-in-bulk). Other resources have no bulk endpoints, so a large change to them is many single requests, paced under your [rate limit](/reference/v3/rate-limits).
 
    <Callout type="info" title="Keeping some calls on V1/V2">
      If your integration keeps some calls on V1/V2, each version authenticates in its own way. V1/V2 keep the current token flow, and V3 uses an access token you create in your account settings. A V3 access token works only with V3, so you need both.
@@ -114,7 +115,7 @@ Before you start, you need:
 
    | V1 | V3 |
    |---|---|
-   | `/api/v1/attributes/product` | `/api/v3/product-attributes` |
+   | `/api/v1/attributes/product` | `/api/v3/product-attribute-definitions` |
    | `/api/v1/attribute-groups/product` | `/api/v3/product-attribute-groups` |
    | `/api/v1/categories/product` | `/api/v3/product-categories` |
    | `/api/v1/categories/file` | `/api/v3/asset-categories` |
@@ -133,12 +134,14 @@ Before you start, you need:
 
    | To do this | Call |
    |---|---|
-   | Link a category to a product | `POST /api/v3/products/{identifier}/categories` |
-   | Unlink it | `DELETE /api/v3/products/{identifier}/categories/{id}` |
+   | Link a category to a product | `POST /api/v3/products/{identifier}/-/link/product-categorizations/product_category_id/{category_id}` |
+   | Unlink it | `DELETE` on the same route |
    | Link a category to an asset | `POST /api/v3/assets/{identifier}/categories` |
    | Unlink it | `DELETE /api/v3/assets/{identifier}/categories/{id}` |
-   | Link an attribute to a group | `POST /api/v3/product-attributes/{identifier}/groups` |
-   | Unlink it | `DELETE /api/v3/product-attributes/{identifier}/groups/{id}` |
+   | Link an attribute to a group | `POST /api/v3/product-attribute-groups/{group_id}/-/link/product-attribute-groupings/product_attribute_definition_id/{attribute_id}` |
+   | Unlink it | `DELETE` on the same route |
+
+   For every link route, including an attribute's link to a family, and what a PATCH on one changes, see [Update and delete records](/reference/v3/updates-and-deletes#choose-a-method).
 
    Don't use the generic `DELETE /products/{identifier}/{path}` form to unlink. It isn't a scoped removal: an unrecognized path returns `404`, and a collection path such as `categories` returns `405`.
 
@@ -156,23 +159,23 @@ Before you start, you need:
 
 7. **Change how your code reads write responses.**
 
-   V3 returns a body on a create but not on an update, and the body's shape changes:
+   V3 returns the record in `data` on a create and on an update, and the body's shape changes:
 
    | Operation | V3 response |
    |---|---|
    | Create | `201` with `data` as an object holding the resource's creation representation. For products, that leaves out expanded relations such as `categories` and `assets`. V1/V2 return the created record inside an array |
-   | Update (PATCH) | `204` with no body |
+   | Update (PATCH) | `200` with `data` as an object holding the updated record, also for a PATCH on one field. For products, it has the same fields as a create |
    | Delete | `204` with no body |
    | Duplicate on create | `409` |
 
-   Code that reads `data[0]` from a V1 create has to read `data` instead, and anywhere your V1 code reads values out of a PATCH response needs a follow-up GET. See [Responses and updates](/guides/migrating-to-v3/responses-and-updates) for each shape.
+   Code that reads `data[0]` from a V1 create or update has to read `data` instead. For products, neither response includes expanded relations, so read the record back where your code needs `categories` or `assets`. See [Responses and updates](/guides/migrating-to-v3/responses-and-updates) for each shape.
 
 8. **Re-check your delete and update logic before you run it.**
 
    Two V3 behaviors catch migrated code out:
 
    - **PATCH replaces the `attributes` map rather than merging into it.** Sending only the attributes that changed deletes every attribute you left out, with no error and no warning. See the [before-and-after example](/guides/migrating-to-v3/responses-and-updates#how-patch-treats-the-attributes-map). To change one attribute, send its bare JSON value to `PATCH /products/{identifier}/attributes/{name}`. To change several, send a partial map to `PATCH /products/{identifier}/attributes`, which merges it into the existing map.
-   - **DELETE erases** the entity or the field it's applied to. It doesn't set the value to null or reset it to a default. Deleting a variant's override leaves the variant empty instead of showing the parent's value again. Confirm on a test record that a delete does what your V1 code assumed.
+   - **DELETE erases** the entity or the field it's applied to. It doesn't set the value to null or reset it to a default. On a variant, deleting an override brings back the value it inherits from its parent. Confirm on a test record that a delete does what your V1 code assumed.
 
    See [Update and delete records](/reference/v3/updates-and-deletes).
 
@@ -190,7 +193,7 @@ Check the problems below if you run into issues while following this guide.
   </Accordion>
 
   <Accordion title="Your code breaks after a successful update" value="code-breaks-after-update">
-    V3's PATCH returns `204` with an empty body. Code that checks for `200`, or that parses the response, fails even though the write succeeded. Read the updated values with a follow-up GET, and audit every place your V1 code branches on a write's status code or reads its body before you switch versions.
+    V3's PATCH returns `200` with the updated record in `data` as an object, not inside an array. Code that reads `data[0]`, or that expects expanded relations such as `categories` in the response, fails even though the write succeeded. Read `data` as an object, read the record back where you need its relations, and audit every place your V1 code branches on a write's status code or reads its body before you switch versions.
   </Accordion>
 
   <Accordion title="Attributes you didn't touch disappeared after an update" value="attributes-disappeared">
@@ -210,7 +213,7 @@ Check the problems below if you run into issues while following this guide.
   </Accordion>
 
   <Accordion title="You can't find the V3 endpoint for replacing an asset's file or attaching an asset to a product" value="no-v3-asset-endpoint">
-    V3 has no dedicated endpoint for either. Uploading a new asset works in V3 with `POST /api/v3/assets` and a `url` or `content`, but replacing the file of an existing asset stays on V1. Attaching an asset to a product goes through media and media gallery attributes in V3: a media attribute takes a bare asset ID and a gallery takes an array of IDs. See [Connect other assets to a product](/guides/safely-removing-categories-assets-or-relationships#connect-other-assets-to-a-product). To detach one asset from a gallery, don't clear the gallery: write back its remaining IDs, as in [Remove one asset from a gallery](/guides/safely-removing-categories-assets-or-relationships#remove-one-asset-from-a-gallery).
+    V3 has no dedicated endpoint for either. Uploading a new asset works in V3 with `POST /api/v3/assets` and a `downloaded_from` or `content`, but replacing the file of an existing asset stays on V1. Attaching an asset to a product goes through media and media gallery attributes in V3: a media attribute takes a bare asset ID and a gallery takes an array of IDs. See [Connect other assets to a product](/guides/safely-removing-categories-assets-or-relationships#connect-other-assets-to-a-product). To detach one asset from a gallery, don't clear the gallery: write back its remaining IDs, as in [Remove one asset from a gallery](/guides/safely-removing-categories-assets-or-relationships#remove-one-asset-from-a-gallery).
   </Accordion>
 </Accordions>
 

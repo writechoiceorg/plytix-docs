@@ -12,6 +12,7 @@
     "updates-and-deletes",
     "---[Webhook]Endpoints---",
     "products",
+    "bulk",
     "assets",
     "product-categories",
     "asset-categories",
@@ -19,6 +20,7 @@
     "product-families",
     "family-attributes",
     "product-attributes",
-    "product-attribute-groups"
+    "product-attribute-groups",
+    "accounts"
   ]
 }

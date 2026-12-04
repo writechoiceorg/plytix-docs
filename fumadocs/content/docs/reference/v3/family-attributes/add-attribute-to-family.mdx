@@ -5,7 +5,7 @@ _openapi:
   preload:
     - ./openapi.json
   method: POST
-  path: "/api/v3/product-families/{product_family_id}/attributes"
+  path: "/api/v3/product-families/{product_family_id}/-/link/product-family-attributes/product_attribute_definition_id/{attribute_identifier}"
   webhook: false
   toc: []
   structuredData:
@@ -13,18 +13,33 @@ _openapi:
     contents:
       - content: >-
           Links an existing attribute to the product family, so products in the
-          family can hold a value for that attribute. Send the attribute's ID in
-          `attribute_id`, and optionally a `level`. Without `level`, the
-          attribute is linked at `no_level`.
+          family can hold a value for it. Name the family and the attribute in
+          the URL. A successful link returns `201`.
 
 
-          A successful link returns `201` with the new link record. A body
-          without `attribute_id` returns `422`.
+          The request body is optional. To set the attribute's inheritance
+          level, send `level`, such as `{"level": "parent_level"}`. Without
+          `level`, the attribute is linked at `no_level`. `level` sets how the
+          attribute's values pass down the family's hierarchy:
 
 
-          To link an attribute without a request body, use [Link an attribute to
-          a product family by
-          URL](/reference/v3/family-attributes/add-attribute-to-family-by-id).
+          - `parent_level`: a parent's value passes down to its variants and
+          sub-variants.
+
+          - `variant_level`: a variant's value passes down to its sub-variants.
+
+          - `no_level`: values don't pass down.
+
+
+          If the attribute is already linked to the family, the request returns
+          `409` and nothing changes. System attributes belong to every family,
+          so you can't link them.
+
+
+          A read right after the link may not show it yet. Check again with a
+          later read instead of sending the link again.
+
+
           See [The Plytix data
           model](/guides/data-model#product-families-and-variants) for how
           levels work, and [Update and delete
@@ -41,7 +56,7 @@ export default function Layout(props) {
   return (
     <>
       {props.children}
-      <Comp document="./openapi.json" operations={[{"path":"/api/v3/product-families/{product_family_id}/attributes","method":"post"}]} showDescription preloaded={props.preloaded} />
+      <Comp document="./openapi.json" operations={[{"path":"/api/v3/product-families/{product_family_id}/-/link/product-family-attributes/product_attribute_definition_id/{attribute_identifier}","method":"post"}]} showDescription preloaded={props.preloaded} />
     </>
   );
 }

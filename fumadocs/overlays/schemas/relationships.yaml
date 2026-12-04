@@ -10,8 +10,5 @@ overlay: 1.0.0
 info:
   title: relationships schemas
   version: 1.0.0
-actions:
-  - target: $.components.schemas.RelationshipStatus
-    description: Spec enum; ACTIVE on create (Create Relationship.bru); a deleted type returns 404 (REL-21 asks whether DELETED is ever visible)
-    update:
-      description: Status of the relationship type, set by Plytix. A new relationship type is `ACTIVE`. A deleted type returns `404`.
+actions: []
+# 2026-12-04: the December 3 spec drops RelationshipStatus upstream, so its edit went.

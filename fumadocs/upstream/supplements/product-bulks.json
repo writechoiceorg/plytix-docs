@@ -1,0 +1,1081 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "FastAPI",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/v3/-/bulk/products": {
+      "post": {
+        "tags": [
+          "v3",
+          "api-v3",
+          "products"
+        ],
+        "summary": "Bulk-Create-Products",
+        "operationId": "bulk_create_products_api_v3___bulk_products_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkCreateBody_Annotated_ProductCreateDto__PlainValidator__"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkJobAcceptedResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "v3",
+          "api-v3",
+          "products"
+        ],
+        "summary": "Bulk-Delete-Products",
+        "operationId": "bulk_delete_products_api_v3___bulk_products_delete",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/BulkDeleteBody"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkJobAcceptedResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "v3",
+          "api-v3",
+          "products"
+        ],
+        "summary": "Bulk-Patch-Products",
+        "operationId": "bulk_patch_products_api_v3___bulk_products_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkPatchBody_Annotated_ProductUpdateInputDto__PlainValidator__"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkJobAcceptedResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v3/-/bulk/products/{path}": {
+      "delete": {
+        "tags": [
+          "v3",
+          "api-v3",
+          "products"
+        ],
+        "summary": "Bulk-Delete-Products Subpath",
+        "operationId": "bulk_delete_products_subpath_api_v3___bulk_products__path__delete",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/BulkDeleteBody"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkJobAcceptedResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method Not Allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "v3",
+          "api-v3",
+          "products"
+        ],
+        "summary": "Bulk-Patch-Products Subpath",
+        "operationId": "bulk_patch_products_subpath_api_v3___bulk_products__path__patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkPatchBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkJobAcceptedResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method Not Allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BulkCreateBody_Annotated_ProductCreateDto__PlainValidator__": {
+        "properties": {
+          "webhook": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BulkWebhook"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "external_reference": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "description": "Your own identifier for the job. It must be unique: a job reusing one is rejected."
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "External Reference"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/ProductCreateDto"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Data",
+            "description": "Batch of entity payloads. Each item follows the same schema as CREATE."
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "BulkCreateBody[Annotated[ProductCreateDto, PlainValidator]]"
+      },
+      "BulkDeleteBody": {
+        "properties": {
+          "webhook": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BulkWebhook"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "external_reference": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "description": "Your own identifier for the job. It must be unique: a job reusing one is rejected."
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "External Reference"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "minItems": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data",
+            "description": "Identifiers of the entities to delete. When omitted, the query-string filter selects them."
+          }
+        },
+        "type": "object",
+        "title": "BulkDeleteBody",
+        "description": "Request body for ``DELETE /-/bulk/{entity}[/{field_path}]``."
+      },
+      "BulkJobAccepted": {
+        "properties": {
+          "bulk_job_id": {
+            "type": "string",
+            "title": "Bulk Job Id",
+            "description": "ID of the job that runs the bulk"
+          }
+        },
+        "type": "object",
+        "required": [
+          "bulk_job_id"
+        ],
+        "title": "BulkJobAccepted",
+        "description": "The job a bulk request started."
+      },
+      "BulkJobAcceptedResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/BulkJobAccepted"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "type": "array",
+            "title": "Errors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "BulkJobAcceptedResponse",
+        "description": "Body of the 202 a bulk request answers."
+      },
+      "BulkPatchBody": {
+        "properties": {
+          "webhook": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BulkWebhook"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "external_reference": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "description": "Your own identifier for the job. It must be unique: a job reusing one is rejected."
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "External Reference"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/BulkPatchItem"
+                },
+                "type": "array"
+              },
+              {}
+            ],
+            "title": "Data",
+            "description": "A list of ``{id, patch}`` items, or, with a query-string filter, the patch for every match."
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "BulkPatchBody",
+        "description": "Request body for ``PATCH /-/bulk/{entity}[/{field_path}]``.\n\nWithout a query-string filter ``data`` is a list of :class:`BulkPatchItem`, one\npatch per entity. With one, ``data`` is the single patch every match receives.\nUnder a field path a patch is that field's value, as in the single-entity PATCH."
+      },
+      "BulkPatchBody_Annotated_ProductUpdateInputDto__PlainValidator__": {
+        "properties": {
+          "webhook": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BulkWebhook"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "external_reference": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "description": "Your own identifier for the job. It must be unique: a job reusing one is rejected."
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "External Reference"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/BulkPatchItem_Annotated_ProductUpdateInputDto__PlainValidator__"
+                },
+                "type": "array"
+              },
+              {
+                "$ref": "#/components/schemas/ProductUpdateInputDto"
+              }
+            ],
+            "title": "Data",
+            "description": "A list of ``{id, patch}`` items, or, with a query-string filter, the patch for every match."
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "BulkPatchBody[Annotated[ProductUpdateInputDto, PlainValidator]]"
+      },
+      "BulkPatchItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Id",
+            "description": "Identifier of the entity, as in the single-entity URL (an id, or any alternative identifier the entity accepts)."
+          },
+          "patch": {
+            "title": "Patch"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "patch"
+        ],
+        "title": "BulkPatchItem",
+        "description": "One entity and the patch to apply to it."
+      },
+      "BulkPatchItem_Annotated_ProductUpdateInputDto__PlainValidator__": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Id",
+            "description": "Identifier of the entity, as in the single-entity URL (an id, or any alternative identifier the entity accepts)."
+          },
+          "patch": {
+            "$ref": "#/components/schemas/ProductUpdateInputDto",
+            "title": "Patch"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "patch"
+        ],
+        "title": "BulkPatchItem[Annotated[ProductUpdateInputDto, PlainValidator]]"
+      },
+      "BulkWebhook": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "format": "uri",
+            "title": "Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "url"
+        ],
+        "title": "BulkWebhook",
+        "description": "Where the process manager reports the job when it ends."
+      },
+      "Error": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "description"
+        ],
+        "title": "Error",
+        "description": "Error details embedded in a failed response."
+      },
+      "OperationResponse": {
+        "properties": {
+          "data": {
+            "title": "Data"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "type": "array",
+            "title": "Errors"
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/Pagination"
+          }
+        },
+        "type": "object",
+        "title": "OperationResponse",
+        "description": "Standard response envelope for every non-DELETE operation.\n\nExactly one of ``data`` / ``errors`` is populated:\n\n* GET / CREATE / BULK_CREATE / BULK_DELETE / BULK_PATCH / UPDATE success → ``data`` is the returned object/value.\n* SEARCH success → ``data`` is a list of results.\n* Failure → ``errors`` is set, ``data`` is an empty list.\n\nExample::\n\n    # GET / CREATE / BULK_CREATE / BULK_DELETE / BULK_PATCH / UPDATE success\n    OperationResponse(data={\"id\": 1, \"name\": \"Widget\"})\n\n    # SEARCH success\n    OperationResponse(data=[{\"id\": 1, \"name\": \"Widget\"}])\n\nAn error-shaped instance (``errors`` set) is what a registered exception\nhandler returns — see :mod:`plytix_api_tools.core.exception_registry`.\nApplication code signals failure by raising, not by constructing one of\nthese directly."
+      },
+      "Pagination": {
+        "properties": {
+          "next_page": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Page"
+          },
+          "previous_page": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Page"
+          }
+        },
+        "type": "object",
+        "title": "Pagination",
+        "description": "Pagination links included in search responses."
+      },
+      "ProductCreateDto": {
+        "properties": {
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label",
+            "description": "Product label"
+          },
+          "sku": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Sku",
+            "description": "Stock Keeping Unit"
+          },
+          "gtin": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 14,
+                "minLength": 8
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gtin",
+            "description": "Global Trade Item Number"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProductStatus"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Product status"
+          },
+          "attributes": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Attributes",
+            "description": "Custom product attributes"
+          },
+          "thumbnail_id": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PydanticObjectId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Thumbnail asset reference ID"
+          },
+          "parent_id": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PydanticObjectId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Parent product ID (for variants)"
+          },
+          "product_family_id": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PydanticObjectId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Product family ID"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sku"
+        ],
+        "title": "ProductCreateDto",
+        "description": "Input DTO for creating a product.\n\nOnly the fields the caller sent are forwarded: PIM rejects an explicit ``null`` ``gtin`` or ``parent_id``."
+      },
+      "ProductStatus": {
+        "type": "string",
+        "enum": [
+          "Completed",
+          "Draft",
+          "Archived"
+        ],
+        "title": "ProductStatus",
+        "description": "Product status values."
+      },
+      "ProductUpdateInputDto": {
+        "properties": {
+          "sku": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Sku",
+            "description": "Stock Keeping Unit"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label",
+            "description": "Product label"
+          },
+          "gtin": {
+            "type": "string",
+            "maxLength": 14,
+            "minLength": 8,
+            "title": "Gtin",
+            "description": "Global Trade Item Number"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ProductStatus",
+            "description": "Product status"
+          },
+          "attributes": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Attributes",
+            "description": "Custom product attributes"
+          },
+          "thumbnail_id": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PydanticObjectId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Thumbnail asset reference ID"
+          },
+          "parent_id": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PydanticObjectId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Parent product ID (for variants); null detaches the product from its current parent"
+          },
+          "product_family_id": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PydanticObjectId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Product family ID; null unassigns the product's current family"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ProductUpdateInputDto",
+        "description": "Input DTO for patching a product.\n\nThe linkable list relations (categories, static lists) are not fields here: each is linked\none id at a time with ``POST /products/{id}/{relation}`` and unlinked with\n``DELETE /products/{id}/{relation}/{id}``.\nAssets are managed through media attributes.\n\n``sku`` and ``gtin`` are non-nullable while their neighbour ``label`` is: PIM's\n``ProductUpdateSchema`` declares both as ``fields.Str()`` with no ``allow_none``, so a\nforwarded ``null`` comes back as ``{\"gtin\": [\"Field may not be null.\"]}``. Rejecting it\nhere turns that into a field-level error at the kernel boundary instead of a PIM\nround-trip. A SKU already taken in the account comes back from PIM as ``409``."
+      },
+      "PydanticObjectId": {
+        "type": "string",
+        "maxLength": 24,
+        "minLength": 24,
+        "pattern": "^[0-9a-f]{24}$",
+        "example": "5eb7cf5a86d9755df3a6c593"
+      }
+    }
+  }
+}

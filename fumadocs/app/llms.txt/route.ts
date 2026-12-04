@@ -7,7 +7,7 @@ export const revalidate = false;
 const SUMMARY = `This index lists every published page of the Plytix Developer Portal:
 
 - **API V1/V2 reference**: the current Plytix PIM API. Get a token from \`https://auth.plytix.com\`, then call \`https://pim.plytix.com\`.
-- **Plytix MCP (beta)**: connect Claude, ChatGPT, or Microsoft Copilot to a Plytix account.
+- **Plytix MCP (beta)**: connect Claude, ChatGPT, or Microsoft Copilot Studio to a Plytix account.
 
 Append \`.md\` to any page URL, or request it with \`Accept: text/markdown\`, to get the page as Markdown. The full text of every page is at ${siteUrl}/llms-full.txt.`;
 

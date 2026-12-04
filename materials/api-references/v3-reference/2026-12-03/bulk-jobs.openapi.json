@@ -1,0 +1,975 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Process Manager",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/v3/-/{action}/-/jobs/{job_id}/cancel": {
+      "post": {
+        "tags": [
+          "v3",
+          "v3"
+        ],
+        "summary": "Cancel a job",
+        "operationId": "cancel_job_route_api_v3____action____jobs__job_id__cancel_post",
+        "parameters": [
+          {
+            "name": "action",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/JobAction"
+            }
+          },
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CancelJobResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v3/-/bulk/-/jobs": {
+      "get": {
+        "tags": [
+          "v3",
+          "v3",
+          "bulk-jobs",
+          "jobs"
+        ],
+        "summary": "Search-Jobs",
+        "description": "Any other query parameter is a filter on a field:\n\n* `field=value` or `field[op]=value`. Operators: `eq`, `null`, `exists`, `contains`, `contains:ignorecase`, `in`, `includes`, `intersects`, `gt`, `gte`, `lt`, `lte`, `!eq`, `!null`, `!exists`, `!contains`, `!contains:ignorecase`, `!in`, `!includes`, `!intersects`, `!gt`, `!gte`, `!lt`, `!lte`.\n* `field[func:param][op]=value` applies a function first; omitting `[op]` uses `eq`.\n  Functions: `upper`, `lower`, `trim`, `length`, `len`, `days_passed`, `year`, `month`, `day`, `dayofweek`, `abs`, `ceil`, `floor`, `round`.\n* `_or[N]field[op]=value` groups filters sharing index `N`; `_and`, `_exists` and the negated `_!or`,\n  `_!and` and `_!exists` work the same way.",
+        "operationId": "search_jobs_api_v3___bulk___jobs_get",
+        "parameters": [
+          {
+            "name": "_fields",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "title": "Fields",
+              "description": "Fields to return. Repeat the parameter for several fields; a relation name expands it.",
+              "default": []
+            },
+            "description": "Fields to return. Repeat the parameter for several fields; a relation name expands it."
+          },
+          {
+            "name": "_page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "title": "Page",
+              "description": "1-based page number.",
+              "default": 1
+            },
+            "description": "1-based page number."
+          },
+          {
+            "name": "_page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "minimum": 1,
+              "title": "Page size",
+              "description": "Items per page.",
+              "default": 25
+            },
+            "description": "Items per page."
+          },
+          {
+            "name": "_sort_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "title": "Sort by",
+              "description": "Fields to sort by, `-field` for descending. Several fields sort in the order given",
+              "default": []
+            },
+            "description": "Fields to sort by, `-field` for descending. Several fields sort in the order given"
+          },
+          {
+            "name": "filters",
+            "in": "query",
+            "required": false,
+            "description": "Any other query parameter is a filter. See the operation description for the grammar.",
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "propertyNames": {
+                "pattern": "^(_(and|or|exists|!exists)\\[\\d+\\])*[^\\[\\]]+(\\[[^\\[\\]]+\\])*$",
+                "not": {
+                  "enum": [
+                    "_fields",
+                    "_page",
+                    "_page_size",
+                    "_sort_by"
+                  ]
+                }
+              },
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "example": {
+              "status[eq]": "Draft",
+              "label[lower][contains:ignorecase]": "shirt",
+              "_or[0]sku[eq]": "A1",
+              "_or[0]price[gte]": "100"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/plytix_api_tools__rest__parser__SearchJobsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v3/-/bulk/-/jobs/{identifier}": {
+      "get": {
+        "tags": [
+          "v3",
+          "v3",
+          "bulk-jobs",
+          "jobs"
+        ],
+        "summary": "Get-Jobs",
+        "operationId": "get_jobs_api_v3___bulk___jobs__identifier__get",
+        "parameters": [
+          {
+            "name": "identifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Identifier"
+            }
+          },
+          {
+            "name": "_fields",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "title": "Fields",
+              "description": "Fields to return. Repeat the parameter for several fields; a relation name expands it.",
+              "default": []
+            },
+            "description": "Fields to return. Repeat the parameter for several fields; a relation name expands it."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/plytix_api_tools__rest__parser__GetJobsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v3/-/bulk/-/jobs/{identifier}/{path}": {
+      "get": {
+        "tags": [
+          "v3",
+          "v3",
+          "bulk-jobs",
+          "jobs"
+        ],
+        "summary": "Get-Jobs Subpath",
+        "operationId": "get_jobs_subpath_api_v3___bulk___jobs__identifier___path__get",
+        "parameters": [
+          {
+            "name": "identifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Identifier"
+            }
+          },
+          {
+            "name": "path",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Path"
+            }
+          },
+          {
+            "name": "_fields",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "title": "Fields",
+              "description": "Fields to return. Repeat the parameter for several fields; a relation name expands it.",
+              "default": []
+            },
+            "description": "Fields to return. Repeat the parameter for several fields; a relation name expands it."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method Not Allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BulkWebhook": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "format": "uri",
+            "title": "Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "url"
+        ],
+        "title": "BulkWebhook",
+        "description": "Where the process manager reports the job when it ends."
+      },
+      "CancelJobResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/JobsOutputDTO"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "type": "array",
+            "title": "Errors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "CancelJobResponse",
+        "description": "Answer of a cancel: the job as a get of it reads it."
+      },
+      "Error": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "description"
+        ],
+        "title": "Error",
+        "description": "Error details embedded in a failed response."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "JobAction": {
+        "type": "string",
+        "enum": [
+          "bulk",
+          "export"
+        ],
+        "title": "JobAction",
+        "description": "The v3 actions whose jobs are served at `/api/v3/-/<action>/-/jobs`."
+      },
+      "JobDataOutputDTO": {
+        "properties": {
+          "operation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operation",
+            "description": "Operation the job performs: create, update or delete"
+          },
+          "entity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity",
+            "description": "Entity the job works on"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary",
+            "description": "Summary of the job's result"
+          }
+        },
+        "type": "object",
+        "title": "JobDataOutputDTO",
+        "description": "What a job is about: the operation (bulk only), its entity and its summary once it has one."
+      },
+      "JobsOutputDTO": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id",
+            "description": "Job ID"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProcessState"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "State of the job"
+          },
+          "webhook": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BulkWebhook"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where the job is reported when it ends"
+          },
+          "external_reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "External Reference",
+            "description": "Reference the client gave the job"
+          },
+          "created": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created",
+            "description": "When the job was created"
+          },
+          "modified": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modified",
+            "description": "When the job last changed"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JobDataOutputDTO"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The job's operation (bulk), entity and its summary once it has one"
+          },
+          "logs": {
+            "items": {
+              "$ref": "#/components/schemas/LogsOutputDTO"
+            },
+            "type": "array",
+            "title": "Logs",
+            "description": "Expanded logs, present only when requested"
+          }
+        },
+        "type": "object",
+        "title": "JobsOutputDTO",
+        "description": "A job of any action."
+      },
+      "LogsOutputDTO": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id",
+            "description": "Log ID"
+          },
+          "resource_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resource Id",
+            "description": "ID of the resource the log is about"
+          },
+          "resource_result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResourceResult"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Outcome for the resource"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data",
+            "description": "Details of the outcome, such as its errors"
+          },
+          "created": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created",
+            "description": "When the log was recorded"
+          }
+        },
+        "type": "object",
+        "title": "LogsOutputDTO",
+        "description": "A log of a job: the outcome of one of its resources."
+      },
+      "OperationResponse": {
+        "properties": {
+          "data": {
+            "title": "Data"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "type": "array",
+            "title": "Errors"
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/Pagination"
+          }
+        },
+        "type": "object",
+        "title": "OperationResponse",
+        "description": "Standard response envelope for every non-DELETE operation.\n\nExactly one of ``data`` / ``errors`` is populated:\n\n* GET / CREATE / BULK_CREATE / BULK_DELETE / BULK_PATCH / UPDATE success → ``data`` is the returned object/value.\n* SEARCH success → ``data`` is a list of results.\n* Failure → ``errors`` is set, ``data`` is an empty list.\n\nExample::\n\n    # GET / CREATE / BULK_CREATE / BULK_DELETE / BULK_PATCH / UPDATE success\n    OperationResponse(data={\"id\": 1, \"name\": \"Widget\"})\n\n    # SEARCH success\n    OperationResponse(data=[{\"id\": 1, \"name\": \"Widget\"}])\n\nAn error-shaped instance (``errors`` set) is what a registered exception\nhandler returns — see :mod:`plytix_api_tools.core.exception_registry`.\nApplication code signals failure by raising, not by constructing one of\nthese directly."
+      },
+      "Pagination": {
+        "properties": {
+          "next_page": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Page"
+          },
+          "previous_page": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Page"
+          }
+        },
+        "type": "object",
+        "title": "Pagination",
+        "description": "Pagination links included in search responses."
+      },
+      "ProcessState": {
+        "type": "string",
+        "enum": [
+          "creating",
+          "created",
+          "starting",
+          "queued",
+          "frozen",
+          "running",
+          "success",
+          "failed",
+          "cancelled",
+          "skipped",
+          "paused",
+          "cancelling",
+          "failing",
+          "pausing",
+          "resuming"
+        ],
+        "title": "ProcessState"
+      },
+      "ResourceResult": {
+        "type": "string",
+        "enum": [
+          "success",
+          "error",
+          "warning",
+          "cancelled"
+        ],
+        "title": "ResourceResult"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "plytix_api_tools__rest__parser__GetJobsResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/JobsOutputDTO"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "type": "array",
+            "title": "Errors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "GetJobsResponse"
+      },
+      "plytix_api_tools__rest__parser__SearchJobsResponse": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/JobsOutputDTO"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "type": "array",
+            "title": "Errors"
+          },
+          "pagination": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pagination"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "title": "SearchJobsResponse"
+      }
+    }
+  }
+}

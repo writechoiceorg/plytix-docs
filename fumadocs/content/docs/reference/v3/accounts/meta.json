@@ -1,0 +1,11 @@
+{
+  "title": "Accounts",
+  "pages": [
+    "search-memberships",
+    "search-users",
+    "get-auth-context",
+    "get-membership",
+    "get-user"
+  ],
+  "icon": "Users"
+}

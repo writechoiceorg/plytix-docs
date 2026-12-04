@@ -15,6 +15,7 @@ actions:
         - bearerAuth: []
       tags:
         - name: products
+        - name: bulk
         - name: assets
         - name: productcategories
         - name: assetcategories
@@ -26,6 +27,7 @@ actions:
         - name: familyattributes
         - name: productattributes
         - name: productattributegroups
+        - name: accounts
       components:
         schemas:
           # The PIM host answers 401 with this body, not the OperationResponse

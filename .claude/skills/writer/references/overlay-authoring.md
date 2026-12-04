@@ -19,7 +19,7 @@ Plain Markdown, no headings, short paragraphs, lists for parallel facts. In this
 
 1. What it does, in one sentence that starts with a verb ("Creates one product and returns the full record").
 2. When to use it, especially versus related operations.
-3. What success returns: status code and body. PATCH and DELETE return `204` with no body.
+3. What success returns: status code and body. PATCH returns `200` with the updated record in `data` (record and field routes alike, since the 2026-12-03 spec); DELETE returns `204` with no body. A bulk request returns `202` with `data.bulk_job_id`: say that it means accepted, not done.
 4. Constraints: required fields, uniqueness, limits, valid combinations, parent/variant rules.
 5. Side effects and safety: what else changes, whether a retry is safe (state it only when it follows from verified behavior, for example a unique SKU).
 6. Gotchas confirmed live (silent ignores, replaced maps, `http://` links).

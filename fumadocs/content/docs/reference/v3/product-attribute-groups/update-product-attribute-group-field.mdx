@@ -15,7 +15,8 @@ _openapi:
           Renames an attribute group through its `name` field. Set `path` to
           `name` and send the new name on its own as the request body:
           `"Technical details"`, not `{"name": "Technical details"}`. A
-          successful update returns `204` with an empty body.
+          successful update returns `200` with the updated attribute group in
+          `data`.
 
 
           See [Update and delete records](/reference/v3/updates-and-deletes).

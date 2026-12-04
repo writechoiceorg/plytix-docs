@@ -36,6 +36,7 @@ const iconNames: Record<string, ComponentType> = {
   Tags: Icons.TagMultipleRegular,
   Upload: Icons.ArrowUploadRegular,
   User: Icons.PersonRegular,
+  Users: Icons.PeopleRegular,
   Webhook: Icons.ServerLinkRegular,
   Workflow: Icons.FlowchartRegular,
   Wrench: Icons.WrenchRegular,

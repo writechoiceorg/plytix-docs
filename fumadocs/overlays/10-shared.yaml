@@ -74,16 +74,33 @@ actions:
     update:
       description: Name of the field to work on.
 
-  # Path parameters on nested routes. 00-fixes.yaml declares them (OAS-1).
+  # Path parameters on the link routes (`/<entity>/{id}/-/link/...`), declared
+  # upstream since the 2026-12-03 spec. Until then 00-fixes.yaml declared the
+  # nested-route parameters (OAS-1).
   - target: $.paths.*.*.parameters[?(@.name=='product_family_id' && @.in=='path')]
-    description: OAS-1 fixes
+    description: OAS-1 fixes; link routes since the 2026-12-03 spec
     update:
-      description: ID of the product family, a 24-character hexadecimal string.
+      description: ID of the product family, a 24-character hexadecimal string such as `6a1f0c2e9b3d4a5f8c7e1d01`.
 
-  - target: $.paths.*.*.parameters[?(@.name=='attribute_id' && @.in=='path')]
-    description: OAS-1 fixes
+  - target: $.paths.*.*.parameters[?(@.name=='attribute_identifier' && @.in=='path')]
+    description: Link routes, 2026-12-03 spec (the path segment before it is `product_attribute_definition_id`). Whether a label also works here is ATTR-31.
     update:
-      description: ID of the product attribute, a 24-character hexadecimal string.
+      description: ID of the product attribute, a 24-character hexadecimal string such as `6a1f0c2e9b3d4a5f8c7e1e04`.
+
+  - target: $.paths.*.*.parameters[?(@.name=='product_identifier' && @.in=='path')]
+    description: Link routes, 2026-12-03 spec; products accept an ID or a SKU in the path (quirk #86; Dev appendix 2026-12-03, "verified with a GET by ID and by SKU"). Not tested on the link routes yet (VERIFY.md)
+    update:
+      description: ID or SKU of the product. Encode a SKU that contains characters with a special meaning in a URL, such as spaces.
+
+  - target: $.paths.*.*.parameters[?(@.name=='product_category_id' && @.in=='path')]
+    description: Link routes, 2026-12-03 spec
+    update:
+      description: ID of the product category, a 24-character hexadecimal string such as `6a1f0c2e9b3d4a5f8c7e1c02`.
+
+  - target: $.paths.*.*.parameters[?(@.name=='product_attribute_group_id' && @.in=='path')]
+    description: Link routes, 2026-12-03 spec
+    update:
+      description: ID of the attribute group, a 24-character hexadecimal string such as `6a1f0c2e9b3d4a5f8c7e1401`.
 
   # --- error responses ---------------------------------------------------------
   - target: $.paths.*.*.responses['400']

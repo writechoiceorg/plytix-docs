@@ -2,6 +2,10 @@
 # Pilot (Phase 1): POST /api/v3/assets.
 # Sources: Q#28, Q#32, Q#104, Q#117, Create Asset.bru (2026-09-22), 09-Assets/README.md,
 # FB-006, ASSET-1/2. The base64 `content` path is spec-only (not yet tested live): ASSET-5.
+# December 3 spec (2026-12-04): the create body's `url` is now `downloaded_from`.
+# Our captures used `url`; the new field isn't tested live (ASSET-26, VERIFY.md),
+# and the captured "Either 'url' or 'content'" 422 message is dropped until it's
+# captured again.
 overlay: 1.0.0
 info:
   title: assets operations
@@ -15,10 +19,10 @@ actions:
       description: |-
         Adds a file to Plytix DAM as an asset and returns the new asset, including its `id`. Send the file in one of two ways:
 
-        - `url`: Plytix downloads the file from that address when you create the asset.
+        - `downloaded_from`: Plytix downloads the file from that address when you create the asset.
         - `content` and `filename`: the file's bytes, base64-encoded, plus its file name.
 
-        Send exactly one of `url` or `content`. A body with neither returns `422`. With `url`, you can also send `filename` to name the stored file.
+        Send exactly one of `downloaded_from` or `content`. A body with neither returns `422`. With `downloaded_from`, you can also send `filename` to name the stored file.
 
         Plytix doesn't check for duplicates, so each request creates a new asset, even for a URL you've used before. Before you retry a request that timed out, search your assets to check whether the first request went through.
 
@@ -27,13 +31,13 @@ actions:
         The body accepts only the fields listed below. `category_ids` returns `422` with "Extra inputs are not permitted": link categories with a separate request after the asset exists.
 
   - target: $.paths['/api/v3/assets'].post.requestBody.content['application/json']
-    description: "Create Asset.bru \"201 - Full Parameters\" request (2026-09-22) minus category_ids; content example from the spec shape"
+    description: "Create Asset.bru \"201 - Full Parameters\" request (2026-09-22) minus category_ids, url renamed downloaded_from per the December 3 spec (ASSET-26); content example from the spec shape"
     update:
       examples:
         fromUrl:
           summary: From a URL
           value:
-            url: https://www.plytix.com/hubfs/Kitchen%20and%20Home%20Products/Enjoy%20Mug%20-%20Blue.jpg
+            downloaded_from: https://www.plytix.com/hubfs/Kitchen%20and%20Home%20Products/Enjoy%20Mug%20-%20Blue.jpg
             filename: 'Enjoy Mug - Blue.jpg'
             alt_text: Adventure mug in blue, front view
         fromContent:
@@ -60,13 +64,6 @@ actions:
     description: "Create Asset.bru empty-body 422 (Q#32), Q#104"
     update:
       examples:
-        noSource:
-          summary: Neither url nor content
-          value:
-            data: []
-            errors:
-              - name: InputDTOValidationError
-                description: "Value error, Either 'url' or 'content' must be provided"
         unsupportedField:
           summary: Field the body doesn't accept
           value:
@@ -77,6 +74,7 @@ actions:
 
   # --- Phase 3 (2026-10-20): search, get, update, delete, field routes ----------
   # Sources: Q#15, Q#17, Q#29, Q#49, Q#84, Q#89, Q#91, Q#104, Q#105, Q#116, FB-030,
+  # (2026-12-04: superseded. The 2026-12-03 spec returns 200 with the record in data on every PATCH.)
   # ASSET-3, ASSET-4, 09-Assets/*.bru. PATCH status 204 comes from ASSET-3 and the
   # spec; asset PATCH hasn't been replayed live since the change (VERIFY.md).
 
@@ -181,7 +179,7 @@ actions:
       summary: Update an asset
       operationId: update-asset
       description: |-
-        Changes an asset's `filename` or `alt_text` and leaves every other field as it is. A successful update returns `204` with an empty body. To see the result, read the asset back.
+        Changes an asset's `filename` or `alt_text` and leaves every other field as it is. A successful update returns `200` with the updated asset in `data`.
 
         Only `filename` and `alt_text` can be changed. You can't replace the file itself: to use a different file, create a new asset.
 
@@ -208,10 +206,10 @@ actions:
           value:
             alt_text: Adventure mug in blue, side view
 
-  - target: $.paths['/api/v3/assets/{identifier}'].patch.responses['204']
-    description: ASSET-3, Q#84, Q#116
+  - target: $.paths['/api/v3/assets/{identifier}'].patch.responses['200']
+    description: ASSET-3, Q#84, Q#116; PATCH returns 200 with the record in data since the 2026-12-03 spec (Plytix appendix, verified in Dev for products)
     update:
-      description: Updated. The response has no body. Read the asset to see the new values.
+      description: Updated. `data` holds the updated asset.
 
   - target: $.paths['/api/v3/assets/{identifier}'].patch.responses['422'].content['application/json']
     description: Q#104 (2026-10-13, category_ids rejected on PATCH /assets)
@@ -310,7 +308,7 @@ actions:
       summary: Update an asset field
       operationId: update-asset-field
       description: |-
-        Changes one field of an asset and leaves the rest as it is. Set `path` to the field, for example `alt_text`, and send the new value on its own as the request body: `"Adventure mug in blue, front view"`, not `{"alt_text": "Adventure mug in blue, front view"}`. A successful update returns `204` with an empty body.
+        Changes one field of an asset and leaves the rest as it is. Set `path` to the field, for example `alt_text`, and send the new value on its own as the request body: `"Adventure mug in blue, front view"`, not `{"alt_text": "Adventure mug in blue, front view"}`. A successful update returns `200` with the updated asset in `data`.
 
         This differs from [Update an asset](/reference/v3/assets/update-asset), which takes an object with the fields to change. See [Update and delete records](/reference/v3/updates-and-deletes#change-a-single-field).
 
@@ -319,10 +317,10 @@ actions:
     update:
       description: The field to change, for example `alt_text`.
 
-  - target: $.paths['/api/v3/assets/{identifier}/{path}'].patch.responses['204']
-    description: ASSET-3, Q#116
+  - target: $.paths['/api/v3/assets/{identifier}/{path}'].patch.responses['200']
+    description: ASSET-3, Q#116; PATCH returns 200 with the record in data since the 2026-12-03 spec (Plytix appendix, verified in Dev for products)
     update:
-      description: Updated. The response has no body.
+      description: Updated. `data` holds the whole asset, not only the field you changed.
 
   # --- DELETE /api/v3/assets/{identifier}/{path} -------------------------------------
   - target: $.paths['/api/v3/assets/{identifier}/{path}'].delete

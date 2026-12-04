@@ -9,5 +9,6 @@
   "guides/building-marketplace-specific-product-feeds",
   "guides/auditing-product-data-quality-with-filters",
   "guides/safely-removing-categories-assets-or-relationships",
-  "guides/reconstructing-parent-variant-hierarchies"
+  "guides/reconstructing-parent-variant-hierarchies",
+  "guides/updating-products-in-bulk"
 ]

@@ -3,6 +3,7 @@
 #
 # Phase 3 (2026-10-20). Sources: config/api-testing.config.md (Q#), Plytix answers
 # CAT-1 (201) and GEN-1 (409 for duplicates), bruno-collection/04-Asset-Categories/.
+# (2026-12-04: superseded. The 2026-12-03 spec returns 200 with the record in data on every PATCH.)
 # PATCH status 204 comes from Q#84 (confirmed on product categories), ASSET-3 and
 # the spec; asset-category PATCH hasn't been replayed since (VERIFY.md). What a
 # delete does to subcategories and linked assets is unknown (CAT-40, CAT-41).
@@ -182,7 +183,7 @@ actions:
       summary: Update an asset category
       operationId: update-asset-category
       description: |-
-        Renames an asset category, moves it under another parent, or both. Send `name`, `parent_id`, or both, and leave out what you don't want to change. A successful update returns `204` with an empty body. To see the result, read the category back.
+        Renames an asset category, moves it under another parent, or both. Send `name`, `parent_id`, or both, and leave out what you don't want to change. A successful update returns `200` with the updated asset category in `data`.
 
         The body accepts only `name` and `parent_id`. See [Update and delete records](/reference/v3/updates-and-deletes).
 
@@ -205,10 +206,10 @@ actions:
             name: Studio Shots
             parent_id: 6a1f0c2e9b3d4a5f8c7e1801
 
-  - target: $.paths['/api/v3/asset-categories/{identifier}'].patch.responses['204']
-    description: Q#84, ASSET-3, Q#116
+  - target: $.paths['/api/v3/asset-categories/{identifier}'].patch.responses['200']
+    description: Q#84, ASSET-3, Q#116; PATCH returns 200 with the record in data since the 2026-12-03 spec (Plytix appendix, verified in Dev for products)
     update:
-      description: Updated. The response has no body. Read the category to see the new values.
+      description: Updated. `data` holds the updated asset category.
 
   # --- DELETE /api/v3/asset-categories/{identifier} ----------------------------------
   - target: $.paths['/api/v3/asset-categories/{identifier}'].delete

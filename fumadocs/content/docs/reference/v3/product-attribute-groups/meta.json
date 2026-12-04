@@ -6,6 +6,10 @@
     "get-product-attribute-group",
     "update-product-attribute-group",
     "delete-product-attribute-group",
+    "get-product-attribute-group-link",
+    "link-product-attribute-group",
+    "update-product-attribute-group-link",
+    "delete-product-attribute-group-link",
     "get-product-attribute-group-field",
     "update-product-attribute-group-field",
     "delete-product-attribute-group-field"

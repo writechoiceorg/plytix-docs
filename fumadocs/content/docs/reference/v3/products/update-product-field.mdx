@@ -15,7 +15,7 @@ _openapi:
           Changes one custom attribute value and leaves the rest of the product
           as it is. Set `path` to `attributes/<label>` and send the new value on
           its own as the request body: `"2019"`, not `{"value": "2019"}`. A
-          successful update returns `204` with an empty body.
+          successful update returns `200` with the updated product in `data`.
 
 
           Use this to change a single attribute. [Update a

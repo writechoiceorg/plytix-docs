@@ -44,8 +44,13 @@ actions:
 
   # --- update body ---------------------------------------------------------------
   - target: $.components.schemas.ProductUpdateInputDto
+    description: December 3 spec adds sku to the update body (a SKU already taken returns 409; sku and gtin reject null); untested (PROD-22, VERIFY.md)
     update:
-      description: Fields to change. Send only the fields you want to change. `sku` can't be changed, and fields not listed here return `422`.
+      description: Fields to change. Send only the fields you want to change. Fields not listed here return `422`.
+  - target: $.components.schemas.ProductUpdateInputDto.properties.sku
+    description: December 3 spec (maxLength 100; taken SKU returns 409; null rejected); untested (PROD-22, VERIFY.md)
+    update:
+      description: New SKU, up to 100 characters. A SKU another product in your account already has returns `409`. It can't be set to `null`.
   - target: $.components.schemas.ProductUpdateInputDto.properties.label
     update:
       description: Product name shown in Plytix.
@@ -69,35 +74,15 @@ actions:
       description: ID of the product family to assign. `null` removes the product from its current family.
 
   # --- links to resources that aren't in the public docs ----------------------------
-  # Channels, eCatalogs, PDF catalogs (`product_data_sheets`) and PIM product lists
-  # (`static_lists` on a product) are marked internal in Plytix's endpoint
-  # visibility sheet, so a product's expanded links to them are left out too.
-  # An asset's `static_lists` are asset lists, which are public, so those stay.
-  - target: $.components.schemas.ProductOutputDto.properties.channels
-    remove: true
-  - target: $.components.schemas.ProductOutputDto.properties.ecatalogs
-    remove: true
-  - target: $.components.schemas.ProductOutputDto.properties.product_data_sheets
-    remove: true
+  # PIM product lists (`static_lists` on a product) are marked internal in Plytix's
+  # endpoint visibility sheet, so a product's expanded links to them are left out
+  # too. An asset's `static_lists` are asset lists, which are public, so those stay.
+  # The December 3 spec drops the product's channels, ecatalogs and
+  # product_data_sheets fields upstream, so their remove actions went on 2026-12-04.
   - target: $.components.schemas.ProductOutputDto.properties.static_lists
-    remove: true
-  - target: $.components.schemas.ProductChannelLinkOutputDto
-    remove: true
-  - target: $.components.schemas.ProductECatalogLinkOutputDto
-    remove: true
-  - target: $.components.schemas.ProductDataSheetLinkOutputDto
     remove: true
   - target: $.components.schemas.ProductListOutputDto
     remove: true
-  - target: $.components.schemas.ProductOutputDto.properties.num_variations
-    remove: true
-  - target: $.components.schemas.ProductOutputDto.properties.overwritten_attributes
-    remove: true
-  - target: $.components.schemas.ProductCreateOutputDto.properties.num_variations
-    remove: true
-  - target: $.components.schemas.ProductCreateOutputDto.properties.overwritten_attributes
-    remove: true
-
   # --- relations you can expand with _fields (16 Oct handoff) -------------------------
   # Q#10, Q#113 (categories and assets come back as full objects); FB-004; the
   # handoff marks assets, thumbnail, categories, parent and product_family as

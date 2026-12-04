@@ -1,5 +1,6 @@
-// The V3 spec build: upstream spec + visibility.yaml + overlays -> openapi.json.
+// The V3 spec build: upstream spec + supplements + visibility.yaml + overlays -> openapi.json.
 //
+//   0. merge      the baseline spec plus upstream/supplements/ (supplements.mjs)
 //   1. filter     keep `public` operations, prune unreachable components
 //   2. normalize  tags ["v3", "product-categories"] -> ["productcategories"]
 //   3. overlays   apply our edits, then check them for drift against the baseline;
@@ -24,10 +25,12 @@ import { trimResponses } from './responses.mjs';
 import { computeCoverage, renderCoverage } from './coverage.mjs';
 import { updateRedirects } from './redirects.mjs';
 import { renderReport } from './report.mjs';
+import { loadUpstream } from './supplements.mjs';
 import { SITE_ROOT, clone, operations, readJson, readYaml, writeJson } from './util.mjs';
 
 export const defaults = () => ({
   source: path.join(SITE_ROOT, 'upstream/openapi-v3.json'),
+  supplementsDir: path.join(SITE_ROOT, 'upstream/supplements'),
   visibility: path.join(SITE_ROOT, 'upstream/visibility.yaml'),
   overlaysDir: path.join(SITE_ROOT, 'overlays'),
   lockFile: path.join(SITE_ROOT, 'overlays/baseline.lock.json'),
@@ -62,11 +65,26 @@ const tidy = (spec) => {
 
 export async function runBuild(options = {}) {
   const o = { ...defaults(), ...options };
-  const result = { ok: false, errors: [], warnings: [], notices: [], drift: null, filter: null, coverage: null };
+  const result = {
+    ok: false,
+    errors: [],
+    warnings: [],
+    notices: [],
+    drift: null,
+    filter: null,
+    coverage: null,
+    supplements: [],
+  };
 
-  const upstream = await readJson(o.source);
+  const lock = existsSync(o.lockFile) ? await readJson(o.lockFile) : { version: 1, actions: {} };
+
+  // 0. merge the supplements into the baseline
+  const merged = await loadUpstream({ source: o.source, supplementsDir: o.supplementsDir, lock, accept: o.accept });
+  result.supplements = merged.summary;
+  result.warnings.push(...merged.warnings);
+  result.notices.push(...merged.notices);
   const visibility = await readYaml(o.visibility);
-  let spec = clone(upstream);
+  let spec = merged.spec;
 
   // 1. filter
   const filter = filterSpec(spec, visibility);
@@ -95,8 +113,12 @@ export async function runBuild(options = {}) {
   }
   result.errors.push(...applyErrors);
 
-  const lock = existsSync(o.lockFile) ? await readJson(o.lockFile) : { version: 1, actions: {} };
   const drift = checkDrift(records, lock, { accept: o.accept });
+  drift.errors.push(...merged.errors);
+  drift.reviewed.push(...merged.reviewed);
+  if (Object.keys(merged.lockEntries).length) {
+    drift.lock.supplements = Object.fromEntries(Object.keys(merged.lockEntries).sort().map((k) => [k, merged.lockEntries[k]]));
+  }
   result.drift = drift;
   result.notices.push(...drift.notices);
 

@@ -5,7 +5,7 @@ _openapi:
   preload:
     - ./openapi.json
   method: GET
-  path: "/api/v3/product-attributes/{identifier}"
+  path: "/api/v3/product-attribute-definitions/{identifier}"
   webhook: false
   toc: []
   structuredData:
@@ -22,8 +22,8 @@ _openapi:
 
           To get the attribute groups the attribute belongs to, add
           `_fields=groups`. To get its product family links, with their `level`,
-          add `_fields=family_attributes`. These relations come back only when
-          you name them in `_fields`.
+          add `_fields=product-family-attributes.*`. These relations come back
+          only when you name them in `_fields`.
 
 
           To read a single field, such as `options` or `groups`, use [Get a
@@ -40,7 +40,7 @@ export default function Layout(props) {
   return (
     <>
       {props.children}
-      <Comp document="./openapi.json" operations={[{"path":"/api/v3/product-attributes/{identifier}","method":"get"}]} showDescription preloaded={props.preloaded} />
+      <Comp document="./openapi.json" operations={[{"path":"/api/v3/product-attribute-definitions/{identifier}","method":"get"}]} showDescription preloaded={props.preloaded} />
     </>
   );
 }

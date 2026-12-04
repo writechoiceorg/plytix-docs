@@ -44,15 +44,3 @@ actions:
   - target: $.components.schemas.ProductCategoryCreateOutputDto
     update:
       description: The new category. `created`, `modified`, and, on a top-level category, `parent_id` aren't returned. Read the category back to get them.
-  - target: $.components.schemas.ProductCategoryGetOutputDto.properties.path
-    remove: true
-  - target: $.components.schemas.ProductCategoryGetOutputDto.properties.slug
-    remove: true
-  - target: $.components.schemas.ProductCategoryGetOutputDto.properties.n_children
-    remove: true
-  - target: $.components.schemas.ProductCategoryCreateOutputDto.properties.path
-    remove: true
-  - target: $.components.schemas.ProductCategoryCreateOutputDto.properties.slug
-    remove: true
-  - target: $.components.schemas.ProductCategoryCreateOutputDto.properties.n_children
-    remove: true

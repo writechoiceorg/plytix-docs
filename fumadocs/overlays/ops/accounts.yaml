@@ -1,0 +1,229 @@
+# Operation edits for the accounts endpoints: who am I, and the users and
+# memberships of the current account.
+#
+# Written 2026-12-04 (David's December plan, D12-D13). Sources:
+# - upstream/supplements/backend-accounts-v3.json (served under /api/v3; the host
+#   isn't confirmed, ACCT-1);
+# - API v3 Access Model.html (2026-12-03): users and memberships are read-only and
+#   for account managers only, anyone else gets 403; GET /users lists the users
+#   with a real membership, the manager included; get by ID or 404;
+#   `_fields=membership.*` on a user and `_fields=user.*` on a membership;
+#   auth-context is open to every authenticated caller, needs no scope, returns the
+#   user, membership and account together with no expansions, plus `scopes`, the
+#   scopes the credential effectively holds (role, narrowed to those picked for
+#   the grant); an account manager holds admin:memberships:read and
+#   admin:users:read, a regular member neither.
+# Which roles count as account managers (ACCT-2) and whether the admin scopes show
+# in the token permission UI (ACCT-3) are open. Examples use the Kitchen and Home
+# people from sample-data.md (Alice Anderson, ADMIN), not the HTML's sample
+# person. None of these routes is tested by us (VERIFY.md).
+overlay: 1.0.0
+info:
+  title: accounts operations
+  version: 1.0.0
+actions:
+  # --- GET /api/v3/-/auth-context --------------------------------------------------
+  - target: $.paths['/api/v3/-/auth-context'].get
+    description: Access Model (auth context section); backend-accounts-v3.json AuthContextDto; D13
+    update:
+      summary: Get your user, account, and scopes
+      operationId: get-auth-context
+      description: |-
+        Returns who you are: the user the access token belongs to, your membership in the account with your `role`, the account itself, and the `scopes` the token holds. Any valid access token can call it, whatever the user's role, and it needs no extra permission.
+
+        `scopes` lists what the token can do: the permissions your role allows, narrowed to the ones chosen when the token was created. Use it to check which account an integration is connected to, or whether a token can call an operation before you call it.
+
+        The user, membership, and account always come back together, and you can't expand them further. See [Authentication](/reference/v3/authentication).
+
+  - target: $.paths['/api/v3/-/auth-context'].get.responses['200'].content['application/json']
+    description: Access Model auth-context example, with the Kitchen and Home sample people and IDs (sample-data.md); scopes as the HTML gives them for an account manager
+    update:
+      examples:
+        accountManager:
+          summary: An account manager's token
+          value:
+            data:
+              user:
+                id: 6a1f0c2e9b3d4a5f8c7e1501
+                email: alice@acme.com
+                username: alice
+                name: Alice
+                last_name: Anderson
+                picture: null
+                job_functions:
+                  - Marketing
+              membership:
+                id: 6a1f0c2e9b3d4a5f8c7e1601
+                role: ADMIN
+              account:
+                id: 6a1f0c2e9b3d4a5f8c7e1a00
+                name: Kitchen and Home
+                picture: null
+                website: http://acme.com
+                phone: null
+                address: null
+                zip_code: null
+                city: null
+                state: null
+                country: null
+                company_type: Brand/Manufacturer
+                created: '2025-11-20T09:00:00Z'
+                modified: '2026-04-18T08:02:41Z'
+              scopes:
+                - admin:memberships:read
+                - admin:users:read
+            errors: []
+
+  # --- GET /api/v3/users ------------------------------------------------------------
+  - target: $.paths['/api/v3/users'].get
+    description: Access Model (account managers only, 403 otherwise; users with a real membership, the manager included; _fields=membership.*); D12
+    update:
+      summary: Search users
+      operationId: search-users
+      description: |-
+        Returns the users who have a membership in your account, including you, one page at a time. This operation is read-only.
+
+        Only account managers can call it. The token needs the `admin:users:read` scope, and for anyone else the request returns `403`. To check a token, call [Get your user, account, and scopes](/reference/v3/accounts/get-auth-context) and look for the scope in `scopes`.
+
+        To get each user's membership in your account, with their `role`, add `_fields=membership.*`. It comes back only when you name it in `_fields`.
+
+        Related pages:
+
+        - [Filtering and search](/reference/v3/filtering-and-search)
+        - [Pagination](/reference/v3/pagination)
+
+  - target: $.paths['/api/v3/users'].get.parameters[?(@.name=='filters' && @.in=='query')]
+    description: PM-50 (each resource sets a filters example from its own fields); fields from UserOutputDto; not tested (VERIFY.md)
+    update:
+      example:
+        username: alice
+
+  - target: $.paths['/api/v3/users'].get.responses['200'].content['application/json']
+    description: UserOutputDto fields; Access Model user example with the Kitchen and Home sample people (sample-data.md); illustrative, not captured
+    update:
+      examples:
+        withMemberships:
+          summary: Users with their memberships
+          description: '`GET /api/v3/users?_fields=id&_fields=username&_fields=name&_fields=membership.*`'
+          value:
+            data:
+              - id: 6a1f0c2e9b3d4a5f8c7e1501
+                username: alice
+                name: Alice
+                membership:
+                  id: 6a1f0c2e9b3d4a5f8c7e1601
+                  user_id: 6a1f0c2e9b3d4a5f8c7e1501
+                  role: ADMIN
+              - id: 6a1f0c2e9b3d4a5f8c7e1502
+                username: bob
+                name: Bob
+                membership:
+                  id: 6a1f0c2e9b3d4a5f8c7e1602
+                  user_id: 6a1f0c2e9b3d4a5f8c7e1502
+                  role: USER
+            errors: []
+
+  - target: $.paths['/api/v3/users'].get.responses['403']
+    description: Access Model ("Anyone else gets 403"); body not captured (ERR-1)
+    update:
+      description: You aren't an account manager, or the token doesn't have the `admin:users:read` scope.
+
+  # --- GET /api/v3/users/{identifier} ----------------------------------------------
+  - target: $.paths['/api/v3/users/{identifier}'].get
+    description: Access Model ("One of them, or 404"; account managers only); D12
+    update:
+      summary: Get a user
+      operationId: get-user
+      description: |-
+        Returns one user who has a membership in your account. If no user with that ID is in your account, the request returns `404`.
+
+        Only account managers can call it. The token needs the `admin:users:read` scope, and for anyone else the request returns `403`.
+
+        To get the user's membership in your account, with their `role`, add `_fields=membership.*`.
+
+  - target: $.paths['/api/v3/users/{identifier}'].get.parameters[?(@.name=='identifier' && @.in=='path')]
+    description: Sample user ID (sample-data.md)
+    update:
+      description: ID of the user, a 24-character hexadecimal string such as `6a1f0c2e9b3d4a5f8c7e1501`.
+
+  - target: $.paths['/api/v3/users/{identifier}'].get.responses['403']
+    description: Access Model ("Anyone else gets 403"); body not captured (ERR-1)
+    update:
+      description: You aren't an account manager, or the token doesn't have the `admin:users:read` scope.
+
+  # --- GET /api/v3/memberships ------------------------------------------------------
+  - target: $.paths['/api/v3/memberships'].get
+    description: Access Model (account managers only, 403 otherwise; _fields=user.*); D12
+    update:
+      summary: Search memberships
+      operationId: search-memberships
+      description: |-
+        Returns the memberships of your account, one page at a time. A membership links a user to the account and holds the user's `role`. This operation is read-only.
+
+        Only account managers can call it. The token needs the `admin:memberships:read` scope, and for anyone else the request returns `403`. To check a token, call [Get your user, account, and scopes](/reference/v3/accounts/get-auth-context) and look for the scope in `scopes`.
+
+        To get the user of each membership, add `_fields=user.*`. It comes back only when you name it in `_fields`.
+
+        Related pages:
+
+        - [Filtering and search](/reference/v3/filtering-and-search)
+        - [Pagination](/reference/v3/pagination)
+
+  - target: $.paths['/api/v3/memberships'].get.parameters[?(@.name=='filters' && @.in=='query')]
+    description: PM-50 (each resource sets a filters example from its own fields); fields from MembershipOutputDto; not tested (VERIFY.md)
+    update:
+      example:
+        role: ADMIN
+
+  - target: $.paths['/api/v3/memberships'].get.responses['403']
+    description: Access Model ("Anyone else gets 403"); body not captured (ERR-1)
+    update:
+      description: You aren't an account manager, or the token doesn't have the `admin:memberships:read` scope.
+
+  # --- GET /api/v3/memberships/{identifier} ----------------------------------------
+  - target: $.paths['/api/v3/memberships/{identifier}'].get
+    description: Access Model ("One of them, or 404"; account managers only); D12
+    update:
+      summary: Get a membership
+      operationId: get-membership
+      description: |-
+        Returns one membership of your account, with the user's `role`. If your account has no membership with that ID, the request returns `404`.
+
+        Only account managers can call it. The token needs the `admin:memberships:read` scope, and for anyone else the request returns `403`.
+
+        To get the membership's user, add `_fields=user.*`.
+
+  - target: $.paths['/api/v3/memberships/{identifier}'].get.parameters[?(@.name=='identifier' && @.in=='path')]
+    description: Sample membership ID (sample-data.md)
+    update:
+      description: ID of the membership, a 24-character hexadecimal string such as `6a1f0c2e9b3d4a5f8c7e1601`.
+
+  - target: $.paths['/api/v3/memberships/{identifier}'].get.responses['200'].content['application/json']
+    description: MembershipOutputDto fields; Access Model membership example with the Kitchen and Home sample people (sample-data.md); illustrative, not captured
+    update:
+      examples:
+        withUser:
+          summary: A membership with its user
+          description: '`GET /api/v3/memberships/6a1f0c2e9b3d4a5f8c7e1601?_fields=id&_fields=role&_fields=user_id&_fields=user.*`'
+          value:
+            data:
+              id: 6a1f0c2e9b3d4a5f8c7e1601
+              role: ADMIN
+              user_id: 6a1f0c2e9b3d4a5f8c7e1501
+              user:
+                id: 6a1f0c2e9b3d4a5f8c7e1501
+                created: '2026-03-02T10:15:00Z'
+                modified: '2026-04-18T08:02:41Z'
+                email: alice@acme.com
+                username: alice
+                name: Alice
+                last_name: Anderson
+                picture: null
+                job_functions:
+                  - Marketing
+            errors: []
+
+  - target: $.paths['/api/v3/memberships/{identifier}'].get.responses['403']
+    description: Access Model ("Anyone else gets 403"); body not captured (ERR-1)
+    update:
+      description: You aren't an account manager, or the token doesn't have the `admin:memberships:read` scope.

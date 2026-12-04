@@ -1,0 +1,10 @@
+{
+  "title": "Bulk Operations",
+  "pages": [
+    "create-products-in-bulk",
+    "update-products-in-bulk",
+    "delete-products-in-bulk",
+    "get-bulk-job"
+  ],
+  "icon": "Boxes"
+}

@@ -1,6 +1,6 @@
 ---
 title: "Responses and updates"
-description: "Reference for V3 response conventions and the update and delete behaviors that break migrated code, including the empty 204 returned by PATCH."
+description: "Compare V1/V2 and V3 response conventions, and learn the update and delete behaviors that break migrated code, such as replacing the attributes map."
 ---
 
 import { DocumentEditRegular, WarningRegular } from '@/components/icons';
@@ -17,13 +17,13 @@ The V1/V2 column follows the documented examples in the V1/V2 Postman collection
 | Get one | `200` with `data` as an array holding one record | `200` with `data` as an object and no `pagination` key |
 | Create | `200` or `201` with `data` as an array holding the created record | `201` with `data` as an object holding the resource's creation representation |
 | Duplicate on create | `409` for assets and relationships; not documented for other resources | `409` |
-| Update (PATCH) | `200`. Most examples return the modified record in a `data` array, but not all: sorting root categories returns `{"data": [{}]}` | `204` with no body |
+| Update (PATCH) | `200`. Most examples return the modified record in a `data` array, but not all: sorting root categories returns `{"data": [{}]}` | `200` with `data` as an object holding the updated record, also for a PATCH on one field. For products, it has the same fields as a create |
 | Delete | `204` for products, assets, categories, and relationships; `200` for families, attribute groups, variants, and V2 products | `204` with no body |
 | Error | An `error` object with a `msg` string and, in most examples, an `errors` array of `{"field": "...", "msg": "..."}` entries | An `errors` array of `{"name": "...", "description": "..."}` entries, with `data` as an empty array. See [Errors and Status Codes](/reference/v3/errors-status-codes) |
 
 ## Response shapes
 
-Response bodies depend on the operation, and a `204` has no body to parse. Where a response carries `data`, its shape changes with the operation: a search returns an array, while a single-record GET and a create return an object. V1/V2 wraps single records in an array, so code that reads `data[0]` has to read `data` instead, even when the record inside looks the same.
+Response bodies depend on the operation, and the `204` from a DELETE has no body to parse. Where a response carries `data`, its shape changes with the operation: a search returns an array, while a single-record GET, a create, and an update return an object. V1/V2 wraps single records in an array, so code that reads `data[0]` has to read `data` instead, even when the record inside looks the same.
 
 A V3 search returns `data` as an array:
 
@@ -63,10 +63,18 @@ The V1/V2 GET wraps the same record in an array (abridged):
 
 A V3 create returns `201` with `data` as an object holding the resource's creation representation. For products, the specification defines it without relationship expansions: it carries IDs such as `parent_id` and `product_family_id`, but not expanded fields such as `categories`, `assets`, or `thumbnail`. If your code needs those after a create, read the record back.
 
-A V3 PATCH returns `204` with an empty body:
+A V3 PATCH returns `200` with the updated record in `data` (abridged):
 
-```http
-HTTP/1.1 204 No Content
+```json
+{
+  "data": {
+    "id": "6a38f614c3d65a5f868b1a06",
+    "sku": "GF-Basket",
+    "label": "Gift basket, deluxe",
+    "status": "Completed"
+  },
+  "errors": []
+}
 ```
 
 A failed V3 request returns an `errors` array. This one is a create sent without a SKU:
@@ -80,11 +88,11 @@ A failed V3 request returns an `errors` array. This one is a create sent without
 }
 ```
 
-## Updates return no body
+## Updates return the updated record
 
-V3's PATCH returns `204` with an empty body, so don't parse JSON from it. The `204` confirms that the update succeeded. Add a follow-up GET only where your integration needs the updated record, for example to read a value that Plytix calculates.
+V3's PATCH returns `200` with the updated record in `data`, so you can check the result without reading the record again. A PATCH on one field, such as `attributes/brand`, returns the whole record too, not only that field.
 
-Code that reads create responses needs checking too. A create still returns a body, but `data` is now an object rather than an array, and for products it leaves out expanded relations.
+Code that reads V1/V2 update or create responses needs checking: `data` is now an object rather than an array. For products, an update and a create both leave out expanded relations such as `categories`, `assets`, and `thumbnail`, so read the record back if your integration needs them.
 
 ## How PATCH treats the attributes map
 
@@ -118,7 +126,7 @@ curl --request PATCH \
   --data '{"attributes": {"brand": "Plytix"}}'
 ```
 
-After the `204`, a GET shows that `collection` is gone:
+The updated product shows that `collection` is gone:
 
 ```json
 { "attributes": { "brand": "Plytix" } }
@@ -136,7 +144,7 @@ curl --request PATCH \
   --data '{"brand": "Plytix"}'
 ```
 
-A GET afterward shows that `collection` is still there:
+The updated product shows that `collection` is still there:
 
 ```json
 { "attributes": { "brand": "Plytix", "collection": "2019" } }
@@ -161,7 +169,7 @@ curl --request PATCH \
   --data '"Plytix"'
 ```
 
-This returns `204` and leaves every other attribute untouched. A GET afterward shows the new `brand` and the unchanged `collection`:
+This returns `200` with the whole product in `data`, and leaves every other attribute untouched. The updated product shows the new `brand` and the unchanged `collection`:
 
 ```json
 { "attributes": { "brand": "Plytix", "collection": "2019" } }
@@ -207,15 +215,15 @@ Other fields and records are cleared in other ways, and they aren't interchangea
 |---|---|
 | `null` on a top-level product field in a PATCH | Depends on the field. On a product, `parent_id: null` detaches a variant from its parent, `product_family_id: null` unassigns its family, and `thumbnail_id: null` clears its thumbnail. `gtin` doesn't accept `null` and returns a validation error |
 | DELETE on a record, such as `/products/{identifier}` | Deletes the record |
-| DELETE on an attribute, `/products/{identifier}/attributes/{name}` | Erases that attribute's value on the product, rather than setting it to `null` or a default |
-| DELETE on a link, such as `/products/{identifier}/categories/{id}` | Removes only that link. The product and the category both remain |
+| DELETE on an attribute, `/products/{identifier}/attributes/{name}` | Erases that attribute's value on the product, rather than setting it to `null` or a default. On a variant that overrode its parent's value, the parent's value shows again |
+| DELETE on a link, such as `/products/{identifier}/-/link/product-categorizations/product_category_id/{id}` | Removes only that link. The product and the category both remain |
 
-<Callout type="warn" title="Erasing an override doesn't bring back the parent's value">
-  If a variant overrides a value it inherits from its parent, deleting that override leaves the variant with no value for the attribute. It doesn't make the variant show the parent's value again. Sending `null` to `PATCH /products/{identifier}/attributes/{name}` has the same result. We haven't found a way to make an overridden variant inherit again, so test on a disposable record first.
+<Callout type="info" title="Erasing an override brings back the parent's value">
+  If a variant overrides a value it inherits from its parent, DELETE on the attribute's path removes the override, and the variant shows the parent's value again. The variant's `attribute_sources` says where its values come from: `overwritten` lists `attributes.<label>` while the override is in place, and `inherited` lists it again after the DELETE. Test on a disposable record before you rely on this across a catalog.
 </Callout>
 
 {/* FLAG (open):
-  Observed 2026-10-15 on the development account, with the attribute linked at `parent_level` (FB-021, FB-037). Plytix hasn't confirmed this is the intended behavior, or how to restore inheritance after an override. */}
+  FB-075, FB-021, FB-078: the restore comes from Plytix's Dev appendix (2026-12-03, "Read and restore an inherited value"). Our test on 2026-10-15, with the attribute linked at `parent_level`, left the variant with no value after the DELETE. Retest on the beta build (D19). The sentence saying `null` has the same result as DELETE was dropped: whether `PATCH` with `null` on the attribute's path also restores the parent's value is untested since the change (FB-078). */}
 
 For the full V3 write rules, see [Update and delete records](/reference/v3/updates-and-deletes).
 

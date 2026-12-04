@@ -34,6 +34,7 @@ actions:
   # --- Phase 3 (2026-10-20): the other seven operations ---------------------------
   # Sources: bruno-collection/03-Product-Categories/ (2026-09-07 to 2026-09-22),
   # Q#11, Q#15, Q#20, Q#25a, Q#84, Q#91, Q#92, Q#99, Q#100, Q#116, Q#117, GEN-1.
+  # (2026-12-04: superseded. The 2026-12-03 spec returns 200 with the record in data on every PATCH.)
   # PATCH success is 204 since Q#84 (2026-10-01); the Bruno PATCH captures (200 +
   # body) predate it. Field PATCH/DELETE are spec-only (VERIFY.md, CAT-23).
 
@@ -229,7 +230,7 @@ actions:
       summary: Update a product category
       operationId: update-product-category
       description: |-
-        Renames a product category, moves it under another parent, or both. Send only the fields you want to change: `name`, `parent_id`, or both. A successful update returns `204` with an empty body. To see the result, read the category back.
+        Renames a product category, moves it under another parent, or both. Send only the fields you want to change: `name`, `parent_id`, or both. A successful update returns `200` with the updated category in `data`.
 
         The body accepts only `name` and `parent_id`. To change which products are filed under the category, link and unlink them on the product instead, with [Link a category to a product](/reference/v3/products/link-product-category) and [Unlink a category from a product](/reference/v3/products/delete-product-category-link). See [Safely remove categories, assets, or relationships](/guides/safely-removing-categories-assets-or-relationships#remove-a-category-from-a-product) and [Update and delete records](/reference/v3/updates-and-deletes).
 
@@ -252,10 +253,10 @@ actions:
             name: Espresso Cups
             parent_id: 6a1f0c2e9b3d4a5f8c7e1c04
 
-  - target: $.paths['/api/v3/product-categories/{identifier}'].patch.responses['204']
-    description: Q#84
+  - target: $.paths['/api/v3/product-categories/{identifier}'].patch.responses['200']
+    description: Q#84; PATCH returns 200 with the record in data since the 2026-12-03 spec (Plytix appendix, verified in Dev for products)
     update:
-      description: Updated. The response has no body. Read the category to see the new values.
+      description: Updated. `data` holds the updated category.
 
   # --- GET /api/v3/product-categories/{identifier}/{path} -------------------------
   - target: $.paths['/api/v3/product-categories/{identifier}/{path}'].get

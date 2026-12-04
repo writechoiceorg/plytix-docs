@@ -1,0 +1,26 @@
+{
+  "backend-accounts-v3": {
+    "receivedDate": "2026-12-04",
+    "originalFilename": "backend-accounts-v3.openapi.json",
+    "sha256": "c1dd75db3271947c788b5698a149cc4fe79eede62c4d78a353f73f072057e579",
+    "channel": "Chat attachment (David, 2026-12-04)",
+    "operations": 7,
+    "paths": 7
+  },
+  "bulk-jobs": {
+    "receivedDate": "2026-12-04",
+    "originalFilename": "bulk-jobs.openapi.json",
+    "sha256": "92ade153083b4e92d11e8ea1b8f678d66b715966918f13bd5f4a70f9293a6107",
+    "channel": "Chat attachment (David, 2026-12-04)",
+    "operations": 4,
+    "paths": 4
+  },
+  "product-bulks": {
+    "receivedDate": "2026-12-04",
+    "originalFilename": "product-bulks.openapi.json",
+    "sha256": "92895ee336b0a0a6ead97d6f75047c43063063849b45267050851fc80f99f601",
+    "channel": "Chat attachment (David, 2026-12-04)",
+    "operations": 5,
+    "paths": 2
+  }
+}

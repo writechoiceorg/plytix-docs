@@ -14,8 +14,8 @@ _openapi:
       - content: >-
           Renames an asset category, moves it under another parent, or both.
           Send `name`, `parent_id`, or both, and leave out what you don't want
-          to change. A successful update returns `204` with an empty body. To
-          see the result, read the category back.
+          to change. A successful update returns `200` with the updated asset
+          category in `data`.
 
 
           The body accepts only `name` and `parent_id`. See [Update and delete

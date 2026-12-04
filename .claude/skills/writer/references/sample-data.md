@@ -25,6 +25,8 @@ Don't rewrite the V1/V2 examples to match this page. When V3 or a guide needs so
 | Bob | `bob` | `USER` |
 | API user | `api` | API credential |
 
+Accounts examples in V3 (added 2026-12-04, `overlays/ops/accounts.yaml`): Alice Anderson is the account manager, user ID `6a1f0c2e9b3d4a5f8c7e1501`, email `alice@acme.com`, membership ID `6a1f0c2e9b3d4a5f8c7e1601`, role `ADMIN`, job function `Marketing`, scopes `admin:memberships:read` and `admin:users:read`. Bob is user `6a1f0c2e9b3d4a5f8c7e1502`, membership `6a1f0c2e9b3d4a5f8c7e1602`, role `USER`. The account is `Kitchen and Home`, ID `6a1f0c2e9b3d4a5f8c7e1a00` (the account segment of asset file URLs), website `http://acme.com`, company type `Brand/Manufacturer`. Don't use the Access Model's sample person or company.
+
 ## Catalog
 
 Product categories:
@@ -117,6 +119,8 @@ Asset categories: Packshots (with subcategory Studio Shots), Marketing Material,
 Asset lists: Marketing logos (Static), Mug Images (Smart, `filename` like `mug`), Sinks (Static), Kettle Images (Smart, `filename` like `kettle`), JPG Images, Press Kit, Missing Alt Text. Rename example: Kettle Photos.
 
 Relationships: Gift basket (`gift_basket`), Recommended products (`recommended_products`), Gift pack (`gift_pack`). Rename example: Gift pack to Gift box.
+
+Bulk jobs (added 2026-12-04, bulk guide): job ID `6a1f0c2e9b3d4a5f8c7e1f01`, log ID `6a1f0c2e9b3d4a5f8c7e1f11`, `external_reference` `relabel-gift-baskets-2026-12`. The example batch relabels `GF-Basket` ("Gift basket, deluxe") and `GF-Wine` ("Red wine, Reserve"); `GF-Wine` is the failed item. Unknown-SKU example: `GF-Basket-XXL`. Create and delete examples use `GF-Chocolates` and `GF-Emmental`.
 
 ## Rules
 

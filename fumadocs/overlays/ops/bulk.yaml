@@ -1,0 +1,239 @@
+# Operation edits for the bulk endpoints: product batches and the jobs that run
+# them.
+#
+# Written 2026-12-04 (David's December plan, D8-D11). Sources:
+# - upstream/supplements/product-bulks.json and bulk-jobs.json (typed 202, job
+#   schemas, external_reference must be unique, webhook);
+# - the Dev appendix, plytix-api-v3-writechoice-appendix.md (2026-12-03): 202 means
+#   accepted, not done; data.bulk_job_id; a job that ends in `success` with
+#   summary {succeeded 1, failed 1, unchanged 0, cancelled 0}; an unknown SKU
+#   returns 422 with no job and the other product unchanged. Those runs used the
+#   field-path route PATCH /-/bulk/products/label, which is `review`; the
+#   whole-product route is not tested yet (VERIFY.md, BULK-1);
+# - bulk-partial-failure-example.md (illustrative, built from Plytix's code): the
+#   summary keys, logs only for failed items, the log cap, `failed` only when the
+#   results couldn't be attached, no summary while running.
+# Sample values match guides/updating-products-in-bulk.mdx and sample-data.md
+# ("Bulk jobs"). The query-string filter mode the body schemas mention isn't
+# documented: no parameter is declared for it (BULK-4).
+overlay: 1.0.0
+info:
+  title: bulk operations
+  version: 1.0.0
+actions:
+  # --- POST /api/v3/-/bulk/products ------------------------------------------------
+  - target: $.paths['/api/v3/-/bulk/products'].post
+    description: product-bulks.json (BulkCreateBody, 202 BulkJobAcceptedResponse); appendix (202 = accepted, job state vs summary); not tested on this route (VERIFY.md)
+    update:
+      summary: Create products in bulk
+      operationId: create-products-in-bulk
+      description: |-
+        Creates many products in one request. List the products in `data`. Each item takes the same fields as [Create a product](/reference/v3/products/create-product), and `sku` is required.
+
+        A `202` response means Plytix accepted the batch and started a job, not that the products exist yet. Read the job's ID from `data.bulk_job_id`, then check the job with [Get a bulk job](/reference/v3/bulk/get-bulk-job). The job can end in `success` while some products failed, so read the counts in `data.data.summary`, not only `data.state`.
+
+        You can also send:
+
+        - `external_reference`: your own name for the job, returned when you read the job. It must be unique: a request that reuses one is rejected.
+        - `webhook`: `{"url": "<address>"}`, an address Plytix reports the job to when it ends.
+
+        See [Update products in bulk and check the results](/guides/updating-products-in-bulk).
+
+  - target: $.paths['/api/v3/-/bulk/products'].post.requestBody.content['application/json']
+    description: Sample data ("Bulk jobs"), fields from ProductCreateDto
+    update:
+      examples:
+        twoProducts:
+          summary: Create two products
+          value:
+            data:
+              - sku: GF-Chocolates
+                label: Chocolate box
+              - sku: GF-Emmental
+                label: Emmental cheese
+
+  - target: $.paths['/api/v3/-/bulk/products'].post.responses['202']
+    description: product-bulks.json BulkJobAcceptedResponse; body shape from the appendix's PATCH capture ({"data":{"bulk_job_id":...},"errors":[]}), sanitized
+    update:
+      description: Accepted. A job is creating the products. `data.bulk_job_id` is the job's ID.
+      content:
+        application/json:
+          examples:
+            accepted:
+              summary: Batch accepted
+              value:
+                data:
+                  bulk_job_id: 6a1f0c2e9b3d4a5f8c7e1f01
+                errors: []
+
+  # --- PATCH /api/v3/-/bulk/products -----------------------------------------------
+  - target: $.paths['/api/v3/-/bulk/products'].patch
+    description: product-bulks.json (BulkPatchItem id is "an id, or any alternative identifier the entity accepts"); appendix (202, state vs summary, unknown SKU 422 with no job, observed on the field-path route); not tested on this route (VERIFY.md, BULK-1)
+    update:
+      summary: Update products in bulk
+      operationId: update-products-in-bulk
+      description: |-
+        Updates many products in one request. List the products in `data`, each as `{"id": "<product ID or SKU>", "patch": {...}}`. `patch` takes the same fields as [Update a product](/reference/v3/products/update-product), and works the same way: send only the fields you want to change.
+
+        A `202` response means Plytix accepted the batch and started a job, not that the products changed. Read the job's ID from `data.bulk_job_id`, then check the job with [Get a bulk job](/reference/v3/bulk/get-bulk-job). The job can end in `success` while some products failed, so read the counts in `data.data.summary`, not only `data.state`.
+
+        If a product in `data` doesn't exist, for example an unknown SKU, the request returns `422`, no job starts, and none of the products in the batch change.
+
+        You can also send:
+
+        - `external_reference`: your own name for the job, returned when you read the job. It must be unique: a request that reuses one is rejected.
+        - `webhook`: `{"url": "<address>"}`, an address Plytix reports the job to when it ends.
+
+        See [Update products in bulk and check the results](/guides/updating-products-in-bulk).
+
+  - target: $.paths['/api/v3/-/bulk/products'].patch.requestBody.content['application/json']
+    description: Sample data ("Bulk jobs"), body shape from BulkPatchItem and the appendix
+    update:
+      examples:
+        relabel:
+          summary: Rename two products
+          value:
+            data:
+              - id: GF-Basket
+                patch:
+                  label: Gift basket, deluxe
+              - id: GF-Wine
+                patch:
+                  label: Red wine, Reserve
+            external_reference: relabel-gift-baskets-2026-12
+
+  - target: $.paths['/api/v3/-/bulk/products'].patch.responses['202']
+    description: Appendix PATCH capture (2026-12-03, field-path route), sanitized
+    update:
+      description: Accepted. A job is updating the products. `data.bulk_job_id` is the job's ID.
+      content:
+        application/json:
+          examples:
+            accepted:
+              summary: Batch accepted
+              value:
+                data:
+                  bulk_job_id: 6a1f0c2e9b3d4a5f8c7e1f01
+                errors: []
+
+  - target: $.paths['/api/v3/-/bulk/products'].patch.responses['422']
+    description: Appendix (unknown SKU, 422, no job, other product unchanged; field-path route); body not captured (BULK-3)
+    update:
+      description: The batch was rejected before a job started, for example because a product in `data` doesn't exist. No product in the batch changed, and there's no `bulk_job_id`. `errors` describes the problem.
+
+  # --- DELETE /api/v3/-/bulk/products ----------------------------------------------
+  - target: $.paths['/api/v3/-/bulk/products'].delete
+    description: 'product-bulks.json (BulkDeleteBody: data is a list of identifiers; omitted, a query-string filter selects them, undocumented, BULK-4); not tested (VERIFY.md)'
+    update:
+      summary: Delete products in bulk
+      operationId: delete-products-in-bulk
+      description: |-
+        Deletes many products in one request. List the products to delete in `data`, by ID or SKU. Deleting a product can't be undone.
+
+        A `202` response means Plytix accepted the batch and started a job, not that the products are gone. Read the job's ID from `data.bulk_job_id`, then check the job with [Get a bulk job](/reference/v3/bulk/get-bulk-job), and read the counts in `data.data.summary`.
+
+        You can also send `external_reference`, your own unique name for the job, and `webhook`, an address Plytix reports the job to when it ends.
+
+        To delete one product, use [Delete a product](/reference/v3/products/delete-product). See [Update products in bulk and check the results](/guides/updating-products-in-bulk).
+
+  - target: $.paths['/api/v3/-/bulk/products'].delete.requestBody.content['application/json']
+    description: Sample data ("Bulk jobs")
+    update:
+      examples:
+        twoProducts:
+          summary: Delete two products by SKU
+          value:
+            data:
+              - GF-Chocolates
+              - GF-Emmental
+
+  - target: $.paths['/api/v3/-/bulk/products'].delete.responses['202']
+    description: product-bulks.json BulkJobAcceptedResponse, same shape as the PATCH capture
+    update:
+      description: Accepted. A job is deleting the products. `data.bulk_job_id` is the job's ID.
+      content:
+        application/json:
+          examples:
+            accepted:
+              summary: Batch accepted
+              value:
+                data:
+                  bulk_job_id: 6a1f0c2e9b3d4a5f8c7e1f01
+                errors: []
+
+  # --- GET /api/v3/-/bulk/-/jobs/{identifier} --------------------------------------
+  - target: $.paths['/api/v3/-/bulk/-/jobs/{identifier}'].get
+    description: bulk-jobs.json (JobsOutputDTO, LogsOutputDTO, ProcessState); appendix (success with a failed item, verified in Dev); bulk-partial-failure-example.md (summary keys, logs, cap, failed state, no summary while running; illustrative). Final states and check interval are BULK-2
+    update:
+      summary: Get a bulk job
+      operationId: get-bulk-job
+      description: |-
+        Returns a bulk job: its `state`, the `external_reference` you gave it, and, once the job has finished, a summary of its results. Use the `bulk_job_id` from the `202` response of a bulk request.
+
+        Check the job until its `state` is `success`, `failed`, or `cancelled`. A job that's still running has no summary yet.
+
+        A job ends in `success` even when some items failed, so read the counts in `data.data.summary`:
+
+        - `succeeded`: items that changed.
+        - `unchanged`: items that already had the values you sent.
+        - `failed`: items that failed.
+        - `cancelled`: items that weren't processed because the job was cancelled.
+
+        `state` is `failed` only when the job couldn't record its results at all.
+
+        To see why items failed, add `_fields=id`, `_fields=state`, `_fields=data`, and `_fields=logs.*`. Each failed item has one log, with the product's ID in `resource_id`, `resource_result` set to `error`, and the error in `data`. The number of logs is capped, so `failed` can be higher than the number of logs.
+
+        See [Update products in bulk and check the results](/guides/updating-products-in-bulk).
+
+  - target: $.paths['/api/v3/-/bulk/-/jobs/{identifier}'].get.parameters[?(@.name=='identifier' && @.in=='path')]
+    description: The job ID comes from data.bulk_job_id (overrides the generic identifier text in 10-shared.yaml)
+    update:
+      description: ID of the job, the `bulk_job_id` from the `202` response of a bulk request, such as `6a1f0c2e9b3d4a5f8c7e1f01`.
+
+  - target: $.paths['/api/v3/-/bulk/-/jobs/{identifier}'].get.responses['200'].content['application/json']
+    description: "finished: the appendix's Dev result (state success, summary 1 succeeded, 1 failed), with the other fields from bulk-partial-failure-example.md; withLogs: illustrative, from bulk-partial-failure-example.md. Sample values from sample-data.md"
+    update:
+      examples:
+        finished:
+          summary: Finished, with one failed product
+          value:
+            data:
+              id: 6a1f0c2e9b3d4a5f8c7e1f01
+              state: success
+              external_reference: relabel-gift-baskets-2026-12
+              created: '2026-12-04T09:50:01.120000'
+              modified: '2026-12-04T09:50:03.870000'
+              data:
+                operation: update
+                entity: products
+                summary:
+                  succeeded: 1
+                  failed: 1
+                  unchanged: 0
+                  cancelled: 0
+            errors: []
+        withLogs:
+          summary: With the log of the failed product (illustrative)
+          description: '`GET /api/v3/-/bulk/-/jobs/6a1f0c2e9b3d4a5f8c7e1f01?_fields=id&_fields=state&_fields=data&_fields=logs.*`. Illustrative example, in the format Plytix documents. The error text depends on what failed.'
+          value:
+            data:
+              id: 6a1f0c2e9b3d4a5f8c7e1f01
+              state: success
+              data:
+                operation: update
+                entity: products
+                summary:
+                  succeeded: 1
+                  failed: 1
+                  unchanged: 0
+                  cancelled: 0
+              logs:
+                - id: 6a1f0c2e9b3d4a5f8c7e1f11
+                  resource_id: 6a1f0c2e9b3d4a5f8c7e1a02
+                  resource_result: error
+                  data:
+                    id: 6a1f0c2e9b3d4a5f8c7e1a02
+                    sku: GF-Wine
+                    errors: Value is not valid for the attribute label
+                  created: '2026-12-04T09:50:03.500000'
+            errors: []

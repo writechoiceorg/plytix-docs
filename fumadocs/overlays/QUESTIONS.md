@@ -14,6 +14,7 @@ Every fix in `00-fixes.yaml` cites one of these IDs through `x-plytix-question`.
 
 | Plytix response |
 | :---- |
+| 2026-12-04, December 3 spec: every public operation declares its path parameters, including the new link routes. WriteChoice: the OAS-1 fixes are gone from `00-fixes.yaml`. |
 
 ### OAS-2
 
@@ -649,6 +650,7 @@ Raised while applying `materials/api-references/endpoint-reviews/Plytix_API_v3_W
 
 | Plytix response |
 | :---- |
+| 2026-12-04, December 3 spec: `AssetOutputDto` and `AssetCreateOutputDto` declare `url` ("URL of the asset file"). WriteChoice: the overlay now only describes it. Still open: whether it expires, and whether expanded `assets` on a product include it. |
 
 ### GRP-24
 
@@ -658,6 +660,7 @@ Raised while applying `materials/api-references/endpoint-reviews/Plytix_API_v3_W
 
 | Plytix response |
 | :---- |
+| 2026-12-04, December 3 spec: `attribute_labels` is gone, and `product-attribute-groupings` on the group (`_fields=product-attribute-groupings.*`) lists its attributes with their 1-based `order`. WriteChoice: documented on the group link pages; untested (VERIFY.md). |
 
 ### ATTR-29
 
@@ -675,6 +678,7 @@ Raised while applying `materials/api-references/endpoint-reviews/Plytix_API_v3_W
 
 | Plytix response |
 | :---- |
+| 2026-12-04, December 3 spec: the family link body is declared (`FamilyAttributeLinkInputDto`, optional `level`) on the new link route (LINK-1). WriteChoice: the old fix went with the old route. |
 
 ## 2026-10-19 spec
 
@@ -687,6 +691,7 @@ Raised while applying `materials/api-references/endpoint-reviews/Plytix_API_v3_W
 | Plytix response |
 | :---- |
 | 2026-11-09, David (Slack): "The endpoints public in the latest spec should be the one public." WriteChoice: all 11 are to be public. They stay `pending` in `visibility.yaml` until `ops/relationships.yaml` describes them: switching them on fails `api:build` (6 operations with no description, and the `GET .../{path}` 200 renders as `null`). The two follow-ups (old routes in production, `product_relationships_from`/`_to`) are still open. |
+| 2026-12-04, December 3 spec: `product_relationships_to` is now "outgoing" and `_from` "incoming" (D4), and the relationship routes are restructured as link routes (REL-24). They stay `pending`. |
 
 ### PROD-21
 
@@ -761,6 +766,7 @@ Questions raised while fixing Plytix's staging audit of 17 November 2026. Findin
 | Plytix response |
 | :---- |
 | 2026-11-23, Plytix: V3 has no way to look up the account behind an access token today. Core is targeting December or January for one. Meanwhile, the export guide can check the expected account before resuming by comparing the SKU and ID of a known product. WriteChoice: done; `EXPORT_LABEL` is replaced by `KNOWN_PRODUCT_ID` and `KNOWN_PRODUCT_SKU`, checked before every run (10 offline tests). The planned endpoint isn't mentioned in the docs. |
+| 2026-12-04, December 3 Accounts spec: `GET /api/v3/-/auth-context` returns the caller's user, membership, account, and scopes (D13). WriteChoice: published in the reference (Accounts); linking it from Authentication follows. The export guide's known-product check can stay. |
 
 ### ERR-1
 
@@ -775,6 +781,139 @@ Questions raised while fixing Plytix's staging audit of 17 November 2026. Findin
 
 - **Observed (2026-11-23):** Plytix found on Dev that `GET /api/v3/product-attribute-definitions` returns `200` and `GET /api/v3/product-attributes` returns `404`. The 2026-10-19 spec declares `GET,POST /api/v3/product-attributes` plus its item routes, and has no `product-attribute-definitions`; our live tests used `/product-attributes`. The docs keep the spec path (FB-065).
 - **Question:** Has `/api/v3/product-attributes` been renamed to `/api/v3/product-attribute-definitions`, and do the item routes (`/{identifier}`, `/{identifier}/{path}`, `/{identifier}/groups`) move with it? Will production follow, and can you send the spec that declares it?
+
+| Plytix response |
+| :---- |
+| 2026-12-04, December 3 spec: the routes are `/api/v3/product-attribute-definitions` (8 operations), and the group link moved to `/api/v3/product-attribute-groups/{id}/-/link/product-attribute-groupings/...` (LINK-1). WriteChoice: overlays and reference pages renamed; the hand-written pages follow in the feedback-corrector pass (FB-065). |
+
+## 2026-12-03 spec and supplements (received 2026-12-04)
+
+What changed is in `upstream/CHANGES.md`. David's requests are D1-D19 in `materials/project-references/brief/2026-12-04-david-december-update.md`.
+
+### LINK-1
+
+- **Observed:** The 2026-12-03 spec replaces the dedicated link routes (`POST /products/{identifier}/categories`, `/product-attributes/{identifier}/groups`, the nine `/product-families/{product_family_id}/attributes...` routes, `GET /family-attributes`) with `/<entity>/{id}/-/link/<link-entity>/<key>/{value}`, each with `GET`, `POST`, `PATCH`, and `DELETE`, reachable from both sides. These routes declare only their success code (`201`, `200`, `204`) and FastAPI's default `422` (`HTTPValidationError`, a `detail` list). Their success bodies are the untyped `OperationResponse`. Every V3 error we've captured uses the `data`/`errors` envelope, and the replaced routes returned `404` (link not found), `409` (already linked), and `403` on a family level change without automatic inheritance. `00-fixes.yaml` points the `422` at `OperationResponse` and declares those errors on the 12 published link operations. We publish one side of each pair (product to category, family to attribute, group to attribute) and hold the mirror side as `review`.
+- **Question:** What does `data` hold on a link `201`, and on the `200` of GET and PATCH? Is it the link row (`ProductCategorizationRowOutputDto`, `FamilyAttributeOutputDto`, `ProductAttributeGroupingRowOutputDto`)? Which errors do these routes return, with which bodies (unknown ID, not linked, already linked, system attribute)? Can the spec declare them? Should both sides of each link be public, or is one side enough?
+
+| Plytix response |
+| :---- |
+
+### REL-24
+
+- **Observed:** David's message (2026-12-04) says the relationship routes haven't changed. The 2026-12-03 spec removes the three `/products/{product_identifier}/product_relationship_types` operations and adds 24 link operations: four orderings from the product (`product_relationship_type_id` with `to_product_id` or `from_product_id`, in either order) and two from the relationship type. The link body takes optional `properties`. They stay `pending`; the docs have no relationships reference yet (REL-23).
+- **Question:** Which relationship routes are current, and which should be public? What are `properties`?
+
+| Plytix response |
+| :---- |
+
+### ATTR-31
+
+- **Observed:** On the link routes, the attribute's path parameter is `{attribute_identifier}`, after the literal segment `product_attribute_definition_id`. The name suggests it may take something other than an ID, such as the attribute's label. We document it as the attribute's ID.
+- **Question:** Does `{attribute_identifier}` accept only the attribute's ID, or also its label?
+
+| Plytix response |
+| :---- |
+
+### ASSET-26
+
+- **Observed:** In the 2026-12-03 spec, `AssetCreateInputDto` takes `downloaded_from` instead of `url` ("Provide exactly one of `downloaded_from` or `content`"). David's message doesn't mention it, and all our create captures used `url`. The docs now use `downloaded_from`, and the captured `422` message ("Either 'url' or 'content' must be provided") is removed until it's captured again. The spec also declares `url` on `AssetOutputDto` now, which answers part of ASSET-25.
+- **Question:** Is `url` still accepted on create, and what does the `422` without either field say now?
+
+| Plytix response |
+| :---- |
+
+### PROD-22
+
+- **Observed:** The 2026-12-03 spec adds `sku` to `ProductUpdateInputDto` ("A SKU already taken in the account comes back from PIM as `409`"), and says `sku` and `gtin` reject `null`. Our earlier captures returned `422` for `sku` in a PATCH body (PROD-13). The docs now say the SKU can be changed, with `409` for a SKU in use.
+- **Question:** Can a product's SKU be changed through `PATCH /api/v3/products/{identifier}` in production, and does the same apply to the bulk update?
+
+| Plytix response |
+| :---- |
+
+### GRP-25
+
+- **Observed:** The 2026-12-03 spec adds an optional `order` to `ProductAttributeGroupCreateInputDto` ("moves the new group to that display position, clamping out-of-range values; omitting it appends the group last"). GRP-20 (whether `order` can be patched) is still open.
+- **Question:** Does `order` on create work as described, and is `order` on PATCH confirmed?
+
+| Plytix response |
+| :---- |
+
+### LIST-25
+
+- **Observed:** The 2026-12-03 spec renames `/pim-product-lists` to `/product-lists` (8 operations). The old routes were `removed` in `visibility.yaml` (product lists are internal in the endpoint visibility sheet), so the new ones are `removed` too.
+- **Question:** Are product lists still internal?
+
+| Plytix response |
+| :---- |
+
+### BULK-1
+
+- **Observed:** The Dev appendix verified the bulk flow on `PATCH /api/v3/-/bulk/products/label` (a field path). Following D14, that route and `DELETE /api/v3/-/bulk/products/{path}` are held as `review`, so the reference and the bulk guide document the whole-product `PATCH /api/v3/-/bulk/products` with `{"id", "patch": {...}}` items. That route isn't tested, and the appendix's unknown-SKU `422` was observed on the field-path route.
+- **Question:** Does the whole-product bulk update behave the same (`202`, a job, an unknown SKU returns `422` with no job)? Should the field-path bulk routes be public, since they're the verified ones?
+
+| Plytix response |
+| :---- |
+
+### BULK-2
+
+- **Observed:** `ProcessState` has 15 values. Plytix's partial-failure example names `success`, `failed`, and `cancelled` as end states, and says a running job has no `summary`. The docs tell readers to check the job until it reaches one of those three. No interval is given.
+- **Question:** Which states are final (is `skipped` one)? How often should a client check a job, and does each check count against a rate limit? What does the `webhook` call send, and when?
+
+| Plytix response |
+| :---- |
+
+### BULK-3
+
+- **Observed:** The `422` body for a batch with an unknown SKU isn't captured. `data.summary` is an untyped object; its keys (`succeeded`, `failed`, `unchanged`, `cancelled`) come from the partial-failure example. The log cap's value isn't given.
+- **Question:** Can you send the `422` body, declare the `summary` keys in the spec, and give the log cap?
+
+| Plytix response |
+| :---- |
+
+### BULK-4
+
+- **Observed:** `BulkPatchBody` and `BulkDeleteBody` say a query-string filter can select the products instead of `data` ("When omitted, the query-string filter selects them"), but no query parameter is declared on the bulk routes. The docs document only `data`.
+- **Question:** Is filter-based bulk update and delete public? What happens on `DELETE /api/v3/-/bulk/products` with no `data` and no filter?
+
+| Plytix response |
+| :---- |
+
+### BULK-5
+
+- **Observed:** The Bulk Jobs spec adds job search (`GET /api/v3/-/bulk/-/jobs`) and cancel (`POST /api/v3/-/{action}/-/jobs/{job_id}/cancel`). They're `pending`. The partial-failure example also mentions `GET /api/v3/-/bulk/-/jobs/{id}/logs`, which is the held `/{path}` route.
+- **Question:** Should job search and cancel be public?
+
+| Plytix response |
+| :---- |
+
+### ACCT-1
+
+- **Observed:** The Accounts spec is a separate service export with `servers: [{url: "/api/v3"}]`. We publish its routes under `/api/v3` on the PIM host (`https://pim.plytix.com`), like the rest of V3.
+- **Question:** Do `/api/v3/-/auth-context`, `/api/v3/users`, and `/api/v3/memberships` answer on `https://pim.plytix.com`? What does a `401` look like there?
+
+| Plytix response |
+| :---- |
+
+### ACCT-2
+
+- **Observed:** The Access Model says users and memberships are for "account managers only", and its example manager has `role: ADMIN`. The roles aren't listed.
+- **Question:** Which membership roles count as account managers, and what are the possible `role` values?
+
+| Plytix response |
+| :---- |
+
+### ACCT-3
+
+- **Observed:** An account manager's credential holds `admin:users:read` and `admin:memberships:read` (Access Model). The **API v3** token settings in our docs list resources such as products and assets with **None**, **Read**, or **Write**.
+- **Question:** Do the admin scopes appear in the token permission settings, and under which name? Does a **Full access** token created by an account manager include them?
+
+| Plytix response |
+| :---- |
+
+### ACCT-4
+
+- **Observed:** `GET /api/v3/-/auth-context` declares only `200`, so Redocly's `operation-4xx-response` rule fails. Like every V3 operation it needs a valid token, so `00-fixes.yaml` declares the `401` that every operation returns.
+- **Question:** Can the spec declare the `401`?
 
 | Plytix response |
 | :---- |

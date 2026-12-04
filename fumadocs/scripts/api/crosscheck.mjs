@@ -2,7 +2,8 @@
 //
 // Proves our overlay files stay standard Overlay 1.0: applies them with an
 // independent implementation (openapi-format) to the same filtered and
-// normalized upstream spec, and requires the result to match our applier's.
+// normalized upstream spec (the baseline plus upstream/supplements/), and
+// requires the result to match our applier's.
 // Our only extension, { x-example-file }, is inlined first; x- keys on actions
 // are ignored by both.
 
@@ -11,7 +12,8 @@ import { createRequire } from 'node:module';
 import { filterSpec } from './lib/filter.mjs';
 import { normalizeSpec } from './lib/normalize.mjs';
 import { applyOverlays, loadOverlays, resolveExampleFiles, targetOperation } from './lib/overlay.mjs';
-import { SITE_ROOT, clone, deepEqual, readJson, readYaml } from './lib/util.mjs';
+import { loadUpstream } from './lib/supplements.mjs';
+import { SITE_ROOT, clone, deepEqual, readYaml } from './lib/util.mjs';
 
 const require = createRequire(import.meta.url);
 const { openapiOverlay } = require('openapi-format');
@@ -19,7 +21,10 @@ const { openapiOverlay } = require('openapi-format');
 const overlaysDir = path.join(SITE_ROOT, 'overlays');
 const examplesDir = path.join(overlaysDir, 'examples');
 
-const spec = await readJson(path.join(SITE_ROOT, 'upstream/openapi-v3.json'));
+const { spec } = await loadUpstream({
+  source: path.join(SITE_ROOT, 'upstream/openapi-v3.json'),
+  supplementsDir: path.join(SITE_ROOT, 'upstream/supplements'),
+});
 const { held } = filterSpec(spec, await readYaml(path.join(SITE_ROOT, 'upstream/visibility.yaml')));
 const heldOps = new Set(held);
 normalizeSpec(spec);

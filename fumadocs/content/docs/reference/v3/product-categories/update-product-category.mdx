@@ -12,7 +12,7 @@ _openapi:
     headings: []
     contents:
       - content: |-
-          Renames a product category, moves it under another parent, or both. Send only the fields you want to change: `name`, `parent_id`, or both. A successful update returns `204` with an empty body. To see the result, read the category back.
+          Renames a product category, moves it under another parent, or both. Send only the fields you want to change: `name`, `parent_id`, or both. A successful update returns `200` with the updated category in `data`.
 
           The body accepts only `name` and `parent_id`. To change which products are filed under the category, link and unlink them on the product instead, with [Link a category to a product](/reference/v3/products/link-product-category) and [Unlink a category from a product](/reference/v3/products/delete-product-category-link). See [Safely remove categories, assets, or relationships](/guides/safely-removing-categories-assets-or-relationships#remove-a-category-from-a-product) and [Update and delete records](/reference/v3/updates-and-deletes).
 ---

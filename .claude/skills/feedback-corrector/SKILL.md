@@ -104,7 +104,7 @@ Present a short table to the user as a checkpoint (no need to wait for a reply u
 For every **Divergence**, check the feedback against our sources before deciding whether the page or the feedback is right. Gather from all categories, not just one. Highest trust first:
 
 1. **Verified live API findings**: `bruno-collection/` (including `open-items.md`, `UNTESTED_ENDPOINTS.md`), `config/api-testing.config.md`, `endpoint-tester` logs
-2. **OpenAPI specs**: `openapi_pimv3_20261002 (Latest spec).json` for V3 (the older `openapi_pimv3.json` is superseded), `openapi_pimv1.json` for V1/V2, `openapi_pimv3_by_resource.json` as a derived view
+2. **OpenAPI specs**: `fumadocs/upstream/openapi-v3.json` plus `fumadocs/upstream/supplements/` for V3 (`fumadocs/upstream/SOURCE.json` names the Plytix spec it copies; since December 2026, the December 3 spec, with the Dev-verified appendix in `materials/api-references/v3-reference/2026-12-03/`; older dated copies and `openapi_pimv3.json` are superseded), `openapi_pimv1.json` for V1/V2, `openapi_pimv3_by_resource.json` as a derived view
 3. **Raw source materials in `materials/`**:
    - `api-references/v3-reference/` (`API V3.md`, newest dated PDF, status map)
    - `api-references/endpoint-reviews/` (public vs internal endpoints)

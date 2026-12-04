@@ -6,201 +6,6 @@ info:
   title: Upstream spec fixes
   version: 1.0.0
 actions:
-  - target: $.paths['/api/v3/product-families/{product_family_id}/attributes/{attribute_id}'].get
-    description: GET /api/v3/product-families/{product_family_id}/attributes/{attribute_id} uses {product_family_id}, {attribute_id} in its path but doesn't declare them.
-    x-plytix-question: OAS-1
-    update:
-      parameters:
-        - name: product_family_id
-          in: path
-          required: true
-          schema:
-            type: string
-            title: product_family_id
-        - name: attribute_id
-          in: path
-          required: true
-          schema:
-            type: string
-            title: attribute_id
-  - target: $.paths['/api/v3/product-families/{product_family_id}/attributes/{attribute_id}'].post
-    description: POST /api/v3/product-families/{product_family_id}/attributes/{attribute_id} uses {product_family_id}, {attribute_id} in its path but doesn't declare them.
-    x-plytix-question: OAS-1
-    update:
-      parameters:
-        - name: product_family_id
-          in: path
-          required: true
-          schema:
-            type: string
-            title: product_family_id
-        - name: attribute_id
-          in: path
-          required: true
-          schema:
-            type: string
-            title: attribute_id
-  - target: $.paths['/api/v3/product-families/{product_family_id}/attributes/{attribute_id}'].delete
-    description: DELETE /api/v3/product-families/{product_family_id}/attributes/{attribute_id} uses {product_family_id}, {attribute_id} in its path but doesn't declare them.
-    x-plytix-question: OAS-1
-    update:
-      parameters:
-        - name: product_family_id
-          in: path
-          required: true
-          schema:
-            type: string
-            title: product_family_id
-        - name: attribute_id
-          in: path
-          required: true
-          schema:
-            type: string
-            title: attribute_id
-  - target: $.paths['/api/v3/product-families/{product_family_id}/attributes/{attribute_id}'].patch
-    description: PATCH /api/v3/product-families/{product_family_id}/attributes/{attribute_id} uses {product_family_id}, {attribute_id} in its path but doesn't declare them. It also declares no request body. The request body is inferred from Update Family Attribute Level.bru; every PATCH so far returned 403, so it has never been validated (VERIFY.md).
-    x-plytix-question: OAS-1, OAS-10
-    update:
-      parameters:
-        - name: product_family_id
-          in: path
-          required: true
-          schema:
-            type: string
-            title: product_family_id
-        - name: attribute_id
-          in: path
-          required: true
-          schema:
-            type: string
-            title: attribute_id
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-                - level
-              properties:
-                level:
-                  type: string
-                  enum:
-                    - no_level
-                    - parent_level
-                    - variant_level
-                  description: The new level. Changing it returns `403` on accounts without automatic inheritance.
-  - target: $.paths['/api/v3/product-families/{product_family_id}/attributes/{attribute_id}/{path}'].get
-    description: GET /api/v3/product-families/{product_family_id}/attributes/{attribute_id}/{path} uses {product_family_id}, {attribute_id}, {path} in its path but doesn't declare them.
-    x-plytix-question: OAS-1
-    update:
-      parameters:
-        - name: product_family_id
-          in: path
-          required: true
-          schema:
-            type: string
-            title: product_family_id
-        - name: attribute_id
-          in: path
-          required: true
-          schema:
-            type: string
-            title: attribute_id
-        - name: path
-          in: path
-          required: true
-          schema:
-            type: string
-            title: path
-  - target: $.paths['/api/v3/product-families/{product_family_id}/attributes/{attribute_id}/{path}'].delete
-    description: DELETE /api/v3/product-families/{product_family_id}/attributes/{attribute_id}/{path} uses {product_family_id}, {attribute_id}, {path} in its path but doesn't declare them.
-    x-plytix-question: OAS-1
-    update:
-      parameters:
-        - name: product_family_id
-          in: path
-          required: true
-          schema:
-            type: string
-            title: product_family_id
-        - name: attribute_id
-          in: path
-          required: true
-          schema:
-            type: string
-            title: attribute_id
-        - name: path
-          in: path
-          required: true
-          schema:
-            type: string
-            title: path
-  - target: $.paths['/api/v3/product-families/{product_family_id}/attributes/{attribute_id}/{path}'].patch
-    description: PATCH /api/v3/product-families/{product_family_id}/attributes/{attribute_id}/{path} uses {product_family_id}, {attribute_id}, {path} in its path but doesn't declare them.
-    x-plytix-question: OAS-1
-    update:
-      parameters:
-        - name: product_family_id
-          in: path
-          required: true
-          schema:
-            type: string
-            title: product_family_id
-        - name: attribute_id
-          in: path
-          required: true
-          schema:
-            type: string
-            title: attribute_id
-        - name: path
-          in: path
-          required: true
-          schema:
-            type: string
-            title: path
-  - target: $.paths['/api/v3/product-families/{product_family_id}/attributes'].get
-    description: GET /api/v3/product-families/{product_family_id}/attributes uses {product_family_id} in its path but doesn't declare it.
-    x-plytix-question: OAS-1
-    update:
-      parameters:
-        - name: product_family_id
-          in: path
-          required: true
-          schema:
-            type: string
-            title: product_family_id
-  - target: $.paths['/api/v3/product-families/{product_family_id}/attributes'].post
-    description: POST /api/v3/product-families/{product_family_id}/attributes uses {product_family_id} in its path but doesn't declare it. It also declares no request body.
-    x-plytix-question: OAS-1, OAS-10
-    update:
-      parameters:
-        - name: product_family_id
-          in: path
-          required: true
-          schema:
-            type: string
-            title: product_family_id
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              title: FamilyAttributeLinkInputDto
-              required:
-                - attribute_id
-              properties:
-                attribute_id:
-                  type: string
-                  description: ID of the attribute to link.
-                level:
-                  type: string
-                  enum:
-                    - no_level
-                    - parent_level
-                    - variant_level
-                  description: How the attribute value passes down the family hierarchy. Defaults to `no_level`.
   - target: $.paths['/api/v3/products/{identifier}/{path}'].patch
     description: PATCH /api/v3/products/{identifier}/{path} declares no request body; it takes the field value on its own (Q#87, FB-020).
     x-plytix-question: OAS-10
@@ -274,63 +79,6 @@ actions:
               name:
                 summary: New name (path `name`)
                 value: Mugs and Cups
-  # Dedicated association routes made public on 2026-10-22 (16 Oct 2026 handoff).
-  - target: $.paths['/api/v3/products/{identifier}/categories'].post
-    description: POST /api/v3/products/{identifier}/categories uses {identifier} in its path but doesn't declare it.
-    x-plytix-question: OAS-1
-    update:
-      parameters:
-        - name: identifier
-          in: path
-          required: true
-          schema:
-            type: string
-            title: identifier
-  - target: $.paths['/api/v3/products/{identifier}/categories/{id}'].delete
-    description: DELETE /api/v3/products/{identifier}/categories/{id} uses {identifier}, {id} in its path but doesn't declare them.
-    x-plytix-question: OAS-1
-    update:
-      parameters:
-        - name: identifier
-          in: path
-          required: true
-          schema:
-            type: string
-            title: identifier
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-            title: id
-  - target: $.paths['/api/v3/product-attributes/{identifier}/groups'].post
-    description: POST /api/v3/product-attributes/{identifier}/groups uses {identifier} in its path but doesn't declare it.
-    x-plytix-question: OAS-1
-    update:
-      parameters:
-        - name: identifier
-          in: path
-          required: true
-          schema:
-            type: string
-            title: identifier
-  - target: $.paths['/api/v3/product-attributes/{identifier}/groups/{id}'].delete
-    description: DELETE /api/v3/product-attributes/{identifier}/groups/{id} uses {identifier}, {id} in its path but doesn't declare them.
-    x-plytix-question: OAS-1
-    update:
-      parameters:
-        - name: identifier
-          in: path
-          required: true
-          schema:
-            type: string
-            title: identifier
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-            title: id
   - target: $.components.schemas.ProductFamilyOutputDto
     description: ProductFamilyOutputDto declares `_id`, but every live response returns `id` (List Product Families.bru, Get Product Family by ID.bru, Create Product Family.bru).
     x-plytix-question: FAM-22
@@ -779,3 +527,194 @@ actions:
     description: Replaced by `id` above.
     x-plytix-question: ATTR-28
     remove: true
+
+  # --- link routes (December 3 spec): error responses (LINK-1) ------------------
+  # The 2026-12-03 link routes declare only their success code and FastAPI's
+  # default 422 (HTTPValidationError, a `detail` list). Every V3 error we've
+  # captured uses the `data`/`errors` envelope, so the 422 points at
+  # OperationResponse, and the errors the replaced routes returned are declared
+  # (404 on GET and DELETE, 409 on POST, 403 on the family PATCH). None is
+  # captured on the new routes yet (VERIFY.md). Public operations only: the
+  # mirror routes are `review`.
+  - target: $.paths['/api/v3/products/{product_identifier}/-/link/product-categorizations/product_category_id/{product_category_id}'].post
+    description: 'POST /api/v3/products/{product_identifier}/-/link/product-categorizations/product_category_id/{product_category_id} declares FastAPI''s 422 body and no other error; fixes the 422 schema and the 409 conflict. Source: old route POST /products/{identifier}/categories returned 409 AlreadyExists (Link Category to Product.bru, 2026-10-08).'
+    x-plytix-question: LINK-1
+    update:
+      responses:
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationResponse'
+        '409':
+          description: The link already exists. Nothing changed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationResponse'
+  - target: $.paths['/api/v3/products/{product_identifier}/-/link/product-categorizations/product_category_id/{product_category_id}'].get
+    description: 'GET /api/v3/products/{product_identifier}/-/link/product-categorizations/product_category_id/{product_category_id} declares FastAPI''s 422 body and no other error; fixes the 422 schema and the 404. Source: old route returned 404 for a link that does not exist (Q#105, FB-034; Create Family Attribute Link.bru GET after unlink).'
+    x-plytix-question: LINK-1
+    update:
+      responses:
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationResponse'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationResponse'
+  - target: $.paths['/api/v3/products/{product_identifier}/-/link/product-categorizations/product_category_id/{product_category_id}'].patch
+    description: 'PATCH /api/v3/products/{product_identifier}/-/link/product-categorizations/product_category_id/{product_category_id} declares FastAPI''s 422 body and no other error; fixes the 422 schema. Source: every captured V3 422 uses the data/errors envelope (Q#18, Q#118).'
+    x-plytix-question: LINK-1
+    update:
+      responses:
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationResponse'
+  - target: $.paths['/api/v3/products/{product_identifier}/-/link/product-categorizations/product_category_id/{product_category_id}'].delete
+    description: 'DELETE /api/v3/products/{product_identifier}/-/link/product-categorizations/product_category_id/{product_category_id} declares FastAPI''s 422 body and no other error; fixes the 422 schema and the 404. Source: old route returned 404 for a link that does not exist (Q#105, FB-034; Create Family Attribute Link.bru GET after unlink).'
+    x-plytix-question: LINK-1
+    update:
+      responses:
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationResponse'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationResponse'
+  - target: $.paths['/api/v3/product-families/{product_family_id}/-/link/product-family-attributes/product_attribute_definition_id/{attribute_identifier}'].post
+    description: 'POST /api/v3/product-families/{product_family_id}/-/link/product-family-attributes/product_attribute_definition_id/{attribute_identifier} declares FastAPI''s 422 body and no other error; fixes the 422 schema and the 409 conflict. Source: spec FamilyAttributeLinkInputDto ("linking an attribute the family already holds is a conflict"); old route returned 409 (Q#61).'
+    x-plytix-question: LINK-1
+    update:
+      responses:
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationResponse'
+        '409':
+          description: The link already exists. Nothing changed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationResponse'
+  - target: $.paths['/api/v3/product-families/{product_family_id}/-/link/product-family-attributes/product_attribute_definition_id/{attribute_identifier}'].get
+    description: 'GET /api/v3/product-families/{product_family_id}/-/link/product-family-attributes/product_attribute_definition_id/{attribute_identifier} declares FastAPI''s 422 body and no other error; fixes the 422 schema and the 404. Source: old route returned 404 for a link that does not exist (Q#105, FB-034; Create Family Attribute Link.bru GET after unlink).'
+    x-plytix-question: LINK-1
+    update:
+      responses:
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationResponse'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationResponse'
+  - target: $.paths['/api/v3/product-families/{product_family_id}/-/link/product-family-attributes/product_attribute_definition_id/{attribute_identifier}'].patch
+    description: 'PATCH /api/v3/product-families/{product_family_id}/-/link/product-family-attributes/product_attribute_definition_id/{attribute_identifier} declares FastAPI''s 422 body and no other error; fixes the 422 schema and the 403. Source: old route returned 403 on a level change without automatic inheritance (status gating #4).'
+    x-plytix-question: LINK-1
+    update:
+      responses:
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationResponse'
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationResponse'
+  - target: $.paths['/api/v3/product-families/{product_family_id}/-/link/product-family-attributes/product_attribute_definition_id/{attribute_identifier}'].delete
+    description: 'DELETE /api/v3/product-families/{product_family_id}/-/link/product-family-attributes/product_attribute_definition_id/{attribute_identifier} declares FastAPI''s 422 body and no other error; fixes the 422 schema and the 404. Source: old route returned 404 for a link that does not exist (Q#105, FB-034; Create Family Attribute Link.bru GET after unlink).'
+    x-plytix-question: LINK-1
+    update:
+      responses:
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationResponse'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationResponse'
+  - target: $.paths['/api/v3/product-attribute-groups/{product_attribute_group_id}/-/link/product-attribute-groupings/product_attribute_definition_id/{attribute_identifier}'].post
+    description: 'POST /api/v3/product-attribute-groups/{product_attribute_group_id}/-/link/product-attribute-groupings/product_attribute_definition_id/{attribute_identifier} declares FastAPI''s 422 body and no other error; fixes the 422 schema and the 409 conflict. Source: old route POST /product-attributes/{identifier}/groups returned 409 AlreadyExists (Link and Unlink Attribute Group.bru, 2026-10-13).'
+    x-plytix-question: LINK-1
+    update:
+      responses:
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationResponse'
+        '409':
+          description: The link already exists. Nothing changed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationResponse'
+  - target: $.paths['/api/v3/product-attribute-groups/{product_attribute_group_id}/-/link/product-attribute-groupings/product_attribute_definition_id/{attribute_identifier}'].get
+    description: 'GET /api/v3/product-attribute-groups/{product_attribute_group_id}/-/link/product-attribute-groupings/product_attribute_definition_id/{attribute_identifier} declares FastAPI''s 422 body and no other error; fixes the 422 schema and the 404. Source: old route returned 404 for a link that does not exist (Q#105, FB-034; Create Family Attribute Link.bru GET after unlink).'
+    x-plytix-question: LINK-1
+    update:
+      responses:
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationResponse'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationResponse'
+  - target: $.paths['/api/v3/product-attribute-groups/{product_attribute_group_id}/-/link/product-attribute-groupings/product_attribute_definition_id/{attribute_identifier}'].patch
+    description: 'PATCH /api/v3/product-attribute-groups/{product_attribute_group_id}/-/link/product-attribute-groupings/product_attribute_definition_id/{attribute_identifier} declares FastAPI''s 422 body and no other error; fixes the 422 schema. Source: every captured V3 422 uses the data/errors envelope (Q#18, Q#118).'
+    x-plytix-question: LINK-1
+    update:
+      responses:
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationResponse'
+  - target: $.paths['/api/v3/product-attribute-groups/{product_attribute_group_id}/-/link/product-attribute-groupings/product_attribute_definition_id/{attribute_identifier}'].delete
+    description: 'DELETE /api/v3/product-attribute-groups/{product_attribute_group_id}/-/link/product-attribute-groupings/product_attribute_definition_id/{attribute_identifier} declares FastAPI''s 422 body and no other error; fixes the 422 schema and the 404. Source: old route returned 404 for a link that does not exist (Q#105, FB-034; Create Family Attribute Link.bru GET after unlink).'
+    x-plytix-question: LINK-1
+    update:
+      responses:
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationResponse'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationResponse'
+
+  # --- GET /api/v3/-/auth-context: no error response declared (ACCT-4) -----------
+  - target: $.paths['/api/v3/-/auth-context'].get
+    description: 'The Accounts spec (2026-12-03) declares only 200 for auth-context. It needs a valid token like every V3 operation, so a missing or bad token gets the 401 every operation returns (Q#92, OAS-5). The 401 text and body come from 10-shared.yaml. Not tested on this route (VERIFY.md).'
+    x-plytix-question: ACCT-4
+    update:
+      responses:
+        '401':
+          description: Unauthorized

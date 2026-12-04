@@ -1,0 +1,183 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>API v3 Access Model</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  /* Layout: one narrow column. A scope banner, then endpoints, then each public object as a code panel with its notes. */
+  :root {
+    --bg: #f7f8fa;
+    --surface: #ffffff;
+    --fg: #14181f;
+    --muted: #5d6675;
+    --line: #e3e6ec;
+    --accent: #1f5eff;
+    --accent-soft: #e8efff;
+    --ok: #12795a;
+    --ok-soft: #e1f4ec;
+    --code-bg: #0f1522;
+    --code-fg: #d7deec;
+    --code-key: #8fb4ff;
+    --code-str: #7fd8b0;
+    --code-num: #f2c27a;
+    --code-note: #7d889e;
+    --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1218; --surface: #171b23; --fg: #e8ebf1; --muted: #98a1b2; --line: #272d38;
+      --accent: #6d95ff; --accent-soft: #1b2745; --ok: #4fd1a1; --ok-soft: #123329; --code-bg: #0b0f18;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1218; --surface: #171b23; --fg: #e8ebf1; --muted: #98a1b2; --line: #272d38;
+    --accent: #6d95ff; --accent-soft: #1b2745; --ok: #4fd1a1; --ok-soft: #123329; --code-bg: #0b0f18;
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font: 400 15px/1.55 var(--sans);
+    padding-block: 40px 72px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  main { max-width: 860px; margin: 0 auto; display: grid; gap: 36px; }
+  h1, h2, h3, p { margin: 0; text-wrap: balance; }
+  code { font-family: var(--mono); font-size: 0.88em; background: var(--accent-soft); color: var(--accent); padding: 1px 6px; border-radius: 5px; white-space: nowrap; }
+
+  header { display: grid; gap: 10px; }
+  .eyebrow { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  h1 { font-size: clamp(28px, 5vw, 38px); line-height: 1.12; letter-spacing: -0.02em; font-weight: 600; }
+  .lead { color: var(--muted); max-width: 64ch; }
+
+  .scope { display: grid; gap: 4px; padding: 14px 16px; background: var(--accent-soft); border-radius: 10px; }
+  .scope strong { color: var(--accent); font-weight: 600; }
+  .scope span { color: var(--fg); }
+  .scope.open { background: var(--ok-soft); }
+  .scope.open strong { color: var(--ok); }
+
+  section { display: grid; gap: 14px; }
+  h2 { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .sub { color: var(--muted); }
+
+  .scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; min-width: 520px; }
+  th, td { text-align: left; padding: 11px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; font-weight: 600; color: var(--muted); }
+  tr:last-child td { border-bottom: 0; }
+  td:first-child { white-space: nowrap; }
+
+  pre { margin: 0; padding: 18px 20px; background: var(--code-bg); color: var(--code-fg); border-radius: 10px; overflow-x: auto; font: 400 13px/1.7 var(--mono); }
+  .k { color: var(--code-key); }
+  .s { color: var(--code-str); }
+  .n { color: var(--code-num); }
+  .c { color: var(--code-note); }
+</style>
+
+<main>
+  <header>
+    <div class="eyebrow">backend-accounts · /api/v3</div>
+    <h1>Users and memberships</h1>
+    <p class="lead">What a public caller can read. Everything else in the service is internal.</p>
+  </header>
+
+  <div class="scope">
+    <strong>Users and memberships: account managers only</strong>
+    <span>Read-only, and only for account managers. Anyone else gets 403. Auth context, below, is open to every caller.</span>
+  </div>
+
+  <section>
+    <h2>Endpoints for account managers</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Request</th><th>Returns</th></tr></thead>
+        <tbody>
+          <tr><td><code>GET /users</code></td><td>The users with a real membership in the current account, the manager included</td></tr>
+          <tr><td><code>GET /users/{id}</code></td><td>One of them, or 404</td></tr>
+          <tr><td><code>GET /memberships</code></td><td>The non-virtual memberships of the current account</td></tr>
+          <tr><td><code>GET /memberships/{id}</code></td><td>One of them, or 404</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>User</h2>
+    <p class="sub">Expand the membership of the user in the current account with <code>_fields=membership.*</code>.</p>
+<pre>{
+  <span class="k">"id"</span>: <span class="s">"5f1b2c3d4e5f6a7b8c9d0e1f"</span>,
+  <span class="k">"created"</span>: <span class="s">"2026-03-02T10:15:00Z"</span>,
+  <span class="k">"modified"</span>: <span class="s">"2026-04-18T08:02:41Z"</span>,
+  <span class="k">"email"</span>: <span class="s">"ana.perez@acme.com"</span>,
+  <span class="k">"username"</span>: <span class="s">"ana"</span>,
+  <span class="k">"name"</span>: <span class="s">"Ana"</span>,
+  <span class="k">"last_name"</span>: <span class="s">"Pérez"</span>,
+  <span class="k">"picture"</span>: <span class="s">"https://…/ana.png"</span>,
+  <span class="k">"job_functions"</span>: [<span class="s">"Marketing"</span>],
+  <span class="k">"membership"</span>: { <span class="c">/* … */</span> }   <span class="c">// _fields=membership.*</span>
+}</pre>
+  </section>
+
+  <section>
+    <h2>Membership</h2>
+    <p class="sub">Expand its user with <code>_fields=user.*</code>.</p>
+<pre>{
+  <span class="k">"id"</span>: <span class="s">"7b1d4e5f6a7b8c9d0e1f2a3b"</span>,
+  <span class="k">"created"</span>: <span class="s">"2026-03-02T10:15:00Z"</span>,
+  <span class="k">"modified"</span>: <span class="s">"2026-03-02T10:15:00Z"</span>,
+  <span class="k">"user_id"</span>: <span class="s">"5f1b2c3d4e5f6a7b8c9d0e1f"</span>,
+  <span class="k">"role"</span>: <span class="s">"ADMIN"</span>,
+  <span class="k">"user"</span>: { <span class="c">/* … */</span> }   <span class="c">// _fields=user.*</span>
+}</pre>
+  </section>
+
+  <section>
+    <h2>Auth context, for every caller</h2>
+    <div class="scope open">
+      <strong>Not limited to managers</strong>
+      <span>Any authenticated caller, whatever their role, reads their own user, membership and account.</span>
+    </div>
+    <p class="sub"><code>GET /-/auth-context</code> answers "who am I": the caller's own user, membership and account, always together and with no expansions, plus the <code>scopes</code> its credential holds. It needs no scope itself.</p>
+<pre>{
+  <span class="k">"user"</span>: {
+    <span class="k">"id"</span>: <span class="s">"5f1b2c3d4e5f6a7b8c9d0e1f"</span>,
+    <span class="k">"email"</span>: <span class="s">"ana.perez@acme.com"</span>,
+    <span class="k">"username"</span>: <span class="s">"ana"</span>,
+    <span class="k">"name"</span>: <span class="s">"Ana"</span>,
+    <span class="k">"last_name"</span>: <span class="s">"Pérez"</span>,
+    <span class="k">"picture"</span>: <span class="s">"https://…/ana.png"</span>,
+    <span class="k">"job_functions"</span>: [<span class="s">"Marketing"</span>]
+  },
+  <span class="k">"membership"</span>: {
+    <span class="k">"id"</span>: <span class="s">"7b1d4e5f6a7b8c9d0e1f2a3b"</span>,
+    <span class="k">"role"</span>: <span class="s">"ADMIN"</span>
+  },
+  <span class="k">"account"</span>: {
+    <span class="k">"id"</span>: <span class="s">"5e0a1b2c3d4e5f6a7b8c9d0e"</span>,
+    <span class="k">"name"</span>: <span class="s">"Acme"</span>,
+    <span class="k">"picture"</span>: <span class="s">"https://…/acme.png"</span>,
+    <span class="k">"website"</span>: <span class="s">"https://acme.com"</span>,
+    <span class="k">"phone"</span>: <span class="s">"+34 600 000 000"</span>,
+    <span class="k">"address"</span>: <span class="s">"Calle Mayor 1"</span>,
+    <span class="k">"zip_code"</span>: <span class="s">"28013"</span>,
+    <span class="k">"city"</span>: <span class="s">"Madrid"</span>,
+    <span class="k">"state"</span>: <span class="s">"Madrid"</span>,
+    <span class="k">"country"</span>: <span class="s">"ES"</span>,
+    <span class="k">"company_type"</span>: <span class="s">"…"</span>,   <span class="c">// CompanyTypes</span>
+    <span class="k">"created"</span>: <span class="s">"2025-11-20T09:00:00Z"</span>,
+    <span class="k">"modified"</span>: <span class="s">"2026-04-18T08:02:41Z"</span>
+  },
+  <span class="k">"scopes"</span>: [                          <span class="c">// what the credential may do</span>
+    <span class="s">"admin:memberships:read"</span>,
+    <span class="s">"admin:users:read"</span>
+  ]
+}</pre>
+    <p class="sub">The list is the scopes the credential effectively holds: those its role allows, narrowed to the ones picked when the grant was made. An account manager holds both scopes above, a regular member neither.</p>
+  </section>
+</main>
+
+</body></html>

@@ -5,7 +5,8 @@
 // that fumadocs renders with the same sample body. Each page shows only its
 // success response and one error: the one written for this operation, with an
 // example of its own. The errors every operation shares (401, 402, 500, 502)
-// are covered on the Errors and status codes page instead.
+// are covered on the Errors and status codes page instead, unless one of them
+// is the only error an operation declares.
 //
 // When no error has an example of its own, the page used to show a schema
 // sample (`{"name": "string", "description": "string"}`), which doesn't tell a
@@ -35,6 +36,10 @@ const addressesRecordOnly = (op) =>
 function pickError(op) {
   const responses = op.responses ?? {};
   const errors = Object.keys(responses).filter((c) => !isSuccess(c) && !SHARED_ERRORS.includes(c));
+  // An operation that can only fail the way every operation does (GET
+  // /-/auth-context needs no scope, so only a bad token fails it) keeps that
+  // error, so its page still shows one.
+  if (!errors.length) return SHARED_ERRORS.find((c) => responses[c]);
   const specific = errors.filter((c) => hasExample(responses[c]));
   if (specific.length) return specific.sort((a, b) => rank(SPECIFIC_ORDER, a) - rank(SPECIFIC_ORDER, b))[0];
   const order = addressesRecordOnly(op) ? RECORD_FALLBACK_ORDER : FALLBACK_ORDER;

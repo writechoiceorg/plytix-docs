@@ -42,15 +42,3 @@ actions:
       description: ID of the asset category to move this category under.
       examples:
         - 6a1f0c2e9b3d4a5f8c7e1801
-  - target: $.components.schemas.AssetCategoryOutputDto.properties.path
-    remove: true
-  - target: $.components.schemas.AssetCategoryOutputDto.properties.slug
-    remove: true
-  - target: $.components.schemas.AssetCategoryOutputDto.properties.n_children
-    remove: true
-  - target: $.components.schemas.AssetCategoryCreateOutputDto.properties.path
-    remove: true
-  - target: $.components.schemas.AssetCategoryCreateOutputDto.properties.slug
-    remove: true
-  - target: $.components.schemas.AssetCategoryCreateOutputDto.properties.n_children
-    remove: true

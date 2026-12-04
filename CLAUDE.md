@@ -22,7 +22,7 @@ Do not go looking for `package.json`, lint configs, or test runners — there ar
     - `brand-and-style/` — branding guidelines, content guidelines, image optimization guide.
   - `transcripts/` — kickoff call transcripts with Plytix stakeholders (product, PM) and internal WriteChoice team syncs. Contain project context, terminology, and decisions (e.g. tooling choices) not written down elsewhere.
   - `help-center/` — full scrape of Plytix's existing end-user help center (help.plytix.com/en), converted to Markdown, one file per article/category page, mirroring the site's URL slugs (e.g. `operations/if.md` for the formula-operations reference). This is existing/scraped-docs material — per `docs-ia`'s trust order it ranks below `materials/`'s other raw sources and below verified API findings, but above nothing; treat its content and terminology as a starting point, not ground truth.
-- `openapi_pimv3_20261002 (Latest spec).json` — the authoritative OpenAPI 3 spec for Plytix's PIM v3 API (FastAPI-generated, 76 paths; the older `openapi_pimv3.json`, 63 paths, is superseded) covering products, assets, product/asset categories, asset lists, product families/attributes, product relationships, and related entities. Treat this as ground truth for endpoint shapes over the prose in `API V3.md` where they conflict.
+- `fumadocs/upstream/openapi-v3.json` — the authoritative OpenAPI 3 spec for Plytix's PIM v3 API (FastAPI-generated) covering products, assets, product/asset categories, asset lists, product families/attributes, product relationships, and related entities. It's a byte copy of the latest spec Plytix sent; `fumadocs/upstream/SOURCE.json` records which one. As of December 2026 the baseline is the **December 3** spec (`openapi_pimv3_20261203 (Latest spec).json`, kept with its supplements in `materials/api-references/v3-reference/2026-12-03/`), extended by supplement specs in `fumadocs/upstream/supplements/` (Product Bulk, Bulk Jobs, Accounts). Older dated copies at the repo root (`openapi_pimv3_20261019 (Latest spec).json`) and the original `openapi_pimv3.json` are superseded. Treat the upstream spec as ground truth for endpoint shapes over the prose in `API V3.md` where they conflict.
 - `openapi_pimv1.json` — OpenAPI spec for v1/v2. `openapi_pimv3_by_resource.json` is a derived per-resource view of the v3 spec.
 - `config/api-testing.config.md` and `bruno-collection/` — verified/live API findings (highest trust): test config, Bruno collection, `open-items.md`, `UNTESTED_ENDPOINTS.md`.
 - `fumadocs/` — the live docs site (Fumadocs, content under `fumadocs/content/`). The V3 endpoint pages come from `fumadocs/openapi.json`, which is a build artifact: `fumadocs/upstream/openapi-v3.json` (a copy of the latest Plytix spec) + `fumadocs/upstream/visibility.yaml` + our edits in `fumadocs/overlays/` (OpenAPI Overlay 1.0), built with `npm run api:build`. Never edit `openapi.json` or the generated MDX directly; put endpoint/parameter/schema edits in the overlays (see `fumadocs/overlays/README.md`) and log open spec questions in `fumadocs/overlays/QUESTIONS.md`. `docs (deprecated)/` and `docs-fumadocs (deprecated)/` are old scaffolds; don't write there.
@@ -33,7 +33,8 @@ Do not go looking for `package.json`, lint configs, or test runners — there ar
 
 | Need | Look in |
 |---|---|
-| Endpoint shapes | `openapi_pimv3_20261002 (Latest spec).json` (repo root), not `materials/` |
+| Endpoint shapes | `fumadocs/upstream/openapi-v3.json` plus `fumadocs/upstream/supplements/` (see `SOURCE.json` for which Plytix spec it is) |
+| December 2026 V3 handoff (Dec 3 spec, bulk/jobs/accounts specs, Dev-verified appendix, access model) | `api-references/v3-reference/2026-12-03/`, with David's requests in `project-references/brief/2026-12-04-david-december-update.md` |
 | v3 prose (filters, pagination, conventions) | `api-references/v3-reference/` — newest dated PDF wins over older ones |
 | Which endpoints are public vs internal | `api-references/endpoint-reviews/` + `v3-reference/API V3 - status map*.md` |
 | v1/v2 auth, collection, rate limits | `api-references/v1-reference/` |
@@ -59,5 +60,5 @@ When multiple source categories are present for an IA/outline task (existing doc
 
 - Files in `materials/` are inputs, not outputs — don't refactor or "clean up" them; extract facts from them into outline/planning files instead.
 - Non-English transcript content (e.g. `wc-pos-kickoff-call.md` is in Portuguese) should be read for decisions/context, not translated in place.
-- When the OpenAPI spec (`openapi_pimv3_20261002 (Latest spec).json`) and the prose API reference (`API V3.md`) disagree, prefer the OpenAPI spec, but flag the discrepancy — it may indicate the prose doc (or the spec) is stale.
+- When the OpenAPI spec (`fumadocs/upstream/openapi-v3.json`) and the prose API reference (`API V3.md`) disagree, prefer the OpenAPI spec, but flag the discrepancy — it may indicate the prose doc (or the spec) is stale.
 - No `docs/` output directory exists yet; `structure-planner` will create `docs/outline.md` as the first deliverable of that kind.
