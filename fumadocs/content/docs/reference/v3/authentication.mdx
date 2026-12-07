@@ -43,7 +43,7 @@ When you create a token, you can choose a preset or set the access for each reso
 | **Read-only** | Read access to every resource your user role allows you to read. |
 | **Custom** | **None**, **Read**, or **Write** for each resource, within the limits of your user role. |
 
-You can set permissions for products, assets, product categories, asset categories, attributes, product families, and relationships. Some endpoints fall under a related permission: **Assets** covers asset lists, **Attributes** covers product attribute groups, and **Relationships** covers product relationship types.
+You can set permissions for products, assets, product categories, asset categories, attributes, product families, and relationships. Some endpoints fall under a related permission: **Assets** covers asset lists, **Attributes** covers product attribute groups, and **Relationships** covers product relationship types. Account managers can also set **Users and memberships** to **Read**, which lets the token list and read the [users](/reference/v3/accounts/search-users) and [memberships](/reference/v3/accounts/search-memberships) of the account.
 
 Each level grants the following:
 
@@ -56,6 +56,8 @@ Each level grants the following:
 For example, an integration that only reads product information needs **Read** on products, and one that creates or updates products needs **Write** on products. Grant only the permissions your integration needs.
 
 You can't change a token's permissions after you create it. To change them, create a new token with the permissions you need and switch your integration to it.
+
+To check which user, account, and permissions a token has, call [Get your user, account, and scopes](/reference/v3/accounts/get-auth-context). Any valid token can call it, without an extra permission.
 
 ## Send the token
 

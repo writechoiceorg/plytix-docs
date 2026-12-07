@@ -12,10 +12,15 @@ _openapi:
     headings: []
     contents:
       - content: >-
-          Changes one custom attribute value and leaves the rest of the product
-          as it is. Set `path` to `attributes/<label>` and send the new value on
-          its own as the request body: `"2019"`, not `{"value": "2019"}`. A
-          successful update returns `200` with the updated product in `data`.
+          Changes one field and leaves the rest of the product as it is. Set
+          `path` to a top-level field, `label`, `status`, `gtin`, or
+          `thumbnail_id`, or to `attributes/<label>` for a custom attribute.
+          Send the new value on its own as the request body: `"2019"`, not
+          `{"value": "2019"}`. A successful update returns `200` with the
+          updated product in `data`.
+
+
+          To clear the product's thumbnail, send `null` to `thumbnail_id`.
 
 
           Use this to change a single attribute. [Update a
@@ -26,7 +31,11 @@ _openapi:
           The value's format depends on the attribute type:
 
 
-          - Text: a string. `null` removes the value.
+          - Text: a string. `null` removes the value. On a variant, `null` is
+          stored as the variant's own value instead, and the attribute stays in
+          `attribute_sources.overwritten`. To go back to the parent's value,
+          delete the field with [Delete a product field value or
+          link](/reference/v3/products/delete-product-field).
 
           - Decimal: a JSON number, such as `34.99`. A quoted string such as
           `"34.99"` returns `422`.

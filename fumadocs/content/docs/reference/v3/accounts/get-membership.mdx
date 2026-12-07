@@ -18,8 +18,9 @@ _openapi:
 
 
           Only account managers can call it. The token needs the
-          `admin:memberships:read` scope, and for anyone else the request
-          returns `403`.
+          `admin:memberships:read` scope: when you create the token, set **Users
+          and memberships** to **Read**. For anyone else, the request returns
+          `403`.
 
 
           To get the membership's user, add `_fields=user.*`.

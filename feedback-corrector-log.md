@@ -2,7 +2,7 @@
 
 Record of every `feedback-corrector` run: the feedback received, what our sources said, what changed on the page, and the reply sent to David. One section per page, newest run first. Open questions for Plytix live in [`feedback-flags.md`](feedback-flags.md).
 
-**Last updated:** 2026-12-04
+**Last updated:** 2026-12-07
 
 ## Index
 
@@ -22,9 +22,10 @@ Record of every `feedback-corrector` run: the feedback received, what our source
 | [Connect an AI assistant to the Plytix docs](#connect-an-ai-assistant-to-the-plytix-docs) | 1 | 2026-10-14 |
 | [Not migrated and new in V3](#not-migrated-and-new-in-v3) | 1 | 2026-10-14 |
 | [Migrating to V3](#migrating-to-v3) | 2 | 2026-12-04 |
-| [Plytix MCP](#plytix-mcp) | 11 | 2026-12-04 |
-| [Update and delete records](#update-and-delete-records) | 1 | 2026-12-04 |
-| [Responses and updates](#responses-and-updates) | 1 | 2026-12-04 |
+| [Plytix MCP](#plytix-mcp) | 12 | 2026-12-07 |
+| [Update and delete records](#update-and-delete-records) | 2 | 2026-12-07 |
+| [Responses and updates](#responses-and-updates) | 2 | 2026-12-07 |
+| [API V3 beta: answers to the December questions](#api-v3-beta-answers-to-the-december-questions-multi-page) | 1 | 2026-12-07 |
 
 ---
 
@@ -1239,6 +1240,10 @@ Open questions:
 
 **Page:** `fumadocs/content/docs/guides/mcp/overview.mdx` · **Page type:** Concept overview plus five child pages. Moved on 2026-11-06 from `guides/platform-mcp/` (`index.mdx`, `connect.mdx`, `capabilities-and-permissions.mdx`, `example-workflows.mdx`, `troubleshooting.mdx`, `changelog.mdx`; split into six pages on 2026-11-04) to `guides/mcp/` (`overview.mdx`, `quickstart.mdx`, `tools.mdx`, and the same last three), served at `/mcp/**`.
 
+### Run 2026-12-07
+
+Item 9 of a multi-page run, already aligned (no change); see [API V3 beta: answers to the December questions](#api-v3-beta-answers-to-the-december-questions-multi-page).
+
 ### Run 2026-12-04 (2)
 
 **Feedback from:** David, December plan message, item 3 (D15), follow-ups from Run 2026-12-04 on the other MCP pages. Pages: `overview.mdx` (Concept), `troubleshooting.mdx` (Reference), and `fumadocs/app/llms.txt/route.ts` (the `llms.txt` summary for AI tools).
@@ -1940,6 +1945,10 @@ Open questions:
 
 **Page:** `fumadocs/content/docs/reference/v3/updates-and-deletes.mdx` · **Page type:** Reference
 
+### Run 2026-12-07
+
+Part of a multi-page run (F1, F2); see [API V3 beta: answers to the December questions](#api-v3-beta-answers-to-the-december-questions-multi-page).
+
 ### Run 2026-12-04
 
 **Feedback from:** David, December update (three messages, numbered D1-D19 in `materials/project-references/brief/2026-12-04-david-december-update.md`), with the Dev appendix of 2026-12-03. Page 1 of the December page-by-page pass.
@@ -2008,6 +2017,10 @@ Open questions
 
 Earlier run (2026-10-14, David's written review) predates this log; its results are in [`feedback-flags.md`](feedback-flags.md) → Responses and updates.
 
+### Run 2026-12-07
+
+Part of a multi-page run (F1); see [API V3 beta: answers to the December questions](#api-v3-beta-answers-to-the-december-questions-multi-page).
+
 ### Run 2026-12-04
 
 **Feedback from:** David, December update (three messages, numbered D1-D19 in `materials/project-references/brief/2026-12-04-david-december-update.md`), with the Dev appendix of 2026-12-03. Page 2 of the December page-by-page pass.
@@ -2058,3 +2071,85 @@ Open questions
 - Same as on Update and delete records: is restoring the inherited value new since attribute_sources? Our October test found the variant left empty.
 - On a variant, does PATCH with null on an overridden attribute also bring back the parent's value now, or does it still leave no value?
 ```
+
+---
+
+## API V3 beta: answers to the December questions (multi-page)
+
+**Pages:** `reference/v3/index.mdx`, `reference/v3/updates-and-deletes.mdx`, `reference/v3/authentication.mdx`, `reference/v3/rate-limits.mdx`, `guides/updating-products-in-bulk.mdx`, `guides/exporting-your-full-catalog.mdx`, `guides/migrating-to-v3/index.mdx`, `guides/migrating-to-v3/responses-and-updates.mdx`, `guides/migrating-to-v3/endpoint-mapping.mdx` (all under `fumadocs/content/docs/`), and the overlays `ops/products.yaml`, `ops/family-attributes.yaml`, `ops/accounts.yaml`, `ops/bulk.yaml`, `00-fixes.yaml` · **Page types:** Reference, How-to
+
+### Run 2026-12-07
+
+**Feedback from:** David, Slack reply (2026-12-07) to our December questions (inheritance, field paths, link routes, accounts, bulk, rate limits, assets, relationships, MCP), plus a request to label API V3 as Beta with an MCP-style callout on the overview.
+**Approved by the user:** all (F1-F10)
+
+#### Feedback items
+
+| # | Feedback (short) | Type | Location | Verdict | Outcome |
+|---|---|---|---|---|---|
+| F1 | DELETE restores the parent value; PATCH null is stored on a variant | Factual | `ops/products.yaml` Delete/Update a product field; Update and delete records lines 15, 105; Responses and updates line 222 | Supported (Plytix Dev tests; our 2026-10-15 test predates `attribute_sources`) | Applied |
+| F2 | Field paths for label, status, gtin, thumbnail_id | Factual | `ops/products.yaml` Get/Update/Delete a product field; Update and delete records line 108 | Supported (Plytix Dev API) | Applied |
+| F3 | Family-attribute link responses: association row; async writes | Factual | `ops/family-attributes.yaml` | Supported (Core spec, per David) | Applied |
+| F4 | Accounts: auth-context distinct; Users and memberships > Read; relative paths | Factual / Scope | `reference/v3/authentication.mdx`; `ops/accounts.yaml` | Supported | Applied (auth-context wording already aligned) |
+| F5 | Bulk: job lookup only; 202 with bulk_job_id; repeated _fields; 409; 422 body; API-only | Factual / Scope | `guides/updating-products-in-bulk.mdx`; `ops/bulk.yaml`; `00-fixes.yaml` | Supported | Applied (job search/cancel and API-only already aligned) |
+| F6 | Leave quotas and bulk counting out | Scope | `reference/v3/rate-limits.mdx` lines 16-21; `guides/exporting-your-full-catalog.mdx` line 421 | Supported (D7) | Applied |
+| F7 | downloaded_from request, url response; no asset-to-category writes | Factual / Scope | `guides/migrating-to-v3/index.mdx` lines 32, 139-140; `endpoint-mapping.mdx` lines 180-181 | Supported | Applied (asset fields already aligned) |
+| F8 | Relationships: to outgoing, from incoming; no write routes or properties | Factual / Scope | Spec descriptions; `upstream/visibility.yaml` | Already aligned | No change |
+| F9 | MCP Versions note stays in draft; API V3 stays staged | Scope | `internal-drafts/guides/mcp/change-history.md`; `fumadocs/hidden-content.json` | Already aligned | No change |
+| F10 | Label API V3 as Beta; MCP-style callout on the overview | Scope | `reference/v3/index.mdx` line 8 | Supported | Applied (labels already "V3 (Beta)") |
+
+#### Applied changes
+
+| # | Change made | Source |
+|---|---|---|
+| F1 | Delete a product field: "deleting the value removes the override, and the variant shows the parent's value again. `attribute_sources.inherited` lists the attribute again." Update a product field (Text): "On a variant, `null` is stored as the variant's own value instead, and the attribute stays in `attribute_sources.overwritten`." Same warning added to Update and delete records (key points, inheritance callout) and Responses and updates (callout); that page's FLAG records the confirmation. | David, 2026-12-07, item 1; appendix "Read and restore an inherited value" |
+| F2 | Get a product field: `label`, `status`, `gtin` return the value, `thumbnail_id` an array when set. Update a product field: takes `label`, `status`, `gtin`, `thumbnail_id`, or `attributes/<label>`; `null` on `thumbnail_id` clears the thumbnail. Delete a product field: `label` and `gtin` return `204`; `status` and `thumbnail_id` return `405`; the `405` description covers both cases. Update and delete records line 108 lists the same. | David, 2026-12-07, item 2 |
+| F3 | Family-attribute link: `201` (POST), `200` (GET, PATCH) examples with `product_family_id`, `product_attribute_definition_id`, `level` and sample IDs; PATCH gains the read-lag note. | David, 2026-12-07, item 3 |
+| F4 | Authentication: "Account managers can also set **Users and memberships** to **Read**…" and a link to Get your user, account, and scopes ("Any valid token can call it, without an extra permission."). Users and memberships operations: "when you create the token, set **Users and memberships** to **Read**". The five Accounts operations set `servers: [{url: /}]`; the STG-002 patch (`patches/fumadocs-openapi+11.4.3.patch`, README updated) renders a root-relative server as a bare path. | David, 2026-12-07, item 4; Access Model |
+| F5 | Guide: `409` with `AlreadyExists` and no `bulk_job_id` for a reused `external_reference` (body field description and troubleshooting accordion); captured `422` body (SKU `GF-Basket-XXL`); "Repeat `_fields` for each field, because a comma-separated list such as `_fields=id,state` returns `400`"; "The same token can read the bulk job"; FLAG comment rewritten. Reference: PATCH `422` example and a `409` response (declared in `00-fixes.yaml`, BULK-3); the page shows the `422`, since `scripts/api/lib/responses.mjs` keeps one error per page; Get a bulk job notes the repeated `_fields`. | David, 2026-12-07, item 5 |
+| F6 | Rate limits: the two windows, the plan pairs, and "every request counts as one hit" removed; "To find the limits for your account during the V3 beta, ask your account manager."; FLAG comment records the removal. Export guide: `LIMITS` described as example values, with a code comment saying the same. | David, 2026-12-07, item 6; D7 |
+| F7 | Migrating to V3: "assets to categories" removed from the "Move these to V3" row and the two asset-category rows removed from step 5. Endpoint mapping: asset-to-category and asset-from-category rows read "Not in the V3 beta. Keep on V1". | David, 2026-12-07, item 7 |
+| F10 | V3 overview callout is now `info`: "To enable the API V3 beta for your account, contact your account manager. The V1/V2 APIs remain available as the legacy API: see the V1/V2 (Legacy) reference." | David, 2026-12-07, beta request; MCP overview callout |
+
+`npm run api:build` passes, with the same warnings as before these changes (159, 50 of them lint). `npm run api:test` passes (21/21). `npm run test:code-samples` has 2 failures in the bash backslash round-trip tests (`lib/code-samples.ts` is unchanged by this run).
+
+#### Not changed
+
+- **F8:** already aligned: `ProductOutputDto` describes `product_relationships_to` as outgoing and `product_relationships_from` as incoming, and the 24 relationship link operations are `pending`.
+- **F9:** already aligned: the held draft names the Plytix user and the MCP client, and V3 is hidden through `hidden-content.json`. FB-074 stays held.
+- **F4 (auth-context wording), F5 (job search and cancel, API-only), F7 (`downloaded_from`, `url`), F10 (sidebar and version label):** already aligned.
+
+#### Flags
+
+Added: FB-079, FB-080 · Resolved: FB-021, FB-075, FB-076, FB-078 · Updated: FB-074, FB-077 (details in [`feedback-flags.md`](feedback-flags.md)). `fumadocs/overlays/QUESTIONS.md` records the answers on LINK-1, REL-24, ASSET-26, BULK-1, BULK-3, BULK-5, ACCT-1, and ACCT-3.
+
+#### Follow-ups on other pages
+
+- `guides/migrating-to-v3/endpoint-mapping.mdx`, "Linking and unlinking": the product-category and attribute-group rows still show the pre-December routes, and one links to `/reference/v3/product-attributes/link-product-attribute-group`, a page deleted in `adfd4f8`. Not part of David's points; not changed.
+- When V3 is published: restore the "V3 (Beta)" card on the reference index and add a homepage V3 card with the Beta badge (`feedback-flags.md`, Plytix MCP follow-ups).
+- Before the Accounts pages leave staging: set the real host (FB-080); the playground on those pages sends to the docs host while the server is relative.
+
+#### Reply to David
+
+```text
+Thanks, David. I've applied your answers to the staged API V3 docs, in the order of your points:
+
+- 1. Inheritance: the docs now say to use DELETE on the variant's attribute path to restore the parent value, and warn that PATCH null on a variant is stored as the variant's own value. The "Delete a product field" reference, which still said the opposite, is fixed too.
+- 2. Field paths: "Get", "Update" and "Delete a product field" now cover label, status, gtin and thumbnail_id, including the 405 on DELETE for status and thumbnail_id, and clearing the thumbnail with PATCH null.
+- 3. Link responses: the family-attribute link reference shows the association row (product_family_id, product_attribute_definition_id, level) on create, read and update, with a note on the short delay. Category and attribute-group links have no example.
+- 4. Accounts: auth-context is described as open to any valid token, and the Authentication page now links to it. The users and memberships pages and the Authentication page tell account managers to set Users and memberships to Read. The Accounts code samples now use relative paths such as /api/v3/users.
+- 5. Bulk: the guide keeps job lookup only and stays API-only. It now shows the 409 for a reused external_reference, your captured 422 body (with our sample SKU), and that _fields must be repeated, since a comma-separated list returns 400.
+- 6. Rate limits: the V3 Rate limits page no longer lists the V1/V2 quotas or says each request counts as one. It tells readers to ask their account manager, and the export guide calls its limits example values.
+- 7. Assets: the docs already used downloaded_from on create and url in responses. The asset-to-category link examples are gone from the migration pages, and Endpoint mapping marks them as not in the V3 beta.
+- 8. Relationships: no change needed. The spec already describes "to" as outgoing and "from" as incoming, and the new write routes and properties stay out.
+- 9. MCP Versions: the note stays in draft until you confirm the production rollout. It already names the Plytix user and the MCP client, not the model. The API V3 docs stay staged for the beta retest.
+- Beta label: the V3 overview now opens with an "API V3 is in beta" note: "To enable the API V3 beta for your account, contact your account manager." The sidebar already reads "V3 (Beta)", and when V3 goes live its homepage card gets the same Beta badge as the MCP.
+
+Open questions:
+- Do bulk create and delete also return 409 for a reused external_reference, and 422 for an SKU that already exists or an unknown ID?
+- Which bulk job states are final, how many logs does a job keep, and can the spec declare the summary keys?
+- Which membership roles count as account managers, and does a Full access token include Users and memberships?
+- Which host will serve the Accounts endpoints in production? Relative paths work for the beta draft, but the pages need the host before they go live.
+- What do the product-category and attribute-group link routes return in data?
+```
+

@@ -4,7 +4,7 @@ Source: `upstream/openapi-v3.json` · Result: **PASS**
 
 Visibility: 85 public operations published; excluded 40 pending, 17 review, 1 on-hold, 8 removed, 43 internal; 0 unclassified. Pruned 170 unreachable components.
 
-Coverage: 85/85 operations edited, 85/85 described, 85/85 clean operationIds, 168/168 params described, 124/151 responses with examples. Details: `reports/api-coverage.md`.
+Coverage: 85/85 operations edited, 85/85 described, 85/85 clean operationIds, 168/168 params described, 127/151 responses with examples. Details: `reports/api-coverage.md`.
 
 ## Supplements
 

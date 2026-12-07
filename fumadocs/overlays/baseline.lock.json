@@ -1453,6 +1453,18 @@
         }
       }
     },
+    "00-fixes.yaml::$.paths['/api/v3/-/bulk/products'].patch": {
+      "nodes": {
+        "$.paths./api/v3/-/bulk/products.patch": {
+          "sig": null,
+          "upstream": {
+            "responses/409": {
+              "$absent": true
+            }
+          }
+        }
+      }
+    },
     "00-fixes.yaml::$.paths['/api/v3/assets/{identifier}/{path}'].patch": {
       "nodes": {
         "$.paths./api/v3/assets/{identifier}/{path}.patch": {
@@ -8124,6 +8136,9 @@
           "upstream": {
             "summary": "Who am I",
             "operationId": "get_auth_context___auth_context_get",
+            "servers": {
+              "$absent": true
+            },
             "description": "The user, membership and account of the caller."
           }
         }
@@ -8150,6 +8165,9 @@
           "upstream": {
             "summary": "Search-Memberships",
             "operationId": "search_memberships_memberships_get",
+            "servers": {
+              "$absent": true
+            },
             "description": "Any other query parameter is a filter on a field:\n\n* `field=value` or `field[op]=value`. Operators: `eq`, `null`, `exists`, `contains`, `contains:ignorecase`, `in`, `includes`, `intersects`, `gt`, `gte`, `lt`, `lte`, `!eq`, `!null`, `!exists`, `!contains`, `!contains:ignorecase`, `!in`, `!includes`, `!intersects`, `!gt`, `!gte`, `!lt`, `!lte`.\n* `field[func:param][op]=value` applies a function first; omitting `[op]` uses `eq`.\n  Functions: `upper`, `lower`, `trim`, `length`, `len`, `days_passed`, `year`, `month`, `day`, `dayofweek`, `abs`, `ceil`, `floor`, `round`.\n* `_or[N]field[op]=value` groups filters sharing index `N`; `_and`, `_exists` and the negated `_!or`,\n  `_!and` and `_!exists` work the same way."
           }
         }
@@ -8197,6 +8215,9 @@
           "upstream": {
             "summary": "Get-Memberships",
             "operationId": "get_memberships_memberships__identifier__get",
+            "servers": {
+              "$absent": true
+            },
             "description": {
               "$absent": true
             }
@@ -8257,6 +8278,9 @@
           "upstream": {
             "summary": "Search-Users",
             "operationId": "search_users_users_get",
+            "servers": {
+              "$absent": true
+            },
             "description": "Any other query parameter is a filter on a field:\n\n* `field=value` or `field[op]=value`. Operators: `eq`, `null`, `exists`, `contains`, `contains:ignorecase`, `in`, `includes`, `intersects`, `gt`, `gte`, `lt`, `lte`, `!eq`, `!null`, `!exists`, `!contains`, `!contains:ignorecase`, `!in`, `!includes`, `!intersects`, `!gt`, `!gte`, `!lt`, `!lte`.\n* `field[func:param][op]=value` applies a function first; omitting `[op]` uses `eq`.\n  Functions: `upper`, `lower`, `trim`, `length`, `len`, `days_passed`, `year`, `month`, `day`, `dayofweek`, `abs`, `ceil`, `floor`, `round`.\n* `_or[N]field[op]=value` groups filters sharing index `N`; `_and`, `_exists` and the negated `_!or`,\n  `_!and` and `_!exists` work the same way."
           }
         }
@@ -8318,6 +8342,9 @@
           "upstream": {
             "summary": "Get-Users",
             "operationId": "get_users_users__identifier__get",
+            "servers": {
+              "$absent": true
+            },
             "description": {
               "$absent": true
             }
@@ -9906,6 +9933,18 @@
         }
       }
     },
+    "ops/bulk.yaml::$.paths['/api/v3/-/bulk/products'].patch.responses['409']": {
+      "nodes": {
+        "$.paths./api/v3/-/bulk/products.patch.responses.409": {
+          "sig": null,
+          "upstream": {
+            "description": {
+              "$absent": true
+            }
+          }
+        }
+      }
+    },
     "ops/bulk.yaml::$.paths['/api/v3/-/bulk/products'].patch.responses['422']": {
       "nodes": {
         "$.paths./api/v3/-/bulk/products.patch.responses.422": {
@@ -9915,7 +9954,10 @@
             }
           },
           "upstream": {
-            "description": "Unprocessable Content"
+            "description": "Unprocessable Content",
+            "content/application~1json/examples": {
+              "$absent": true
+            }
           }
         }
       }
@@ -10001,6 +10043,23 @@
         }
       }
     },
+    "ops/family-attributes.yaml::$.paths['/api/v3/product-families/{product_family_id}/-/link/product-family-attributes/product_attribute_definition_id/{attribute_identifier}'].get.responses['200']": {
+      "nodes": {
+        "$.paths./api/v3/product-families/{product_family_id}/-/link/product-family-attributes/product_attribute_definition_id/{attribute_identifier}.get.responses.200": {
+          "sig": {
+            "application/json": {
+              "$ref": "#/components/schemas/OperationResponse"
+            }
+          },
+          "upstream": {
+            "description": "Successful Response",
+            "content/application~1json/examples": {
+              "$absent": true
+            }
+          }
+        }
+      }
+    },
     "ops/family-attributes.yaml::$.paths['/api/v3/product-families/{product_family_id}/-/link/product-family-attributes/product_attribute_definition_id/{attribute_identifier}'].patch": {
       "nodes": {
         "$.paths./api/v3/product-families/{product_family_id}/-/link/product-family-attributes/product_attribute_definition_id/{attribute_identifier}.patch": {
@@ -10038,7 +10097,10 @@
             }
           },
           "upstream": {
-            "description": "Successful Response"
+            "description": "Successful Response",
+            "content/application~1json/examples": {
+              "$absent": true
+            }
           }
         }
       }
@@ -10100,7 +10162,10 @@
             }
           },
           "upstream": {
-            "description": "Successful Response"
+            "description": "Successful Response",
+            "content/application~1json/examples": {
+              "$absent": true
+            }
           }
         }
       }

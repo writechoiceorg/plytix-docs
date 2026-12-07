@@ -263,10 +263,10 @@ index d8af7e3..185dc92 100644
  	const [pathPart, existingQueryString] = pathname.split("?", 2);
  	const searchParams = new URLSearchParams(existingQueryString || "");
 diff --git a/node_modules/fumadocs-openapi/dist/ui/operation/usage-tabs.js b/node_modules/fumadocs-openapi/dist/ui/operation/usage-tabs.js
-index 378d2f2..c645e71 100644
+index 378d2f2..4cc63be 100644
 --- a/node_modules/fumadocs-openapi/dist/ui/operation/usage-tabs.js
 +++ b/node_modules/fumadocs-openapi/dist/ui/operation/usage-tabs.js
-@@ -116,7 +116,11 @@ function UsageTab({ id, lang }) {
+@@ -116,7 +116,13 @@ function UsageTab({ id, lang }) {
  	}, [addListener, removeListener]);
  	const code = useMemo(() => {
  		if (!data) return;
@@ -274,7 +274,9 @@ index 378d2f2..c645e71 100644
 +		// [plytix-docs patch STG-002] an absolute server URL (every Plytix server) needs no
 +		// `window`, so the server-rendered HTML shows the real host, not example.com.
 +		const serverUrl = server ? resolveServerUrl(server.url, server.variables) : void 0;
-+		const base = serverUrl && /^https?:\/\//i.test(serverUrl) ? serverUrl : server && mounted ? new URL(serverUrl, window.location.origin).href : "https://example.com";
++		// [plytix-docs patch STG-002] a root-relative server URL (the staged Accounts paths,
++		// ACCT-1) renders as a bare path, such as /api/v3/users, not the docs site's host.
++		const base = serverUrl && /^https?:\/\//i.test(serverUrl) ? serverUrl : serverUrl && serverUrl.startsWith("/") ? serverUrl : server && mounted ? new URL(serverUrl, window.location.origin).href : "https://example.com";
 +		const url = joinURL(base, pathnameFromRequest(route, data));
  		if (!codegen) return;
  		return codegen.generate({

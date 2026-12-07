@@ -40,7 +40,8 @@ _openapi:
 
 
           To see why items failed, add `_fields=id`, `_fields=state`,
-          `_fields=data`, and `_fields=logs.*`. Each failed item has one log,
+          `_fields=data`, and `_fields=logs.*`. Repeat `_fields` for each field:
+          a comma-separated list returns `400`. Each failed item has one log,
           with the product's ID in `resource_id`, `resource_result` set to
           `error`, and the error in `data`. The number of logs is capped, so
           `failed` can be higher than the number of logs.

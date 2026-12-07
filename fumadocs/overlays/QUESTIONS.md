@@ -797,6 +797,7 @@ What changed is in `upstream/CHANGES.md`. David's requests are D1-D19 in `materi
 
 | Plytix response |
 | :---- |
+| 2026-12-07, David (partial): for family-attribute links, Core specifies `201` on create and `200` on read or update, each with the association row in `data`: `product_family_id`, `product_attribute_definition_id`, and `level`. Writes apply asynchronously, so a read right after may lag. Use that example for family-attribute links only. WriteChoice: `ops/family-attributes.yaml` has the three examples and the lag note on PATCH. Still open: the bodies of the product-category and attribute-group links, the error bodies, and whether both sides should be public. |
 
 ### REL-24
 
@@ -805,6 +806,7 @@ What changed is in `upstream/CHANGES.md`. David's requests are D1-D19 in `materi
 
 | Plytix response |
 | :---- |
+| 2026-12-07, David: for reads, `product_relationships_to` is outgoing and `product_relationships_from` is incoming. Keep the new write routes and `properties` examples out of the beta draft. WriteChoice: the 24 link operations stay `pending`; the spec's descriptions already match. |
 
 ### ATTR-31
 
@@ -821,6 +823,7 @@ What changed is in `upstream/CHANGES.md`. David's requests are D1-D19 in `materi
 
 | Plytix response |
 | :---- |
+| 2026-12-07, David: use `downloaded_from` as the request field for importing from a URL, and `url` as a response field. Leave asset-to-category writes out of the beta reference and the migration examples. WriteChoice: already aligned in `ops/assets.yaml`; the asset-to-category rows are removed from Migrating to V3 and Endpoint mapping. Still open: the `422` text without either field. |
 
 ### PROD-22
 
@@ -853,6 +856,7 @@ What changed is in `upstream/CHANGES.md`. David's requests are D1-D19 in `materi
 
 | Plytix response |
 | :---- |
+| 2026-12-07, David: the whole-product `PATCH /api/v3/-/bulk/products` returned `202` with `data.bulk_job_id`; one job finished in `success` with one update and one failure, so read `data.data.summary`. WriteChoice: the guide and reference keep the whole-product route; the field-path routes stay `review`. |
 
 ### BULK-2
 
@@ -869,6 +873,7 @@ What changed is in `upstream/CHANGES.md`. David's requests are D1-D19 in `materi
 
 | Plytix response |
 | :---- |
+| 2026-12-07, David (partial): the unknown-SKU `422` body is `{"data":[],"errors":[{"name":"NotFoundError","description":"data[1]: product 'DOCS-QA-UNKNOWN-SKU' not found"}]}`; no job was created and the other product was unchanged. Reusing an `external_reference` returned `409` `AlreadyExists` without a new job ID. Embedded logs need repeated `_fields` (`?_fields=id&_fields=state&_fields=data&_fields=logs.*`); a comma-separated list returned `400`; a Products-only token worked. WriteChoice: the `422` example (SKU changed to `GF-Basket-XXL`) and the `409` (declared in `00-fixes.yaml`, description in `ops/bulk.yaml`) are on the PATCH; the page shows the `422`, since `responses.mjs` keeps one error per page. Still open: the `summary` keys in the spec, the log cap, and whether create and delete also return `409`. |
 
 ### BULK-4
 
@@ -885,6 +890,7 @@ What changed is in `upstream/CHANGES.md`. David's requests are D1-D19 in `materi
 
 | Plytix response |
 | :---- |
+| 2026-12-07, David: keep job lookup in the beta guide and leave job search and cancellation out. WriteChoice: both stay `pending`. |
 
 ### ACCT-1
 
@@ -893,6 +899,7 @@ What changed is in `upstream/CHANGES.md`. David's requests are D1-D19 in `materi
 
 | Plytix response |
 | :---- |
+| 2026-12-07, David: use relative paths in the staged Accounts reference rather than the PIM hostname. WriteChoice: the five Accounts operations set `servers` to `/` in `ops/accounts.yaml`, and the STG-002 patch renders that as a bare path in the code samples. The host and the `401` body are still unconfirmed. |
 
 ### ACCT-2
 
@@ -909,6 +916,7 @@ What changed is in `upstream/CHANGES.md`. David's requests are D1-D19 in `materi
 
 | Plytix response |
 | :---- |
+| 2026-12-07, David (partial): the token form groups the admin scopes under **Users and memberships** > **Read**. Users and memberships are read-only and restricted to account managers. Keep auth-context distinct from the admin endpoints: it accepts any valid token without an additional scope. WriteChoice: Authentication and the four users and memberships operations name the setting. Still open: whether a **Full access** token includes it, and which roles count as account managers (ACCT-2). |
 
 ### ACCT-4
 

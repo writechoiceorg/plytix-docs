@@ -26,7 +26,7 @@ a PM-xx item or a finding from the 17 November 2026 staging audit (STG-xxx, NEW-
 | `dist/playground/client.js` | STG-003 | A falsy example body (`null` to clear a field, `false`, `0`, `""`) stays in the form. It used to become `{}`, so the **Clear** example sent `{}`. |
 | `dist/playground/fetcher.js` | STG-003 | **Send** includes a falsy body. Only a missing body is skipped. |
 | `dist/playground/client.js` | NEW-013 | Switching the body example replaces only the body. The path, query, header and cookie values the reader entered (a SKU, a field path, a token) are kept; the new example only fills parameters that are still empty. |
-| `dist/ui/operation/usage-tabs.js` | STG-002 | Code samples use the operation's absolute server URL in the server-rendered HTML, instead of `https://example.com` until JavaScript runs. A relative server URL still waits for the browser. |
+| `dist/ui/operation/usage-tabs.js` | STG-002 | Code samples use the operation's absolute server URL in the server-rendered HTML, instead of `https://example.com` until JavaScript runs. A root-relative server URL (`/`, used by the staged Accounts paths, ACCT-1) renders as a bare path such as `/api/v3/users`. Any other relative server URL still waits for the browser. |
 
 ## @fumadocs+api-docs+0.2.9.patch
 

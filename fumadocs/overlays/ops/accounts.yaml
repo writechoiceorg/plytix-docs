@@ -13,8 +13,14 @@
 #   scopes the credential effectively holds (role, narrowed to those picked for
 #   the grant); an account manager holds admin:memberships:read and
 #   admin:users:read, a regular member neither.
-# Which roles count as account managers (ACCT-2) and whether the admin scopes show
-# in the token permission UI (ACCT-3) are open. Examples use the Kitchen and Home
+# David (2026-12-07): keep auth-context distinct from the admin endpoints (any
+# valid token, no extra scope); users and memberships are read-only, for account
+# managers, and the token form groups them under Users and memberships > Read
+# (ACCT-3); use relative paths in the staged Accounts reference rather than the
+# PIM host (ACCT-1), so each of the five operations sets `servers` to `/`, and the
+# STG-002 patch in patches/fumadocs-openapi+11.4.3.patch renders that as a bare
+# path in the code samples (/api/v3/users).
+# Which roles count as account managers (ACCT-2) is still open. Examples use the Kitchen and Home
 # people from sample-data.md (Alice Anderson, ADMIN), not the HTML's sample
 # person. None of these routes is tested by us (VERIFY.md).
 overlay: 1.0.0
@@ -28,6 +34,9 @@ actions:
     update:
       summary: Get your user, account, and scopes
       operationId: get-auth-context
+      servers:
+        - url: /
+          description: Relative paths while the Accounts reference is staged (ACCT-1)
       description: |-
         Returns who you are: the user the access token belongs to, your membership in the account with your `role`, the account itself, and the `scopes` the token holds. Any valid access token can call it, whatever the user's role, and it needs no extra permission.
 
@@ -80,10 +89,13 @@ actions:
     update:
       summary: Search users
       operationId: search-users
+      servers:
+        - url: /
+          description: Relative paths while the Accounts reference is staged (ACCT-1)
       description: |-
         Returns the users who have a membership in your account, including you, one page at a time. This operation is read-only.
 
-        Only account managers can call it. The token needs the `admin:users:read` scope, and for anyone else the request returns `403`. To check a token, call [Get your user, account, and scopes](/reference/v3/accounts/get-auth-context) and look for the scope in `scopes`.
+        Only account managers can call it. The token needs the `admin:users:read` scope: when you create the token, set **Users and memberships** to **Read**. For anyone else, the request returns `403`. To check a token, call [Get your user, account, and scopes](/reference/v3/accounts/get-auth-context) and look for the scope in `scopes`.
 
         To get each user's membership in your account, with their `role`, add `_fields=membership.*`. It comes back only when you name it in `_fields`.
 
@@ -134,10 +146,13 @@ actions:
     update:
       summary: Get a user
       operationId: get-user
+      servers:
+        - url: /
+          description: Relative paths while the Accounts reference is staged (ACCT-1)
       description: |-
         Returns one user who has a membership in your account. If no user with that ID is in your account, the request returns `404`.
 
-        Only account managers can call it. The token needs the `admin:users:read` scope, and for anyone else the request returns `403`.
+        Only account managers can call it. The token needs the `admin:users:read` scope: when you create the token, set **Users and memberships** to **Read**. For anyone else, the request returns `403`.
 
         To get the user's membership in your account, with their `role`, add `_fields=membership.*`.
 
@@ -157,10 +172,13 @@ actions:
     update:
       summary: Search memberships
       operationId: search-memberships
+      servers:
+        - url: /
+          description: Relative paths while the Accounts reference is staged (ACCT-1)
       description: |-
         Returns the memberships of your account, one page at a time. A membership links a user to the account and holds the user's `role`. This operation is read-only.
 
-        Only account managers can call it. The token needs the `admin:memberships:read` scope, and for anyone else the request returns `403`. To check a token, call [Get your user, account, and scopes](/reference/v3/accounts/get-auth-context) and look for the scope in `scopes`.
+        Only account managers can call it. The token needs the `admin:memberships:read` scope: when you create the token, set **Users and memberships** to **Read**. For anyone else, the request returns `403`. To check a token, call [Get your user, account, and scopes](/reference/v3/accounts/get-auth-context) and look for the scope in `scopes`.
 
         To get the user of each membership, add `_fields=user.*`. It comes back only when you name it in `_fields`.
 
@@ -186,10 +204,13 @@ actions:
     update:
       summary: Get a membership
       operationId: get-membership
+      servers:
+        - url: /
+          description: Relative paths while the Accounts reference is staged (ACCT-1)
       description: |-
         Returns one membership of your account, with the user's `role`. If your account has no membership with that ID, the request returns `404`.
 
-        Only account managers can call it. The token needs the `admin:memberships:read` scope, and for anyone else the request returns `403`.
+        Only account managers can call it. The token needs the `admin:memberships:read` scope: when you create the token, set **Users and memberships** to **Read**. For anyone else, the request returns `403`.
 
         To get the membership's user, add `_fields=user.*`.
 

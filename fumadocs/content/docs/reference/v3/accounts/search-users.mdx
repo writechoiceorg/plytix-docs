@@ -17,8 +17,9 @@ _openapi:
 
 
           Only account managers can call it. The token needs the
-          `admin:users:read` scope, and for anyone else the request returns
-          `403`. To check a token, call [Get your user, account, and
+          `admin:users:read` scope: when you create the token, set **Users and
+          memberships** to **Read**. For anyone else, the request returns `403`.
+          To check a token, call [Get your user, account, and
           scopes](/reference/v3/accounts/get-auth-context) and look for the
           scope in `scopes`.
 

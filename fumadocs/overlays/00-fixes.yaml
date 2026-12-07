@@ -718,3 +718,16 @@ actions:
       responses:
         '401':
           description: Unauthorized
+
+  # --- PATCH /api/v3/-/bulk/products: 409 not declared (BULK-3) --------------------
+  - target: $.paths['/api/v3/-/bulk/products'].patch
+    description: 'The Product Bulk spec (2026-12-03) declares 202 and 422 only. David (2026-12-07): reusing an external_reference returned 409 AlreadyExists without a new job ID, in Dev. The description is in ops/bulk.yaml. Body not captured.'
+    x-plytix-question: BULK-3
+    update:
+      responses:
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationResponse'

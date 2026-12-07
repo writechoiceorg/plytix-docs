@@ -423,11 +423,24 @@
         },
         "responses": {
           "201": {
-            "description": "Linked.",
+            "description": "Linked. `data` holds the link between the family and the attribute, with its `level`.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/OperationResponse"
+                },
+                "examples": {
+                  "link": {
+                    "summary": "Attribute linked at parent level",
+                    "value": {
+                      "data": {
+                        "product_family_id": "6a1f0c2e9b3d4a5f8c7e1d01",
+                        "product_attribute_definition_id": "6a1f0c2e9b3d4a5f8c7e1e04",
+                        "level": "parent_level"
+                      },
+                      "errors": []
+                    }
+                  }
                 }
               }
             }
@@ -490,11 +503,24 @@
         ],
         "responses": {
           "200": {
-            "description": "Successful Response",
+            "description": "The link between the family and the attribute, with its `level`, in `data`.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/OperationResponse"
+                },
+                "examples": {
+                  "link": {
+                    "summary": "Family attribute link",
+                    "value": {
+                      "data": {
+                        "product_family_id": "6a1f0c2e9b3d4a5f8c7e1d01",
+                        "product_attribute_definition_id": "6a1f0c2e9b3d4a5f8c7e1e04",
+                        "level": "parent_level"
+                      },
+                      "errors": []
+                    }
+                  }
                 }
               }
             }
@@ -531,7 +557,7 @@
           "familyattributes"
         ],
         "summary": "Change a family attribute's level",
-        "description": "Changes the inheritance `level` of an attribute in the product family. Send the new level, such as `{\"level\": \"variant_level\"}`. A successful change returns `200`.\n\nOnly `level` can change. The family and the attribute stay as they are.\n\nChanging a level needs automatic inheritance on your account. Without it, the request returns `403` with \"Automatic inheritance is not available for this account\", whatever level you send. If you get this response, ask your Plytix contact whether inheritance is available for your account. See [Update and delete records](/reference/v3/updates-and-deletes).",
+        "description": "Changes the inheritance `level` of an attribute in the product family. Send the new level, such as `{\"level\": \"variant_level\"}`. A successful change returns `200`.\n\nOnly `level` can change. The family and the attribute stay as they are. A read right after the change may not show it yet. Check again a little later instead of sending the change again.\n\nChanging a level needs automatic inheritance on your account. Without it, the request returns `403` with \"Automatic inheritance is not available for this account\", whatever level you send. If you get this response, ask your Plytix contact whether inheritance is available for your account. See [Update and delete records](/reference/v3/updates-and-deletes).",
         "operationId": "update-family-attribute",
         "parameters": [
           {
@@ -575,11 +601,24 @@
         },
         "responses": {
           "200": {
-            "description": "Updated.",
+            "description": "Updated. `data` holds the link with its new `level`.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/OperationResponse"
+                },
+                "examples": {
+                  "link": {
+                    "summary": "Level changed to variant level",
+                    "value": {
+                      "data": {
+                        "product_family_id": "6a1f0c2e9b3d4a5f8c7e1d01",
+                        "product_attribute_definition_id": "6a1f0c2e9b3d4a5f8c7e1e04",
+                        "level": "variant_level"
+                      },
+                      "errors": []
+                    }
+                  }
                 }
               }
             }
@@ -1487,7 +1526,7 @@
           "bulk"
         ],
         "summary": "Update products in bulk",
-        "description": "Updates many products in one request. List the products in `data`, each as `{\"id\": \"<product ID or SKU>\", \"patch\": {...}}`. `patch` takes the same fields as [Update a product](/reference/v3/products/update-product), and works the same way: send only the fields you want to change.\n\nA `202` response means Plytix accepted the batch and started a job, not that the products changed. Read the job's ID from `data.bulk_job_id`, then check the job with [Get a bulk job](/reference/v3/bulk/get-bulk-job). The job can end in `success` while some products failed, so read the counts in `data.data.summary`, not only `data.state`.\n\nIf a product in `data` doesn't exist, for example an unknown SKU, the request returns `422`, no job starts, and none of the products in the batch change.\n\nYou can also send:\n\n- `external_reference`: your own name for the job, returned when you read the job. It must be unique: a request that reuses one is rejected.\n- `webhook`: `{\"url\": \"<address>\"}`, an address Plytix reports the job to when it ends.\n\nSee [Update products in bulk and check the results](/guides/updating-products-in-bulk).",
+        "description": "Updates many products in one request. List the products in `data`, each as `{\"id\": \"<product ID or SKU>\", \"patch\": {...}}`. `patch` takes the same fields as [Update a product](/reference/v3/products/update-product), and works the same way: send only the fields you want to change.\n\nA `202` response means Plytix accepted the batch and started a job, not that the products changed. Read the job's ID from `data.bulk_job_id`, then check the job with [Get a bulk job](/reference/v3/bulk/get-bulk-job). The job can end in `success` while some products failed, so read the counts in `data.data.summary`, not only `data.state`.\n\nIf a product in `data` doesn't exist, for example an unknown SKU, the request returns `422`, no job starts, and none of the products in the batch change.\n\nYou can also send:\n\n- `external_reference`: your own name for the job, returned when you read the job. It must be unique: a request that reuses one returns `409` and starts no job.\n- `webhook`: `{\"url\": \"<address>\"}`, an address Plytix reports the job to when it ends.\n\nSee [Update products in bulk and check the results](/guides/updating-products-in-bulk).",
         "operationId": "update-products-in-bulk",
         "requestBody": {
           "content": {
@@ -1551,15 +1590,15 @@
                   "$ref": "#/components/schemas/OperationResponse"
                 },
                 "examples": {
-                  "missingField": {
-                    "summary": "Missing data (illustrative)",
-                    "description": "Illustrative example, in the format the API returns. The ID, field and message depend on your request.",
+                  "unknownSku": {
+                    "summary": "A product in the batch doesn't exist",
+                    "description": "The second item (`data[1]`) names a SKU that matches no product.",
                     "value": {
                       "data": [],
                       "errors": [
                         {
-                          "name": "InputDTOValidationError",
-                          "description": "data: Field required"
+                          "name": "NotFoundError",
+                          "description": "data[1]: product 'GF-Basket-XXL' not found"
                         }
                       ]
                     }
@@ -1833,7 +1872,7 @@
           "products"
         ],
         "summary": "Get a product field",
-        "description": "Returns the value of one product field without the rest of the record. Set `path` to the field:\n\n- `attributes` returns the product's custom attribute values as a map, and `attributes/<label>` returns one attribute's value.\n- `categories` and `assets` return the records linked to the product.\n\n`data` holds the value itself, so its shape depends on the field. A field the product doesn't have returns `400`, naming the field.",
+        "description": "Returns the value of one product field without the rest of the record. Set `path` to the field:\n\n- `label`, `status`, and `gtin` return the field's value. `thumbnail_id` returns an array when the product has a thumbnail.\n- `attributes` returns the product's custom attribute values as a map, and `attributes/<label>` returns one attribute's value.\n- `categories` and `assets` return the records linked to the product.\n\n`data` holds the value itself, so its shape depends on the field. A field the product doesn't have returns `400`, naming the field.",
         "operationId": "get-product-field",
         "parameters": [
           {
@@ -1854,7 +1893,7 @@
               "type": "string",
               "title": "Path"
             },
-            "description": "The field to read, such as `attributes`, `attributes/collection`, or `categories`."
+            "description": "The field to read, such as `label`, `attributes`, `attributes/collection`, or `categories`."
           },
           {
             "name": "_fields",
@@ -1951,7 +1990,7 @@
           "products"
         ],
         "summary": "Update a product field",
-        "description": "Changes one custom attribute value and leaves the rest of the product as it is. Set `path` to `attributes/<label>` and send the new value on its own as the request body: `\"2019\"`, not `{\"value\": \"2019\"}`. A successful update returns `200` with the updated product in `data`.\n\nUse this to change a single attribute. [Update a product](/reference/v3/products/update-product) replaces the whole `attributes` map, so any attribute you leave out of it is removed.\n\nThe value's format depends on the attribute type:\n\n- Text: a string. `null` removes the value.\n- Decimal: a JSON number, such as `34.99`. A quoted string such as `\"34.99\"` returns `422`.\n- Multi-select: an array of the attribute's configured options, such as `[\"Blue\"]`.\n- Media: one asset ID, as a string.\n- Media gallery: an array of asset IDs.\n\nCompleteness and formula attributes are calculated by Plytix, so writing to them returns `422`.\n\nLink collections such as `categories` can't be changed here (`405`). Link and unlink categories with [Link a category to a product](/reference/v3/products/link-product-category) and [Unlink a category from a product](/reference/v3/products/delete-product-category-link). See [Update and delete records](/reference/v3/updates-and-deletes).",
+        "description": "Changes one field and leaves the rest of the product as it is. Set `path` to a top-level field, `label`, `status`, `gtin`, or `thumbnail_id`, or to `attributes/<label>` for a custom attribute. Send the new value on its own as the request body: `\"2019\"`, not `{\"value\": \"2019\"}`. A successful update returns `200` with the updated product in `data`.\n\nTo clear the product's thumbnail, send `null` to `thumbnail_id`.\n\nUse this to change a single attribute. [Update a product](/reference/v3/products/update-product) replaces the whole `attributes` map, so any attribute you leave out of it is removed.\n\nThe value's format depends on the attribute type:\n\n- Text: a string. `null` removes the value. On a variant, `null` is stored as the variant's own value instead, and the attribute stays in `attribute_sources.overwritten`. To go back to the parent's value, delete the field with [Delete a product field value or link](/reference/v3/products/delete-product-field).\n- Decimal: a JSON number, such as `34.99`. A quoted string such as `\"34.99\"` returns `422`.\n- Multi-select: an array of the attribute's configured options, such as `[\"Blue\"]`.\n- Media: one asset ID, as a string.\n- Media gallery: an array of asset IDs.\n\nCompleteness and formula attributes are calculated by Plytix, so writing to them returns `422`.\n\nLink collections such as `categories` can't be changed here (`405`). Link and unlink categories with [Link a category to a product](/reference/v3/products/link-product-category) and [Unlink a category from a product](/reference/v3/products/delete-product-category-link). See [Update and delete records](/reference/v3/updates-and-deletes).",
         "operationId": "update-product-field",
         "parameters": [
           {
@@ -1972,7 +2011,7 @@
               "type": "string",
               "title": "Path"
             },
-            "description": "`attributes/` followed by the attribute's `label`, for example `attributes/collection`."
+            "description": "`label`, `status`, `gtin`, or `thumbnail_id`, or `attributes/` followed by the attribute's `label`, for example `attributes/collection`."
           }
         ],
         "requestBody": {
@@ -2047,7 +2086,7 @@
           "products"
         ],
         "summary": "Delete a product field value or link",
-        "description": "Removes one value from a product. Two forms work:\n\n- `attributes/<label>` removes that custom attribute's value from the product.\n- `categories/<category_id>` unlinks that one category. The category itself isn't deleted, and the product's other links stay.\n\nA successful call returns `204` with an empty body. The product itself is never deleted.\n\nIf a variant overrode a value it inherited from its parent, deleting the value doesn't bring the parent's value back. The attribute is removed from the variant.\n\nTo unlink a category, you can also use [Unlink a category from a product](/reference/v3/products/delete-product-category-link).\n\nA collection without an ID, such as `categories` on its own, returns `405`. A field the product doesn't have returns `404`, and so does a record that isn't linked to the product.\n\nAssets can't be unlinked here. To detach one, clear the product's `thumbnail_id`, or delete the media attribute value that holds it.\n\nSee [Safely remove categories, assets, or relationships](/guides/safely-removing-categories-assets-or-relationships#remove-a-category-from-a-product) and [Update and delete records](/reference/v3/updates-and-deletes).",
+        "description": "Removes one value from a product. These forms work:\n\n- `label` or `gtin` removes that top-level field's value.\n- `attributes/<label>` removes that custom attribute's value from the product.\n- `categories/<category_id>` unlinks that one category. The category itself isn't deleted, and the product's other links stay.\n\nA successful call returns `204` with an empty body. The product itself is never deleted.\n\n`status` and `thumbnail_id` can't be deleted and return `405`. Change the status with [Update a product field](/reference/v3/products/update-product-field), and clear the thumbnail by sending `null` to `thumbnail_id` there.\n\nIf a variant overrode a value it inherits from its parent, deleting the value removes the override, and the variant shows the parent's value again. `attribute_sources.inherited` lists the attribute again.\n\nTo unlink a category, you can also use [Unlink a category from a product](/reference/v3/products/delete-product-category-link).\n\nA collection without an ID, such as `categories` on its own, returns `405`. A field the product doesn't have returns `404`, and so does a record that isn't linked to the product.\n\nAssets can't be unlinked here. To detach one, clear the product's `thumbnail_id`, or delete the media attribute value that holds it.\n\nSee [Safely remove categories, assets, or relationships](/guides/safely-removing-categories-assets-or-relationships#remove-a-category-from-a-product) and [Update and delete records](/reference/v3/updates-and-deletes).",
         "operationId": "delete-product-field",
         "parameters": [
           {
@@ -2068,7 +2107,7 @@
               "type": "string",
               "title": "Path"
             },
-            "description": "`attributes/<label>` to remove an attribute value, or `<collection>/<id>` (for example `categories/6a1f0c2e9b3d4a5f8c7e1c02`) to unlink one record."
+            "description": "`label` or `gtin`, `attributes/<label>` to remove an attribute value, or `<collection>/<id>` (for example `categories/6a1f0c2e9b3d4a5f8c7e1c02`) to unlink one record."
           }
         ],
         "responses": {
@@ -2076,7 +2115,7 @@
             "description": "Removed. The response has no body."
           },
           "405": {
-            "description": "The path is a link collection without an ID. Add the ID of the record to unlink.",
+            "description": "The path is a link collection without an ID, or a field that can't be deleted, such as `status` or `thumbnail_id`. To unlink, add the ID of the record.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7347,7 +7386,7 @@
           "bulk"
         ],
         "summary": "Get a bulk job",
-        "description": "Returns a bulk job: its `state`, the `external_reference` you gave it, and, once the job has finished, a summary of its results. Use the `bulk_job_id` from the `202` response of a bulk request.\n\nCheck the job until its `state` is `success`, `failed`, or `cancelled`. A job that's still running has no summary yet.\n\nA job ends in `success` even when some items failed, so read the counts in `data.data.summary`:\n\n- `succeeded`: items that changed.\n- `unchanged`: items that already had the values you sent.\n- `failed`: items that failed.\n- `cancelled`: items that weren't processed because the job was cancelled.\n\n`state` is `failed` only when the job couldn't record its results at all.\n\nTo see why items failed, add `_fields=id`, `_fields=state`, `_fields=data`, and `_fields=logs.*`. Each failed item has one log, with the product's ID in `resource_id`, `resource_result` set to `error`, and the error in `data`. The number of logs is capped, so `failed` can be higher than the number of logs.\n\nSee [Update products in bulk and check the results](/guides/updating-products-in-bulk).",
+        "description": "Returns a bulk job: its `state`, the `external_reference` you gave it, and, once the job has finished, a summary of its results. Use the `bulk_job_id` from the `202` response of a bulk request.\n\nCheck the job until its `state` is `success`, `failed`, or `cancelled`. A job that's still running has no summary yet.\n\nA job ends in `success` even when some items failed, so read the counts in `data.data.summary`:\n\n- `succeeded`: items that changed.\n- `unchanged`: items that already had the values you sent.\n- `failed`: items that failed.\n- `cancelled`: items that weren't processed because the job was cancelled.\n\n`state` is `failed` only when the job couldn't record its results at all.\n\nTo see why items failed, add `_fields=id`, `_fields=state`, `_fields=data`, and `_fields=logs.*`. Repeat `_fields` for each field: a comma-separated list returns `400`. Each failed item has one log, with the product's ID in `resource_id`, `resource_result` set to `error`, and the error in `data`. The number of logs is capped, so `failed` can be higher than the number of logs.\n\nSee [Update products in bulk and check the results](/guides/updating-products-in-bulk).",
         "operationId": "get-bulk-job",
         "parameters": [
           {
@@ -7555,7 +7594,13 @@
               }
             }
           }
-        }
+        },
+        "servers": [
+          {
+            "url": "/",
+            "description": "Relative paths while the Accounts reference is staged (ACCT-1)"
+          }
+        ]
       }
     },
     "/api/v3/memberships": {
@@ -7564,7 +7609,7 @@
           "accounts"
         ],
         "summary": "Search memberships",
-        "description": "Returns the memberships of your account, one page at a time. A membership links a user to the account and holds the user's `role`. This operation is read-only.\n\nOnly account managers can call it. The token needs the `admin:memberships:read` scope, and for anyone else the request returns `403`. To check a token, call [Get your user, account, and scopes](/reference/v3/accounts/get-auth-context) and look for the scope in `scopes`.\n\nTo get the user of each membership, add `_fields=user.*`. It comes back only when you name it in `_fields`.\n\nRelated pages:\n\n- [Filtering and search](/reference/v3/filtering-and-search)\n- [Pagination](/reference/v3/pagination)",
+        "description": "Returns the memberships of your account, one page at a time. A membership links a user to the account and holds the user's `role`. This operation is read-only.\n\nOnly account managers can call it. The token needs the `admin:memberships:read` scope: when you create the token, set **Users and memberships** to **Read**. For anyone else, the request returns `403`. To check a token, call [Get your user, account, and scopes](/reference/v3/accounts/get-auth-context) and look for the scope in `scopes`.\n\nTo get the user of each membership, add `_fields=user.*`. It comes back only when you name it in `_fields`.\n\nRelated pages:\n\n- [Filtering and search](/reference/v3/filtering-and-search)\n- [Pagination](/reference/v3/pagination)",
         "operationId": "search-memberships",
         "parameters": [
           {
@@ -7689,7 +7734,13 @@
               }
             }
           }
-        }
+        },
+        "servers": [
+          {
+            "url": "/",
+            "description": "Relative paths while the Accounts reference is staged (ACCT-1)"
+          }
+        ]
       }
     },
     "/api/v3/memberships/{identifier}": {
@@ -7698,7 +7749,7 @@
           "accounts"
         ],
         "summary": "Get a membership",
-        "description": "Returns one membership of your account, with the user's `role`. If your account has no membership with that ID, the request returns `404`.\n\nOnly account managers can call it. The token needs the `admin:memberships:read` scope, and for anyone else the request returns `403`.\n\nTo get the membership's user, add `_fields=user.*`.",
+        "description": "Returns one membership of your account, with the user's `role`. If your account has no membership with that ID, the request returns `404`.\n\nOnly account managers can call it. The token needs the `admin:memberships:read` scope: when you create the token, set **Users and memberships** to **Read**. For anyone else, the request returns `403`.\n\nTo get the membership's user, add `_fields=user.*`.",
         "operationId": "get-membership",
         "parameters": [
           {
@@ -7790,7 +7841,13 @@
               }
             }
           }
-        }
+        },
+        "servers": [
+          {
+            "url": "/",
+            "description": "Relative paths while the Accounts reference is staged (ACCT-1)"
+          }
+        ]
       }
     },
     "/api/v3/users": {
@@ -7799,7 +7856,7 @@
           "accounts"
         ],
         "summary": "Search users",
-        "description": "Returns the users who have a membership in your account, including you, one page at a time. This operation is read-only.\n\nOnly account managers can call it. The token needs the `admin:users:read` scope, and for anyone else the request returns `403`. To check a token, call [Get your user, account, and scopes](/reference/v3/accounts/get-auth-context) and look for the scope in `scopes`.\n\nTo get each user's membership in your account, with their `role`, add `_fields=membership.*`. It comes back only when you name it in `_fields`.\n\nRelated pages:\n\n- [Filtering and search](/reference/v3/filtering-and-search)\n- [Pagination](/reference/v3/pagination)",
+        "description": "Returns the users who have a membership in your account, including you, one page at a time. This operation is read-only.\n\nOnly account managers can call it. The token needs the `admin:users:read` scope: when you create the token, set **Users and memberships** to **Read**. For anyone else, the request returns `403`. To check a token, call [Get your user, account, and scopes](/reference/v3/accounts/get-auth-context) and look for the scope in `scopes`.\n\nTo get each user's membership in your account, with their `role`, add `_fields=membership.*`. It comes back only when you name it in `_fields`.\n\nRelated pages:\n\n- [Filtering and search](/reference/v3/filtering-and-search)\n- [Pagination](/reference/v3/pagination)",
         "operationId": "search-users",
         "parameters": [
           {
@@ -7955,7 +8012,13 @@
               }
             }
           }
-        }
+        },
+        "servers": [
+          {
+            "url": "/",
+            "description": "Relative paths while the Accounts reference is staged (ACCT-1)"
+          }
+        ]
       }
     },
     "/api/v3/users/{identifier}": {
@@ -7964,7 +8027,7 @@
           "accounts"
         ],
         "summary": "Get a user",
-        "description": "Returns one user who has a membership in your account. If no user with that ID is in your account, the request returns `404`.\n\nOnly account managers can call it. The token needs the `admin:users:read` scope, and for anyone else the request returns `403`.\n\nTo get the user's membership in your account, with their `role`, add `_fields=membership.*`.",
+        "description": "Returns one user who has a membership in your account. If no user with that ID is in your account, the request returns `404`.\n\nOnly account managers can call it. The token needs the `admin:users:read` scope: when you create the token, set **Users and memberships** to **Read**. For anyone else, the request returns `403`.\n\nTo get the user's membership in your account, with their `role`, add `_fields=membership.*`.",
         "operationId": "get-user",
         "parameters": [
           {
@@ -8029,7 +8092,13 @@
               }
             }
           }
-        }
+        },
+        "servers": [
+          {
+            "url": "/",
+            "description": "Relative paths while the Accounts reference is staged (ACCT-1)"
+          }
+        ]
       }
     }
   },

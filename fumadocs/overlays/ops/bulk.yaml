@@ -8,8 +8,15 @@
 #   accepted, not done; data.bulk_job_id; a job that ends in `success` with
 #   summary {succeeded 1, failed 1, unchanged 0, cancelled 0}; an unknown SKU
 #   returns 422 with no job and the other product unchanged. Those runs used the
-#   field-path route PATCH /-/bulk/products/label, which is `review`; the
-#   whole-product route is not tested yet (VERIFY.md, BULK-1);
+#   field-path route PATCH /-/bulk/products/label, which is `review`;
+# - David's answers (2026-12-07): the whole-product PATCH /-/bulk/products returned
+#   202 with data.bulk_job_id, and a job ended in success with one update and one
+#   failure (BULK-1); embedded logs need repeated _fields (?_fields=id&_fields=
+#   state&_fields=data&_fields=logs.*), a comma-separated list returns 400, and a
+#   Products-only token worked; a reused external_reference returned 409
+#   AlreadyExists with no new job ID; the unknown-SKU 422 body was captured
+#   (BULK-3). Job search and cancel stay out (BULK-5). API only: the MCP bulk
+#   workflow is documented separately.
 # - bulk-partial-failure-example.md (illustrative, built from Plytix's code): the
 #   summary keys, logs only for failed items, the log cap, `failed` only when the
 #   results couldn't be attached, no summary while running.
@@ -68,7 +75,7 @@ actions:
 
   # --- PATCH /api/v3/-/bulk/products -----------------------------------------------
   - target: $.paths['/api/v3/-/bulk/products'].patch
-    description: product-bulks.json (BulkPatchItem id is "an id, or any alternative identifier the entity accepts"); appendix (202, state vs summary, unknown SKU 422 with no job, observed on the field-path route); not tested on this route (VERIFY.md, BULK-1)
+    description: product-bulks.json (BulkPatchItem id is "an id, or any alternative identifier the entity accepts"); appendix (202, state vs summary); David 2026-12-07 (whole-product route verified in Dev, BULK-1; unknown SKU 422 body, BULK-3; reused external_reference 409)
     update:
       summary: Update products in bulk
       operationId: update-products-in-bulk
@@ -81,7 +88,7 @@ actions:
 
         You can also send:
 
-        - `external_reference`: your own name for the job, returned when you read the job. It must be unique: a request that reuses one is rejected.
+        - `external_reference`: your own name for the job, returned when you read the job. It must be unique: a request that reuses one returns `409` and starts no job.
         - `webhook`: `{"url": "<address>"}`, an address Plytix reports the job to when it ends.
 
         See [Update products in bulk and check the results](/guides/updating-products-in-bulk).
@@ -117,9 +124,25 @@ actions:
                 errors: []
 
   - target: $.paths['/api/v3/-/bulk/products'].patch.responses['422']
-    description: Appendix (unknown SKU, 422, no job, other product unchanged; field-path route); body not captured (BULK-3)
+    description: Appendix (unknown SKU, 422, no job, other product unchanged); body captured by David in Dev (2026-12-07, BULK-3), SKU changed to the sample batch's
     update:
       description: The batch was rejected before a job started, for example because a product in `data` doesn't exist. No product in the batch changed, and there's no `bulk_job_id`. `errors` describes the problem.
+      content:
+        application/json:
+          examples:
+            unknownSku:
+              summary: A product in the batch doesn't exist
+              description: The second item (`data[1]`) names a SKU that matches no product.
+              value:
+                data: []
+                errors:
+                  - name: NotFoundError
+                    description: "data[1]: product 'GF-Basket-XXL' not found"
+
+  - target: $.paths['/api/v3/-/bulk/products'].patch.responses['409']
+    description: David 2026-12-07 (reused external_reference returned 409 AlreadyExists without a new job ID); 409 declared in 00-fixes.yaml; body not captured
+    update:
+      description: The `external_reference` was already used by another job. No job started, and there's no `bulk_job_id`. Send the batch again with a new reference.
 
   # --- DELETE /api/v3/-/bulk/products ----------------------------------------------
   - target: $.paths['/api/v3/-/bulk/products'].delete
@@ -181,7 +204,7 @@ actions:
 
         `state` is `failed` only when the job couldn't record its results at all.
 
-        To see why items failed, add `_fields=id`, `_fields=state`, `_fields=data`, and `_fields=logs.*`. Each failed item has one log, with the product's ID in `resource_id`, `resource_result` set to `error`, and the error in `data`. The number of logs is capped, so `failed` can be higher than the number of logs.
+        To see why items failed, add `_fields=id`, `_fields=state`, `_fields=data`, and `_fields=logs.*`. Repeat `_fields` for each field: a comma-separated list returns `400`. Each failed item has one log, with the product's ID in `resource_id`, `resource_result` set to `error`, and the error in `data`. The number of logs is capped, so `failed` can be higher than the number of logs.
 
         See [Update products in bulk and check the results](/guides/updating-products-in-bulk).
 

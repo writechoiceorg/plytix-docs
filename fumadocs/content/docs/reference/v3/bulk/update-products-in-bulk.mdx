@@ -36,8 +36,8 @@ _openapi:
 
 
           - `external_reference`: your own name for the job, returned when you
-          read the job. It must be unique: a request that reuses one is
-          rejected.
+          read the job. It must be unique: a request that reuses one returns
+          `409` and starts no job.
 
           - `webhook`: `{"url": "<address>"}`, an address Plytix reports the job
           to when it ends.

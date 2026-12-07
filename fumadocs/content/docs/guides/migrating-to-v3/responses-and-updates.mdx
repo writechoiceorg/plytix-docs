@@ -219,11 +219,11 @@ Other fields and records are cleared in other ways, and they aren't interchangea
 | DELETE on a link, such as `/products/{identifier}/-/link/product-categorizations/product_category_id/{id}` | Removes only that link. The product and the category both remain |
 
 <Callout type="info" title="Erasing an override brings back the parent's value">
-  If a variant overrides a value it inherits from its parent, DELETE on the attribute's path removes the override, and the variant shows the parent's value again. The variant's `attribute_sources` says where its values come from: `overwritten` lists `attributes.<label>` while the override is in place, and `inherited` lists it again after the DELETE. Test on a disposable record before you rely on this across a catalog.
+  If a variant overrides a value it inherits from its parent, DELETE on the attribute's path removes the override, and the variant shows the parent's value again. The variant's `attribute_sources` says where its values come from: `overwritten` lists `attributes.<label>` while the override is in place, and `inherited` lists it again after the DELETE. A PATCH with `null` doesn't do this: on a variant, `null` is stored as the variant's own value, and the attribute stays in `overwritten`. Test on a disposable record before you rely on this across a catalog.
 </Callout>
 
 {/* FLAG (open):
-  FB-075, FB-021, FB-078: the restore comes from Plytix's Dev appendix (2026-12-03, "Read and restore an inherited value"). Our test on 2026-10-15, with the attribute linked at `parent_level`, left the variant with no value after the DELETE. Retest on the beta build (D19). The sentence saying `null` has the same result as DELETE was dropped: whether `PATCH` with `null` on the attribute's path also restores the parent's value is untested since the change (FB-078). */}
+  FB-075, FB-021, FB-078 (resolved 2026-12-07): the restore comes from Plytix's Dev appendix (2026-12-03, "Read and restore an inherited value"), and David confirmed it on 2026-12-07: in Dev MCP tests with text and Boolean attributes, `null` was stored as an explicit variant value and stayed in `attribute_sources.overwritten`, while deleting the field restored the parent's value and moved it back to `attribute_sources.inherited`. Our test on 2026-10-15, before `attribute_sources`, left the variant with no value after the DELETE. Retest on the beta build (D19). */}
 
 For the full V3 write rules, see [Update and delete records](/reference/v3/updates-and-deletes).
 

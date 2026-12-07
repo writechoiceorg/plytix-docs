@@ -390,13 +390,14 @@ actions:
 
   # --- GET /api/v3/products/{identifier}/{path} (Phase 2) ------------------------
   - target: $.paths['/api/v3/products/{identifier}/{path}'].get
-    description: Q#15, Q#16, Q#80 (superseded by FB-026, 2026-10-15), FB-024, PROD-6
+    description: Q#15, Q#16, Q#80 (superseded by FB-026, 2026-10-15), FB-024, PROD-6; top-level fields from David's Dev API test (2026-12-07, FB-076)
     update:
       summary: Get a product field
       operationId: get-product-field
       description: |-
         Returns the value of one product field without the rest of the record. Set `path` to the field:
 
+        - `label`, `status`, and `gtin` return the field's value. `thumbnail_id` returns an array when the product has a thumbnail.
         - `attributes` returns the product's custom attribute values as a map, and `attributes/<label>` returns one attribute's value.
         - `categories` and `assets` return the records linked to the product.
 
@@ -405,7 +406,7 @@ actions:
   - target: $.paths['/api/v3/products/{identifier}/{path}'].get.parameters[?(@.name=='path' && @.in=='path')]
     description: Q#16, FB-026
     update:
-      description: The field to read, such as `attributes`, `attributes/collection`, or `categories`.
+      description: The field to read, such as `label`, `attributes`, `attributes/collection`, or `categories`.
 
   - target: $.paths['/api/v3/products/{identifier}/{path}'].get.responses['200'].content['application/json']
     description: Get Product Subpath - Attributes.bru "200 - Attributes Subpath (Full Map)" (2026-09-07); Unlink Category from Product.bru "Verify After Unlink" (2026-10-08), path, slug, n_children stripped (16 Oct handoff)
@@ -441,18 +442,20 @@ actions:
 
   # --- PATCH /api/v3/products/{identifier}/{path} (Phase 2) ----------------------
   - target: $.paths['/api/v3/products/{identifier}/{path}'].patch
-    description: Q#84, Q#87, Q#95, FB-006, FB-007, FB-020, ASSET-3, status map ("only work on attributes")
+    description: Q#84, Q#87, Q#95, FB-006, FB-007, FB-020, ASSET-3; top-level fields and null on a variant from David's Dev tests (2026-12-07, FB-076, FB-078), superseding the status map ("only work on attributes")
     update:
       summary: Update a product field
       operationId: update-product-field
       description: |-
-        Changes one custom attribute value and leaves the rest of the product as it is. Set `path` to `attributes/<label>` and send the new value on its own as the request body: `"2019"`, not `{"value": "2019"}`. A successful update returns `200` with the updated product in `data`.
+        Changes one field and leaves the rest of the product as it is. Set `path` to a top-level field, `label`, `status`, `gtin`, or `thumbnail_id`, or to `attributes/<label>` for a custom attribute. Send the new value on its own as the request body: `"2019"`, not `{"value": "2019"}`. A successful update returns `200` with the updated product in `data`.
+
+        To clear the product's thumbnail, send `null` to `thumbnail_id`.
 
         Use this to change a single attribute. [Update a product](/reference/v3/products/update-product) replaces the whole `attributes` map, so any attribute you leave out of it is removed.
 
         The value's format depends on the attribute type:
 
-        - Text: a string. `null` removes the value.
+        - Text: a string. `null` removes the value. On a variant, `null` is stored as the variant's own value instead, and the attribute stays in `attribute_sources.overwritten`. To go back to the parent's value, delete the field with [Delete a product field value or link](/reference/v3/products/delete-product-field).
         - Decimal: a JSON number, such as `34.99`. A quoted string such as `"34.99"` returns `422`.
         - Multi-select: an array of the attribute's configured options, such as `["Blue"]`.
         - Media: one asset ID, as a string.
@@ -465,7 +468,7 @@ actions:
   - target: $.paths['/api/v3/products/{identifier}/{path}'].patch.parameters[?(@.name=='path' && @.in=='path')]
     description: Q#87
     update:
-      description: '`attributes/` followed by the attribute''s `label`, for example `attributes/collection`.'
+      description: '`label`, `status`, `gtin`, or `thumbnail_id`, or `attributes/` followed by the attribute''s `label`, for example `attributes/collection`.'
 
   - target: $.paths['/api/v3/products/{identifier}/{path}'].patch.responses['200']
     description: Q#87; PATCH returns 200 with the record in data since the 2026-12-03 spec (Plytix appendix, verified in Dev for products)
@@ -489,19 +492,22 @@ actions:
 
   # --- DELETE /api/v3/products/{identifier}/{path} (Phase 2) ---------------------
   - target: $.paths['/api/v3/products/{identifier}/{path}'].delete
-    description: Q#94, Q#95, Q#96, Q#105, FB-006, FB-021, FB-034, status gating #4, Unlink Category from Product.bru (2026-10-08)
+    description: Q#94, Q#95, Q#96, Q#105, FB-006, FB-034, Unlink Category from Product.bru (2026-10-08); top-level fields (204 for label and gtin, 405 for status and thumbnail_id) and the inheritance restore from David's Dev tests (2026-12-07, FB-075, FB-076, FB-078), superseding status gating #4 (2026-10-15)
     update:
       summary: Delete a product field value or link
       operationId: delete-product-field
       description: |-
-        Removes one value from a product. Two forms work:
+        Removes one value from a product. These forms work:
 
+        - `label` or `gtin` removes that top-level field's value.
         - `attributes/<label>` removes that custom attribute's value from the product.
         - `categories/<category_id>` unlinks that one category. The category itself isn't deleted, and the product's other links stay.
 
         A successful call returns `204` with an empty body. The product itself is never deleted.
 
-        If a variant overrode a value it inherited from its parent, deleting the value doesn't bring the parent's value back. The attribute is removed from the variant.
+        `status` and `thumbnail_id` can't be deleted and return `405`. Change the status with [Update a product field](/reference/v3/products/update-product-field), and clear the thumbnail by sending `null` to `thumbnail_id` there.
+
+        If a variant overrode a value it inherits from its parent, deleting the value removes the override, and the variant shows the parent's value again. `attribute_sources.inherited` lists the attribute again.
 
         To unlink a category, you can also use [Unlink a category from a product](/reference/v3/products/delete-product-category-link).
 
@@ -514,7 +520,7 @@ actions:
   - target: $.paths['/api/v3/products/{identifier}/{path}'].delete.parameters[?(@.name=='path' && @.in=='path')]
     description: Q#94, FB-006
     update:
-      description: '`attributes/<label>` to remove an attribute value, or `<collection>/<id>` (for example `categories/6a1f0c2e9b3d4a5f8c7e1c02`) to unlink one record.'
+      description: '`label` or `gtin`, `attributes/<label>` to remove an attribute value, or `<collection>/<id>` (for example `categories/6a1f0c2e9b3d4a5f8c7e1c02`) to unlink one record.'
 
   - target: $.paths['/api/v3/products/{identifier}/{path}'].delete.responses['204']
     description: Q#94
@@ -541,9 +547,9 @@ actions:
                 description: "'6a1f0c2e9b3d4a5f8c7e1c02' is not linked to products 6a1f0c2e9b3d4a5f8c7e1a01 through 'categories'"
 
   - target: $.paths['/api/v3/products/{identifier}/{path}'].delete.responses['405']
-    description: Q#95 (2026-10-08) / Unlink Category from Product.bru
+    description: Q#95 (2026-10-08) / Unlink Category from Product.bru; status and thumbnail_id return 405 (David's Dev test, 2026-12-07, FB-076)
     update:
-      description: The path is a link collection without an ID. Add the ID of the record to unlink.
+      description: The path is a link collection without an ID, or a field that can't be deleted, such as `status` or `thumbnail_id`. To unlink, add the ID of the record.
       content:
         application/json:
           examples:

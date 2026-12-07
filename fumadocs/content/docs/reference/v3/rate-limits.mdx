@@ -13,18 +13,15 @@ Plytix enforces rate limits on the API so that no single account can degrade the
 
 ## How rate limits work
 
-Your account plan sets a limit on how many requests you can make in two time windows: per 10 seconds, and per hour. Standard accounts have one of these two pairs of limits:
+Your account plan sets how many requests you can make. To find the limits for your account during the V3 beta, ask your account manager.
 
-- 20 requests per 10 seconds and 2,000 requests per hour.
-- 50 requests per 10 seconds and 5,000 requests per hour.
+{/* FLAG (open): D7 and David's answer of 2026-12-07 ("Leave quotas and Bulk counting rules out of this update"). The V1/V2 plan values (20 per 10 seconds and 2,000 per hour; 50 and 5,000), the two time windows, and "every request counts as one hit" were removed on 2026-12-07. Add the V3 values and how a bulk request counts only when Plytix publishes them. */}
 
-Accounts that negotiated different limits, mainly enterprise accounts, can have other values. Every request counts as one hit against both limits at the same time, so you can be blocked by whichever window you exhaust first.
-
-Rate limits are enforced across all resources available in the API, and they're based on your account plan. Some large clients have found their plan's limit too low for occasional high-volume operations, such as uploading a large catalog, and have requested a temporary rate-limit extension for those windows. If your integration needs to do something similar, ask your account manager ahead of time rather than building around the assumption that a temporary extension is automatic.
+Rate limits are enforced across all resources available in the API, and they're based on your account plan. Some large clients have found their plan's limit too low for occasional high-volume operations, such as uploading a large catalog, and have requested a temporary rate-limit extension for those operations. If your integration needs to do something similar, ask your account manager ahead of time rather than building around the assumption that a temporary extension is automatic.
 
 ## Exceeding your limit
 
-If you reach either limit, the API returns a `429 TOO MANY REQUESTS` status code. Every request you make keeps returning 429 until the time interval for the limit you hit expires.
+If you reach a limit, the API returns a `429 TOO MANY REQUESTS` status code. Every request you make keeps returning `429` until the limit resets.
 
 See [Status codes and error codes](/reference/v3/errors-status-codes) for the full list of HTTP status codes the API returns.
 

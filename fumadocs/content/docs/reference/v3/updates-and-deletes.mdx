@@ -12,7 +12,7 @@ Key points on this page:
 - Each write returns the status and body its operation declares. PATCH returns `200` with the updated record in `data`, and DELETE returns `204` with no body.
 - PATCH is the standard way to change a record, because it touches only the top-level fields you name.
 - Naming a map field such as `attributes` in a PATCH on the record replaces that whole map, deleting anything you left out. A partial map sent to `PATCH .../attributes` is merged instead.
-- On the attribute types tested, sending `""`, `[]`, or `null` clears the value, so the attribute ends up absent rather than stored as empty.
+- On the attribute types tested, sending `""`, `[]`, or `null` clears the value, so the attribute ends up absent rather than stored as empty. On a variant, `null` is stored as the variant's own value instead.
 - DELETE erases a field or record rather than setting it to null. On a variant, erasing a value it overrode brings back the value it inherits from its parent.
 
 ## Choose a method
@@ -102,10 +102,10 @@ curl --request DELETE \
 ```
 
 <Callout type="info" title="Deleting a variant's value restores the inherited one">
-  On a variant, DELETE on `attributes/<label>` removes the value the variant set, and the variant shows its parent's value again. The variant's `attribute_sources.inherited` lists `attributes.<label>` again. Check on a test record before running a delete across a catalog.
+  On a variant, DELETE on `attributes/<label>` removes the value the variant set, and the variant shows its parent's value again. The variant's `attribute_sources.inherited` lists `attributes.<label>` again. Don't send `null` to bring the parent's value back: on a variant, a PATCH with `null` stores `null` as the variant's own value, and the attribute stays in `attribute_sources.overwritten`. Check on a test record before running a delete across a catalog.
 </Callout>
 
-On a product, PATCH on a field path works for a custom attribute, `attributes/<label>`, and for a top-level field such as `label`. DELETE on a field path removes a custom attribute's value. Other resources have field routes for their own fields, such as a category's `name`; each resource's reference lists them.
+On a product, PATCH on a field path works for a custom attribute, `attributes/<label>`, and for the top-level fields `label`, `status`, `gtin`, and `thumbnail_id`. DELETE on a field path removes a custom attribute's value, `label`, or `gtin`. `status` and `thumbnail_id` return `405` on DELETE, so clear the thumbnail by sending `null` to `thumbnail_id` instead. Other resources have field routes for their own fields, such as a category's `name`; each resource's reference lists them.
 
 ## Change a single field
 

@@ -177,8 +177,8 @@ V1 links through dedicated endpoints. V3 originally accepted `category_ids` and 
 |---|---|---|
 | Product to category | `POST /api/v1/products/{product_id}/categories` | [`POST /api/v3/products/{identifier}/categories`](/reference/v3/products/link-product-category) |
 | Product from category | `DELETE /api/v1/products/{product_id}/categories/{category_id}` | [`DELETE /api/v3/products/{identifier}/categories/{id}`](/reference/v3/products/delete-product-category-link) |
-| Asset to category | Through `categories` on the asset | `POST /api/v3/assets/{identifier}/categories` |
-| Asset from category | Through `categories` on the asset | `DELETE /api/v3/assets/{identifier}/categories/{id}` |
+| Asset to category | Through `categories` on the asset | Not in the V3 beta. Keep on V1 |
+| Asset from category | Through `categories` on the asset | Not in the V3 beta. Keep on V1 |
 | Attribute to group | `attribute_labels` on `POST /api/v1/attribute-groups/product`, or the full `attribute_labels` list on `PATCH /api/v1/attribute-groups/product/{attribute_group_id}` | [`POST /api/v3/product-attributes/{identifier}/groups`](/reference/v3/product-attributes/link-product-attribute-group) |
 | Attribute from group | The `attribute_labels` list without that attribute, on `PATCH /api/v1/attribute-groups/product/{attribute_group_id}` | [`DELETE /api/v3/product-attributes/{identifier}/groups/{id}`](/reference/v3/product-attributes/delete-product-attribute-group-link) |
 | Product to asset | `POST /api/v1/products/{product_id}/assets` | No dedicated endpoint. See [Products](#products) |
