@@ -8,7 +8,7 @@
 
 ## Summary
 
-We tested **1 of 194 operations** against the sandbox environment (`pim.dev.plytix.com`). Nothing needs action from you.
+We tested **1 of 85 operations** against the sandbox environment (`pim.dev.plytix.com`). Nothing needs action from you.
 
 <!-- summary:start -->
 _Write the summary here: what was tested, the two or three things that matter most, and what happens next. Plain words, no counts (the line above is generated), no internal IDs._
@@ -18,4 +18,4 @@ _Write the summary here: what was tested, the two or three things that matter mo
 
 **1 of 1 tested operations** behaved as the spec describes in every case we ran.
 
-193 operations haven't been tested yet.
+84 operations haven't been tested yet.

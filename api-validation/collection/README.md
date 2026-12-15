@@ -2,28 +2,19 @@
 
 # Bruno collection
 
-194 operations · 1 cases (1 pass) · 0 flows. Run from the project root with `scripts/run.sh`.
+85 operations · 1 cases (1 pass) · 0 flows. Run from the project root with `scripts/run.sh`.
 
 ## Endpoints
 
 | Tag | Folder | Operations | Cases |
 | --- | --- | --- | --- |
 | ACAT | [asset-categories](endpoints/ACAT-asset-categories/) | 8 | 0 |
-| ACCT | [accounts](endpoints/ACCT-accounts/) | 7 | 0 |
+| ACCT | [accounts](endpoints/ACCT-accounts/) | 5 | 0 |
 | ALST | [asset-lists](endpoints/ALST-asset-lists/) | 8 | 0 |
-| ASST | [assets](endpoints/ASST-assets/) | 12 | 0 |
-| BULK | [bulk](endpoints/BULK-bulk/) | 9 | 0 |
-| CHAN | [channels](endpoints/CHAN-channels/) | 8 | 0 |
-| CONN | [connections](endpoints/CONN-connections/) | 8 | 0 |
-| ECAT | [ecatalogs](endpoints/ECAT-ecatalogs/) | 8 | 0 |
-| HEAL | [health](endpoints/HEAL-health/) | 3 | 0 |
-| IMPR | [import-profiles](endpoints/IMPR-import-profiles/) | 8 | 0 |
+| ASST | [assets](endpoints/ASST-assets/) | 8 | 0 |
+| BULK | [bulk](endpoints/BULK-bulk/) | 4 | 0 |
 | PAGR | [product-attribute-groups](endpoints/PAGR-product-attribute-groups/) | 12 | 0 |
-| PATT | [product-attribute-definitions](endpoints/PATT-product-attribute-definitions/) | 16 | 0 |
-| PCAT | [product-categories](endpoints/PCAT-product-categories/) | 12 | 0 |
-| PDFC | [pdf-catalogs](endpoints/PDFC-pdf-catalogs/) | 8 | 0 |
+| PATT | [product-attribute-definitions](endpoints/PATT-product-attribute-definitions/) | 8 | 0 |
+| PCAT | [product-categories](endpoints/PCAT-product-categories/) | 8 | 0 |
 | PFAM | [product-families](endpoints/PFAM-product-families/) | 12 | 0 |
-| PLST | [product-lists](endpoints/PLST-product-lists/) | 8 | 0 |
-| PREL | [product-relationships](endpoints/PREL-product-relationships/) | 1 | 0 |
-| PROD | [products](endpoints/PROD-products/) | 30 | 1 |
-| PRTY | [product-relationship-types](endpoints/PRTY-product-relationship-types/) | 16 | 0 |
+| PROD | [products](endpoints/PROD-products/) | 12 | 1 |

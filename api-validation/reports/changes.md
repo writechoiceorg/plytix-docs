@@ -6,4 +6,5 @@ Generated 2026-12-15 from `ledger/runs.csv`: one line per run or spec update, ne
 
 | When | What | Target | Result |
 | --- | --- | --- | --- |
+| 2026-12-15 09:03 | spec | work/openapi-merged.json | 0 new, 0 changed, 109 removed operations |
 | 2026-12-15 08:58 | run | collection/endpoints/PROD-products/PROD-GET-001 Search-Products.yml | 1 requests, 1 pass, 0 fail; 1 new case (PROD-GET-001) |
