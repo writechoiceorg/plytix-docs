@@ -1,1 +1,2 @@
 case_id,op_id,category,title,status,failure_category,evidence,verified_on,spec_hash,finding_id,note,issue
+PROD-GET-001,search_products_api_v3_products_get,happy,Search-Products,pass,,collection/endpoints/PROD-products/PROD-GET-001 Search-Products.yml#run pass 2026-12-15 08:58:10,2026-12-15,50a6ea440a,,,

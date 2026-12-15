@@ -1,7 +1,7 @@
 name: sandbox
 variables:
   - name: base_url
-    value: https://sandbox.example.com/v1
+    value: https://pim.dev.plytix.com
   # Secrets come from collection/.env (git-ignored), never written here.
   - name: api_key
     value: "{{process.env.API_KEY}}"

@@ -142,6 +142,10 @@ def index(rows, key):
 # ---------- spec ----------
 
 def find_spec():
+    # Local change: the working spec (baseline + supplements, tagged) built by scripts/build_spec.py wins.
+    merged = ROOT / "work" / "openapi-merged.json"
+    if merged.exists():
+        return merged
     candidates = sorted(p for p in REFERENCE.rglob("*") if p.suffix.lower() in (".json", ".yaml", ".yml"))
     for p in candidates:
         try:

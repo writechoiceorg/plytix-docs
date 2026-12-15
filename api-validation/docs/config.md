@@ -6,44 +6,43 @@ Facts about the API and the environment that every session may need. Keep it sho
 
 | Name | Base URL | Notes |
 | --- | --- | --- |
-| sandbox | <url> | <resets nightly? rate limits?> |
+| sandbox (Plytix Dev) | `https://pim.dev.plytix.com` | Spec paths already start with `/api/v3`, so `base_url` is the host only. Rate limits and resets: unknown. Never call production (`pim.plytix.com`). |
+
+Working spec: `work/openapi-merged.json`, built by `python3 scripts/build_spec.py` from `reference/openapi-v3.json` (Dec 3, 2026) plus `reference/supplements/`. Tags are derived from the path resource, because the original spec tags everything `v3`. 194 operations in 19 tags.
 
 ## Authentication
 
-- Method: <API key header / OAuth client credentials / ...>
-- Variables in `collection/.env`: <API_KEY, CLIENT_ID, ...>
-- Token lifetime and refresh: <...>
+- Method: personal access token (PAT) sent as `Authorization: Bearer <token>`. No token exchange. Confirmed 2026-12-15: `GET /api/v3/products` returns 200.
+- Variables in `collection/.env`: `API_KEY` (the Dev PAT).
+- Token lifetime and refresh: unknown for the PAT. Older username and password tokens lasted 15 minutes; check whether the PAT expires.
+- Run `bru` from WSL with `export PATH=$HOME/.local/node/bin:$HOME/.local/npm-global/bin:$PATH`; a non-login shell otherwise finds the Windows `bru`, which fails.
 
 ## Resource ID prefixes
 
 | Resource | Prefix | Example |
 | --- | --- | --- |
+| All V3 resources | none | 24-character hex ObjectId (per earlier testing; reconfirm per tag) |
 
 ## Fixtures (existing test data cases can reuse)
 
 | Variable in sandbox.yml | What it is | State |
 | --- | --- | --- |
+| none yet | The Dev account already holds products (SKUs like `BAG-10157`). Do not modify or delete them. Tests create their own data and clean it up. | |
 
 ## Status gating (operations that need a resource in a given state)
 
 | Operation | Needs | How to get there |
 | --- | --- | --- |
+| none known yet | | |
 
 ## Async and webhooks
 
 Machine-readable settings live in `webhooks/config.yml`; this section is for people.
 
-- Where the webhook URL is registered: <dashboard path, e.g. Settings → Webhooks>
-- Relay in use: <smee (URL in webhooks/relay-url) / cloudflared / none>
-- Signing scheme confirmed in: <link to the provider's docs>
-- Retries and delivery guarantees (per the provider's docs): <...>
-
-| Action | Event | Correlate on |
-| --- | --- | --- |
+- No webhooks in the spec. Bulk operations return a job id (`202`); the job is read with the Bulk Jobs endpoints, so polling rather than webhooks.
+- Where the webhook URL is registered: not applicable
+- Relay in use: none
 
 ## Steps that need a browser or a person
 
-Run these flows with `python3 scripts/browser.py UC-NNN`. Note whether the provider accepts `http://localhost:3002/return` as a return URL (if not, which URL it accepts), and the test cards that trigger each path (challenge, frictionless, decline).
-
-| Flow / operation | Why | Instruction |
-| --- | --- | --- |
+None known.
