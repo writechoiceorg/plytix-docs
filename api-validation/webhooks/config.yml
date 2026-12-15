@@ -1,0 +1,35 @@
+# How to read and verify this provider's webhooks. Fill in during webhook setup
+# (see .claude/skills/webhook-tester/SKILL.md). Confirm every value in the
+# provider's docs; a wrong scheme shows up as "signature does not match".
+
+event:
+  type_path: type        # where the event type is in the payload (dot path)
+  id_path: id            # where the unique event id is (used to detect duplicate deliveries)
+
+signature:
+  enabled: false         # turn on once the provider's signing scheme is known
+  secret_env: WEBHOOK_SECRET   # variable in collection/.env holding the signing secret
+
+  # Preset A: timestamped HMAC in one header (Stripe-style, also Pay.com's "pay-signature: t=...,v1=...")
+  header: pay-signature
+  format: "t={timestamp},v1={signature}"
+  signed_payload: "{timestamp}.{body}"
+  algorithm: sha256      # sha256 | sha1 | sha512
+  encoding: hex          # hex | base64
+  tolerance_seconds: 300 # reject old timestamps (replay protection); remove if the provider has none
+
+  # Preset B: plain HMAC of the body (GitHub-style "X-Hub-Signature-256: sha256=<hex>")
+  # header: x-hub-signature-256
+  # format: "sha256={signature}"
+  # signed_payload: "{body}"
+  # algorithm: sha256
+  # encoding: hex
+
+  # Preset C: Standard Webhooks / Svix (three headers, base64 secret "whsec_...")
+  # header: webhook-signature
+  # format: "{signature}"
+  # timestamp_header: webhook-timestamp
+  # signed_payload: "{header_webhook_id}.{timestamp}.{body}"
+  # algorithm: sha256
+  # encoding: base64
+  # secret_encoding: base64

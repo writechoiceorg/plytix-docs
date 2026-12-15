@@ -1,0 +1,17 @@
+name: sandbox
+variables:
+  - name: base_url
+    value: https://sandbox.example.com/v1
+  # Secrets come from collection/.env (git-ignored), never written here.
+  - name: api_key
+    value: "{{process.env.API_KEY}}"
+  # Fixtures: IDs of existing test resources that cases can reuse.
+  # - name: fixture_customer_id
+  #   value: cus_123
+  # Local webhook capture server (scripts/webhooks.sh). Keep the port in sync with WEBHOOK_PORT.
+  - name: webhook_url
+    value: http://localhost:3001
+  # Where a hosted page or 3DS challenge sends the person back. scripts/browser.py replaces it with its own
+  # http://localhost:3002/return; this value (one the provider accepts) is used when a flow runs without it.
+  - name: return_url
+    value: https://example.com/hosted-return

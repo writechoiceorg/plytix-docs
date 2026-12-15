@@ -1,0 +1,13 @@
+opencollection: 1.0.0
+
+info:
+  name: Plytix API
+
+# Auth for every request. Change type/key to match the API (see docs/config.md).
+# Cases in the "auth" category set `auth: none` to test calls without credentials.
+request:
+  auth:
+    type: apikey
+    key: Authorization
+    value: "{{api_key}}"
+    placement: header

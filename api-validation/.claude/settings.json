@@ -1,0 +1,49 @@
+{
+  "model": "opusplan",
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
+  "permissions": {
+    "allow": [
+      "Bash(python3 scripts/*)",
+      "Bash(scripts/run.sh *)",
+      "Bash(bru run *)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(scripts/webhooks.sh *)",
+      "Bash(curl -s http://localhost:*)"
+    ],
+    "deny": [
+      "Read(./collection/.env)",
+      "Read(./.env)",
+      "Edit(./reference/**)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/scripts/hooks/guard.py"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/scripts/hooks/stop_check.py"
+          }
+        ]
+      }
+    ]
+  }
+}

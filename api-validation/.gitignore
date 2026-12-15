@@ -1,0 +1,11 @@
+# Secrets: never commit
+.env
+collection/.env
+
+# Raw run reports: full responses, may hold client data. Evidence that matters
+# is saved as Bruno examples in collection/ by record.py.
+results/*
+!results/.gitkeep
+
+__pycache__/
+.claude/settings.local.json
