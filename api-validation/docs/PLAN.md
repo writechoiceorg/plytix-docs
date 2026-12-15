@@ -3,52 +3,75 @@
 Only the current phase is detailed. Decisions made at planning (2026-12-15, Marcos):
 - Tags are derived from the path resource, because the spec tags every operation `v3`.
 - The three supplements are merged into one working spec, so the inventory covers them.
+- Scope is the 85 operations Plytix marks `public`. Internal, removed, on-hold, pending and review operations (109 in all) are not tested.
 
 ## Roadmap
 
 | # | Phase | Type | What and why |
 |---|---|---|---|
-| 0 | Harness setup | discovery | Build the merged, tagged working spec; run inventory; configure auth and environment; one smoke case passing. Extra work compared with the template because of the single `v3` tag and the supplements. |
-| 1 | Spec intake | discovery | Review the inventory against the spec and the earlier findings in `../bruno-collection/` (read-only). Record already-known behaviors with `ledger.py import-known`, so they are not raised again. |
-| 2 | Use-case intake | discovery | Propose use cases from the spec for approval: product create to publish, bulk update with job tracking, assets and categories, accounts and memberships. Nothing is built before approval. |
-| 3 | Endpoint testing | delivery | One resource group per session, in the priority order below. |
+| 0 | Harness setup | discovery | Done 2026-12-15, see [PROGRESS.md](PROGRESS.md#phase-0-harness-setup-2026-12-15): 194 operations in 19 tags, PAT works, smoke case passes. |
+| 1 | Spec intake | discovery | Next. Cut the working spec down to the 85 public operations, record the earlier findings that apply to them as known behaviors, and approve the Phase 3 scope. |
+| 2 | Use-case intake | discovery | Propose use cases from the 85 public operations for approval: product create and update, bulk update with job tracking, assets and categories, accounts. Nothing is built before approval. |
+| 3 | Endpoint testing | delivery | One resource group per session, in the priority order below. Each write test creates its own data and cleans it up. |
 | 4 | Flow testing | delivery | One approved flow per session. |
 | 5 | Report and docs handoff | delivery | `/client-report`, spec correction proposals for the overlays, flow READMEs handed to the guides. |
 
-## Phase 0: Harness setup (discovery)
-Goal: the harness runs end to end against pim.dev with one passing smoke case and an inventory that matches the merged spec.
-Inputs: `reference/openapi-v3.json`, `reference/supplements/` (manifest.yaml defines merge order and the 5 overridden operations), `docs/brief.md`, `collection/.env` (filled by Marcos), `../fumadocs/scripts/api/lib/supplements.mjs` (read-only, as a reference for the merge rules).
+What changed in this re-plan: the scope shrank from 194 to 85 operations, so nine tag groups drop out entirely (channels, connections, e-catalogs, import profiles, PDF catalogs, product lists, relationship types, relationships, health). The visibility question is answered, and the Phase 3 order is shorter.
+
+## Scope (decided 2026-12-15)
+
+Source: `../fumadocs/upstream/visibility.yaml`, Plytix's decision per operation. Only `public` is tested.
+
+| Status | Operations | Not tested because |
+|---|---|---|
+| public | 85 | In scope |
+| internal | 43 | Plytix: not public. Channels, connections, e-catalogs, import profiles and PDF catalogs (8 each), plus `GET /is_alive`, `GET /is_ready`, `GET /metrics` |
+| removed | 8 | All of product-lists |
+| on-hold | 1 | `GET /product-relationships`: published schema does not match the live response (FB-024) |
+| pending | 40 | New in the spec, not yet classified by Plytix: asset and product category and static-list links, product-relationship types and link routes, bulk job cancel and job list |
+| review | 17 | Plytix asked to hold them (D14): categorization and attribute-definition link routes, and the generic `/{path}` routes of the supplements |
+
+In scope per tag: PROD 12, PFAM 12, PAGR 12, PCAT 8, PATT 8, ASST 8, ACAT 8, ALST 8, ACCT 5, BULK 4.
+
+## Phase 1: Spec intake (discovery)
+Goal: Phase 3 starts with a working spec that holds only the 85 public operations, and with the team's earlier findings on them recorded as known behaviors, so none is raised twice.
+Inputs: `../fumadocs/upstream/visibility.yaml` (read-only), `ledger/operations.csv`, `ledger/tags.csv`, `../bruno-collection/PLYTIX_FINDINGS.md` and `open-items.md` (read-only), `docs/standards.md` ("Known behaviors").
 Tasks:
-1. Build the merged working spec: baseline plus the supplements per `manifest.yaml` (the 5 `bulk/products` operations take the supplement version; the 4 bulk-job and 7 accounts operations are added). Keep it outside `reference/`, which stays untouched; the output location is open question 1.
-2. Derive a tag for every operation from its path resource (e.g. `products`, `product-categories`, `assets`, `bulk`, `accounts`; the probes `is_alive`, `is_ready` and `metrics` become `health`). Record the mapping in a small script so it is reproducible when a new spec arrives.
-3. Run `python3 scripts/inventory.py <merged spec>` and review `ledger/tags.csv`: tag codes must be short and unique. Fix them before the first case exists.
-4. Set `collection/opencollection.yml` and `collection/environments/sandbox.yml`: base URL `https://pim.dev.plytix.com/api/v3`, header `Authorization: Bearer {{process.env.API_KEY}}`.
-5. Marcos has filled `collection/.env`. Confirm the PAT works with one `curl` to `GET /products` (the token is never printed).
-6. Write the first version of `docs/config.md` from `../config/api-testing.config.md`: Dev host, PAT auth, 24-character hex ids, test-data naming prefix, cleanup rule. Check the older quirks list for what still applies (read-only).
-7. Scaffold one smoke case (`GET` on the products list, `happy`) with `scaffold.py case` and run it through `scripts/run.sh`.
-Outputs: merged spec and its build script, `ledger/operations.csv` and `ledger/tags.csv`, `docs/config.md`, collection config files, the smoke case with a saved `run pass` example.
+1. Copy the visibility decisions into `docs/visibility.yaml` (a dated snapshot, with a note saying where it came from and that Plytix's file is the source of truth). Teach `scripts/build_spec.py` to drop every operation not marked `public`, and to print what it dropped and why. Rebuild the working spec and re-run `inventory.py`.
+2. Clean the ledger: tags with no operations left are removed from `ledger/tags.csv`. Confirm the smoke case `PROD-GET-001` is still in scope.
+3. Read the earlier findings and open items. Keep only the ones about the 85 public operations. Turn each confirmed behavior into a row `op_id,param,behavior,verdict,source` and load it with `ledger.py import-known`. Map the old operation ids by method and path; anything that cannot be mapped is listed for Marcos, not guessed.
+4. Check `spec.py check` against the working spec. Plytix's next spec drop will list the excluded operations as removed. Make the comparison use the same scope, or have it ignore them, and note the change in `docs/config.md`.
+5. Note rate limits and PAT expiry in `docs/config.md`, from a few read-only calls and the response headers.
+6. Write the per-tag case estimate for Phase 3 and ask Marcos to approve the order.
+Outputs: `docs/visibility.yaml`, updated `scripts/build_spec.py`, `work/openapi-merged.json` (85 operations), `ledger/known.csv`, a scope table in PROGRESS.md.
 Done when:
-- [ ] Inventory count equals the merged spec's operation count (expected 194 = 183 + 11), proven by `python3 scripts/status.py` showing 194 operations.
-- [ ] The smoke case passes through `scripts/run.sh tag:<code>` with a saved example.
-- [ ] `python3 scripts/check.py` reports 0 errors.
-- [ ] Tag codes reviewed, recorded in PROGRESS.md and approved by Marcos.
-Out of scope: writing cases beyond the smoke case, editing `reference/`, anything outside `api-validation/`.
+- [ ] `python3 scripts/status.py` shows 85 operations in 10 tags, none from an excluded group.
+- [ ] `python3 scripts/build_spec.py` lists 109 operations dropped, by status (43 internal, 40 pending, 17 review, 8 removed, 1 on-hold).
+- [ ] Earlier findings on public operations are imported, proven by `python3 scripts/status.py --known --tag PROD` (and the other tags that have findings) listing them.
+- [ ] `python3 scripts/spec.py check` reports no operation changed against the current baseline and does not list excluded operations as removed.
+- [ ] `python3 scripts/check.py` shows 0 errors.
+- [ ] Phase 3 scope and order approved by Marcos, recorded in PROGRESS.md.
+Out of scope: testing any excluded operation, writing cases beyond the Phase 0 smoke case, editing `reference/` or anything outside `api-validation/`, building use cases (Phase 2).
 
 ## Phase 3 priority order (detailed later)
-1. **products** (about 36 operations): the core resource; the other groups hang off it, and many docs pages depend on it.
-2. **bulk** (5 baseline plus 4 jobs, 9 in all): new in December, with the 202 response typed only in the supplement, so it most needs live verification.
-3. **accounts** (7): new in December, small, and `auth-context` is the natural first call for developers.
-4. **product-categories, product-families, product-attribute-definitions, product-attribute-groups**: setup data that products need; high documentation traffic.
-5. **assets, asset-categories, asset-lists**
-6. **product-relationship-types and product-relationships, product-lists**
-7. **channels, connections, ecatalogs, pdf-catalogs, import-profiles**: lower traffic; confirm visibility with `../fumadocs/upstream/visibility.yaml` first.
-8. **health**: three operations, quick last.
+1. **PROD** products (12): the core resource; the other groups hang off it, and many docs pages depend on it.
+2. **BULK** (4): new in December, with the 202 response typed only in the supplement, so it most needs live verification.
+3. **ACCT** accounts (5): new in December, small, and `auth-context` is the natural first call for developers.
+4. **PCAT, PFAM, PATT, PAGR** (8, 12, 8, 12): setup data that products need; high documentation traffic.
+5. **ASST, ACAT, ALST** (8 each)
 
 ## Open questions
-1. Where does the merged working spec live? The hooks make `reference/` read-only and `spec.py check` reads it, so the merged file and its build script need a home (for example `work/`) that `inventory.py` and `check.py` accept. Answered in Phase 0, task 1.
-2. Does `spec.py check` and `/spec-update` still work with a merged spec, or does it compare only the baseline? Phase 0 verifies this.
-3. Does the Dev PAT have permission for every group (accounts and memberships, bulk jobs, connections)? Unknown until Phase 3; a missing permission makes the case `blocked`, not a finding.
-4. Which of the 183 operations are public? Phase 1 compares against `../fumadocs/upstream/visibility.yaml`; internal ones may be skipped or deprioritised.
+1. ~~Where does the merged working spec live?~~ Answered in Phase 0: `work/openapi-merged.json`, built by `scripts/build_spec.py`.
+2. Does `spec.py check` / `/spec-update` work with the working spec once it is cut to 85 operations? Phase 1, task 4.
+3. Does the Dev PAT have permission for every in-scope group (accounts, bulk)? Phase 3, per tag; a missing permission makes the case `blocked`, not a finding.
+4. ~~Which operations are public?~~ Answered: 85 (visibility.yaml, 2026-12-15).
 5. Does the account have enough data to test pagination and search (products, assets)? Phase 3 creates its own fixtures if not.
-6. Are the older Bruno findings in `../bruno-collection/` to be imported as known behaviors? Phase 1.
-7. Is the bulk jobs API enabled for this account ("large clients only")? Phase 3, bulk session.
+6. Which earlier findings still apply to the 85 on the Dec 3 spec? Phase 1, task 3.
+7. Is the bulk job lookup enabled for this account ("large clients only")? The job list route is pending and out of scope, so only the 4 bulk product operations are tested. Phase 3, BULK session.
+8. Does the PAT expire, and what are the rate limits? Phase 1, task 5.
+9. When Plytix classifies the 40 pending operations, do any join the scope? Phase 5, or earlier if David sends a new visibility decision (then update `docs/visibility.yaml`, rebuild, and test what is new).
+
+## Script opportunities
+- A wrapper that sets the WSL Node PATH, then calls `scripts/run.sh` (a plain shell found the Windows `bru` and failed).
+- A check that `work/openapi-merged.json` is newer than `reference/` and `docs/visibility.yaml`, so a stale working spec is caught before an inventory run.
+- A mapper from old `bruno-collection/` operation names to the new operation ids, for the Phase 1 import.
