@@ -3,4 +3,4 @@
 #   url:  downloaded with curl (public URL, or a raw link to the client's repo)
 #   path: copied from a file (absolute, or relative to this project folder), e.g. a shared drive or a checkout
 url: ""
-path: ""
+path: "../fumadocs/upstream/openapi-v3.json"
