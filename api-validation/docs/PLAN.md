@@ -17,7 +17,7 @@ Only the current phase is detailed. Decisions made at planning (2026-12-15, Marc
 | 4 | Flow testing | delivery | One approved flow per session. |
 | 5 | Report and docs handoff | delivery | `/client-report`, spec correction proposals for the overlays, flow READMEs handed to the guides. |
 
-What changed in this re-plan: Phase 1 is marked done and Phase 2 is detailed. One finding from Phase 1 shapes Phase 2: every route that lets a developer follow a bulk job (list jobs, get a job, get a job's sub-path) is out of scope (pending or review), and so are the dedicated link routes for categories and attribute groups. Flows that depend on them are limited to what the public routes allow, and some candidate use cases may be thinner than a developer would expect (see the notes in the candidate list).
+What changed in this re-plan: Phase 1 is marked done and Phase 2 is detailed. Correction made at the start of Phase 2: the first version of this note said every bulk-job route and the link routes were out of scope. That was wrong. In scope are `GET /-/bulk/-/jobs/{identifier}` (follow one job), and the link routes in the forward direction (product to category, family to attribute, attribute group to attribute). Out of scope are the job list, the job cancel, the generic `/{path}` routes of the supplements, the reverse-direction link routes, the asset and product category and static-list POST and DELETE routes, and everything about relationships and lists of products.
 
 ## Phase 2: Use-case intake (discovery)
 Goal: a short list of use cases (target 4 to 6), each approved by Marcos and registered as a flow, covering the workflows a developer needs with the 85 public operations.
@@ -25,10 +25,10 @@ Inputs: `ledger/operations.csv` (the 85 in scope), `usecases/_TEMPLATE.md`, `doc
 Candidate use cases to propose (Marcos decides which to keep, drop or add):
 1. **Create, read, update and delete a product** (PROD): the first thing every developer does. Delete only a product the flow created.
 2. **Find products with filters, fields and pagination** (PROD): the most used read path, and where earlier findings were densest.
-3. **Organise products with categories** (PCAT, PROD): create a category, put a product in it with the public routes only (the dedicated link routes are out of scope).
-4. **Define a family with attributes and attribute groups** (PFAM, PATT, PAGR): read the family, create an attribute and a group. Linking them is out of scope, so this may become an endpoint-only test.
-5. **Upload an asset and organise it** (ASST, ACAT, ALST): create an asset by URL, add it to a category and a list through the public routes.
-6. **Bulk-create or bulk-update products** (BULK): send a bulk request, get the 202 and the job id. Following the job is out of scope, so the flow ends at the 202 plus a check of the products themselves.
+3. **Organise products with categories** (PCAT, PROD): create a category, link a product to it with the `product-categorizations` link routes (product side only).
+4. **Define a family with attributes and attribute groups** (PFAM, PATT, PAGR): create an attribute, a group and a family, then link the attribute to the family and to the group with the forward link routes.
+5. **Upload an asset and organise it** (ASST, ACAT, ALST): create an asset by URL, then set its category through a PATCH (the category POST route is out of scope); asset lists have only create, read, update and delete.
+6. **Bulk-create or bulk-update products** (BULK): send a bulk request, get the 202 and the job id, then follow the job with `GET /-/bulk/-/jobs/{identifier}`. The job list and cancel are out of scope.
 7. **Who am I: account, users and memberships** (ACCT): the natural first call of an integration.
 Tasks:
 1. For each candidate, check every step against `ledger/operations.csv`. Mark steps with no public operation, steps that look async, and steps that need data the account does not have. Drop or shrink a candidate rather than leave a step the API cannot do.
@@ -59,8 +59,8 @@ Out of scope: building or running any flow, testing excluded operations, changin
 5. Is the bulk request enabled for this account ("large clients only")? Phase 3, BULK session.
 6. Does the PAT expire? No expiry is exposed. Ask David; any mid-run 401 is the signal. Phase 3.
 7. When Plytix classifies the 40 pending operations, do any join the scope? Phase 5, or earlier if David sends a new visibility decision (then update `docs/visibility.yaml`, rebuild, test what is new).
-8. How does a developer follow a bulk job when every job route is out of scope? New. Phase 2, use case 6: ask Marcos whether to keep the flow short or ask David to classify the job routes.
-9. How does a developer link categories and attribute groups when the dedicated link routes are held for review? New. Phase 2, use cases 3 and 4: the public routes may allow it through a PATCH on the product or family; confirm live in Phase 3.
+8. ~~How does a developer follow a bulk job?~~ Answered in Phase 2: `GET /-/bulk/-/jobs/{identifier}` is public, so the flow can poll one job.
+9. ~~How does a developer link categories and attribute groups?~~ Answered in Phase 2: the forward link routes are public.
 10. Should the results-reviewer agent run at the end of each phase? It was not loaded in this session. Starting Claude fresh from `api-validation/` loads it.
 
 ## Script opportunities
