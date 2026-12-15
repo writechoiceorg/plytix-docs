@@ -1,40 +1,39 @@
 # Project brief: Plytix — API testing
 
-<!-- Run /kickoff: Claude interviews you and fills this in. "unknown" is a valid answer. -->
-
 ## 1. Goal
-What the client needs and why, in 2–3 sentences.
+Verify the Plytix PIM API v3 (December 3, 2026 spec plus the Product Bulk, Bulk Jobs and Accounts supplements) against the live Dev environment, so the developer docs describe what the API really does. Discrepancies become findings for Plytix and inputs for the docs overlays.
 Success: every operation and every approved use case has a status backed by a saved Bruno example, approved flows run automatically, and the client gets a findings report.
 
 ## 2. Context
-- Product: <what the API does, industry>
-- Audience of the docs: <developers, partners, internal>
-- Spec: <file in reference/, version, source>
-- Sandbox: <URL, limits, resets, how to get credentials>
-- Webhooks: <none / list of events / unknown>. Signing scheme and secret: <known / unknown>
-- Browser-only steps (3DS, hosted checkout, OAuth consent): <known / unknown>
-- Existing docs or previous work: <links>
+- Product: Plytix, a Product Information Management (PIM) platform; the API manages products, assets, categories, families, attributes, relationships and bulk jobs.
+- Audience of the docs: developers integrating with Plytix PIM (public developer docs built by WriteChoice).
+- Spec: reference/openapi-v3.json (Dec 3, 2026 baseline, received 2026-12-04 from David at Plytix). Supplements in reference/supplements/ (product-bulks, bulk-jobs, backend-accounts-v3) are not merged into the baseline file.
+- Sandbox: https://pim.dev.plytix.com/api/v3 (Plytix Dev environment). A personal access token (PAT) is sent as `Authorization: Bearer`, with no token exchange. Provided by Plytix; stored in collection/.env as API_KEY.
+- Webhooks: unknown, none expected. Signing scheme and secret: unknown.
+- Browser-only steps (3DS, hosted checkout, OAuth consent): none known.
+- Existing docs or previous work: earlier live-testing findings in `../bruno-collection/` and `../config/api-testing.config.md` (read-only inputs; never edit from here), and the live docs site in `../fumadocs/`.
 
 ## 3. Deliverables
 - Bruno collection: endpoint cases and use-case flows (evidence, runnable)
 - `ledger/` (the only source of status)
 - Generated READMEs per tag and per flow (flow READMEs feed the docs guides)
 - `reports/report.md` for the client: issues in plain words, with what we need from them (reviewed before sending)
-- <other: guides to write, spec corrections to propose>
+- Spec correction proposals for the overlay pipeline
 
 ## 4. Use cases
-- Person guiding the test: <name>
-- Requested so far: <UC list with one line each, or "none yet: propose from the spec for my approval">
+- Person guiding the test: Marcos
+- Requested so far: none yet; propose from the spec for approval.
 
 ## 5. Known vs unknown
-- Known: <scope, auth method, priority tags>
-- Unknown: <undocumented endpoints, status gating, rate limits, webhooks>
+- Known: scope is the full V3 spec plus the three supplements; auth is a Dev PAT as Bearer; write tests are allowed on Dev, but only on data the tests create themselves.
+- Unknown: priority tags, undocumented endpoints, status gating, rate limits, webhooks, and which endpoints the Dev account is permitted to use.
 
 ## 6. Constraints
-- Deadlines: <dates>
+- Deadlines: none.
 - Never edit reference/ (client spec). Spec problems become findings.
-- No credentials in files; collection/.env only. Never call production.
-- <client-specific: data we must not create, accounts we must not touch>
+- No credentials in files; collection/.env only. Never call production (pim.plytix.com).
+- Create, update and delete only test data that the tests create and clean up. Never modify or delete existing records on Dev.
+- Never read, edit or commit files outside api-validation/.
 
 ## 7. Results standard
 Follow docs/standards.md (IDs, statuses, failure categories, evidence, re-run rule).
