@@ -1,0 +1,6 @@
+info:
+  name: UC-006-update-many-products-in-one-request-and
+  type: folder
+  seq: 6
+request:
+  auth: inherit

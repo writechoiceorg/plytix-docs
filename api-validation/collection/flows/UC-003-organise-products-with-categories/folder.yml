@@ -1,0 +1,6 @@
+info:
+  name: UC-003-organise-products-with-categories
+  type: folder
+  seq: 3
+request:
+  auth: inherit

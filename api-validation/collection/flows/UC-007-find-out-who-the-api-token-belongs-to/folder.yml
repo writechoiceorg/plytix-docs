@@ -1,0 +1,6 @@
+info:
+  name: UC-007-find-out-who-the-api-token-belongs-to
+  type: folder
+  seq: 7
+request:
+  auth: inherit

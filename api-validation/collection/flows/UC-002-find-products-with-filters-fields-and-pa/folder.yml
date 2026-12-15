@@ -1,0 +1,6 @@
+info:
+  name: UC-002-find-products-with-filters-fields-and-pa
+  type: folder
+  seq: 2
+request:
+  auth: inherit

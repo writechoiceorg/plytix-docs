@@ -1,0 +1,6 @@
+info:
+  name: UC-001-create-update-and-delete-a-product
+  type: folder
+  seq: 1
+request:
+  auth: inherit

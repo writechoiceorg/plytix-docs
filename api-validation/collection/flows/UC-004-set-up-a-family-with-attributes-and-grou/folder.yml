@@ -1,0 +1,6 @@
+info:
+  name: UC-004-set-up-a-family-with-attributes-and-grou
+  type: folder
+  seq: 4
+request:
+  auth: inherit
