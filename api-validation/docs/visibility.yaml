@@ -1,0 +1,221 @@
+# Snapshot of Plytix's decision per operation (copy of fumadocs/upstream/visibility.yaml, taken 2026-12-15).
+# Plytix's file is the source of truth: when it changes, copy it again and run
+#   python3 scripts/build_spec.py && python3 scripts/inventory.py
+# scripts/build_spec.py tests only `public` operations and drops the rest from the working spec.
+# Values: public | internal | removed | pending | on-hold | review
+operations:
+  "GET /api/v3/asset-categories": public
+  "POST /api/v3/asset-categories": public
+  "GET /api/v3/asset-categories/{identifier}": public
+  "PATCH /api/v3/asset-categories/{identifier}": public
+  "DELETE /api/v3/asset-categories/{identifier}": public
+  "GET /api/v3/asset-categories/{identifier}/{path}": public
+  "PATCH /api/v3/asset-categories/{identifier}/{path}": public
+  "DELETE /api/v3/asset-categories/{identifier}/{path}": public
+  "GET /api/v3/asset-lists": public
+  "POST /api/v3/asset-lists": public
+  "GET /api/v3/asset-lists/{identifier}": public
+  "PATCH /api/v3/asset-lists/{identifier}": public
+  "DELETE /api/v3/asset-lists/{identifier}": public
+  "GET /api/v3/asset-lists/{identifier}/{path}": public
+  "PATCH /api/v3/asset-lists/{identifier}/{path}": public
+  "DELETE /api/v3/asset-lists/{identifier}/{path}": public
+  "GET /api/v3/assets": public
+  "POST /api/v3/assets": public
+  "GET /api/v3/assets/{identifier}": public
+  "PATCH /api/v3/assets/{identifier}": public
+  "DELETE /api/v3/assets/{identifier}": public
+  "POST /api/v3/assets/{identifier}/categories": pending
+  "DELETE /api/v3/assets/{identifier}/categories/{id}": pending
+  "POST /api/v3/assets/{identifier}/static_lists": pending
+  "DELETE /api/v3/assets/{identifier}/static_lists/{id}": pending
+  "GET /api/v3/assets/{identifier}/{path}": public
+  "PATCH /api/v3/assets/{identifier}/{path}": public
+  "DELETE /api/v3/assets/{identifier}/{path}": public
+  "GET /api/v3/channels": internal
+  "POST /api/v3/channels": internal
+  "GET /api/v3/channels/{identifier}": internal
+  "PATCH /api/v3/channels/{identifier}": internal
+  "DELETE /api/v3/channels/{identifier}": internal
+  "GET /api/v3/channels/{identifier}/{path}": internal
+  "PATCH /api/v3/channels/{identifier}/{path}": internal
+  "DELETE /api/v3/channels/{identifier}/{path}": internal
+  "GET /api/v3/connections": internal
+  "POST /api/v3/connections": internal
+  "GET /api/v3/connections/{identifier}": internal
+  "PATCH /api/v3/connections/{identifier}": internal
+  "DELETE /api/v3/connections/{identifier}": internal
+  "GET /api/v3/connections/{identifier}/{path}": internal
+  "PATCH /api/v3/connections/{identifier}/{path}": internal
+  "DELETE /api/v3/connections/{identifier}/{path}": internal
+  "GET /api/v3/ecatalogs": internal
+  "POST /api/v3/ecatalogs": internal
+  "GET /api/v3/ecatalogs/{identifier}": internal
+  "PATCH /api/v3/ecatalogs/{identifier}": internal
+  "DELETE /api/v3/ecatalogs/{identifier}": internal
+  "GET /api/v3/ecatalogs/{identifier}/{path}": internal
+  "PATCH /api/v3/ecatalogs/{identifier}/{path}": internal
+  "DELETE /api/v3/ecatalogs/{identifier}/{path}": internal
+  "GET /api/v3/import-profiles": internal
+  "POST /api/v3/import-profiles": internal
+  "GET /api/v3/import-profiles/{identifier}": internal
+  "PATCH /api/v3/import-profiles/{identifier}": internal
+  "DELETE /api/v3/import-profiles/{identifier}": internal
+  "GET /api/v3/import-profiles/{identifier}/{path}": internal
+  "PATCH /api/v3/import-profiles/{identifier}/{path}": internal
+  "DELETE /api/v3/import-profiles/{identifier}/{path}": internal
+  "GET /api/v3/pdf-catalogs": internal
+  "POST /api/v3/pdf-catalogs": internal
+  "GET /api/v3/pdf-catalogs/{identifier}": internal
+  "PATCH /api/v3/pdf-catalogs/{identifier}": internal
+  "DELETE /api/v3/pdf-catalogs/{identifier}": internal
+  "GET /api/v3/pdf-catalogs/{identifier}/{path}": internal
+  "PATCH /api/v3/pdf-catalogs/{identifier}/{path}": internal
+  "DELETE /api/v3/pdf-catalogs/{identifier}/{path}": internal
+  "GET /api/v3/product-attribute-groups": public
+  "POST /api/v3/product-attribute-groups": public
+  "GET /api/v3/product-attribute-groups/{identifier}": public
+  "PATCH /api/v3/product-attribute-groups/{identifier}": public
+  "DELETE /api/v3/product-attribute-groups/{identifier}": public
+  "GET /api/v3/product-attribute-groups/{identifier}/{path}": public
+  "PATCH /api/v3/product-attribute-groups/{identifier}/{path}": public
+  "DELETE /api/v3/product-attribute-groups/{identifier}/{path}": public
+  "GET /api/v3/product-categories": public
+  "POST /api/v3/product-categories": public
+  "GET /api/v3/product-categories/{identifier}": public
+  "PATCH /api/v3/product-categories/{identifier}": public
+  "DELETE /api/v3/product-categories/{identifier}": public
+  "GET /api/v3/product-categories/{identifier}/{path}": public
+  "PATCH /api/v3/product-categories/{identifier}/{path}": public
+  "DELETE /api/v3/product-categories/{identifier}/{path}": public
+  "GET /api/v3/product-families": public
+  "POST /api/v3/product-families": public
+  "GET /api/v3/product-families/{identifier}": public
+  "PATCH /api/v3/product-families/{identifier}": public
+  "DELETE /api/v3/product-families/{identifier}": public
+  "GET /api/v3/product-families/{identifier}/{path}": public
+  "PATCH /api/v3/product-families/{identifier}/{path}": public
+  "DELETE /api/v3/product-families/{identifier}/{path}": public
+  "GET /api/v3/product-relationships": on-hold
+  "GET /api/v3/products": public
+  "POST /api/v3/products": public
+  "GET /api/v3/products/{identifier}": public
+  "PATCH /api/v3/products/{identifier}": public
+  "DELETE /api/v3/products/{identifier}": public
+  "POST /api/v3/products/{identifier}/static_lists": pending
+  "DELETE /api/v3/products/{identifier}/static_lists/{id}": pending
+  "GET /api/v3/products/{identifier}/{path}": public
+  "PATCH /api/v3/products/{identifier}/{path}": public
+  "DELETE /api/v3/products/{identifier}/{path}": public
+  "GET /is_alive": internal
+  "GET /is_ready": internal
+  "GET /metrics": internal
+  # 2026-10-22: new in the 2026-10-19 spec (relationship types replace the relationships API).
+  # 2026-11-09: Plytix wants all 11 public. David (Slack): "The endpoints public in the latest
+  # spec should be the one public." Kept pending until ops/relationships.yaml has their
+  # descriptions: switching them to public fails api:build with 6 "no description" errors and
+  # GET .../{path} 200 rendering as null. Set them to public in the same change as those edits.
+  "GET /api/v3/product-relationship-types": pending
+  "POST /api/v3/product-relationship-types": pending
+  "GET /api/v3/product-relationship-types/{identifier}": pending
+  "DELETE /api/v3/product-relationship-types/{identifier}": pending
+  "PATCH /api/v3/product-relationship-types/{identifier}": pending
+  "GET /api/v3/product-relationship-types/{identifier}/{path}": pending
+  "DELETE /api/v3/product-relationship-types/{identifier}/{path}": pending
+  "PATCH /api/v3/product-relationship-types/{identifier}/{path}": pending
+
+  # --- 2026-12-04: 2026-12-03 baseline and the December supplements -------------
+  # See upstream/CHANGES.md. Decisions (WriteChoice, 2026-12-04, pending David):
+  # - /product-attribute-definitions replaces /product-attributes (public, ATTR-30).
+  # - Link routes: one side public per link, replacing the routes that were public
+  #   (product -> category, family -> attribute, attribute group -> attribute). The
+  #   mirror routes from the other side are held for review. Product relationship
+  #   links stay pending, as the routes they replace were.
+  # - /product-lists replaces /pim-product-lists, which was removed: stays removed.
+  # - Bulk: product bulk create, update and delete and the job lookup are public;
+  #   job search and cancel are pending; the generic /{path} routes from the
+  #   supplement exports are held for review (D14). Accounts: auth-context and the
+  #   users and memberships list and get are public; their /{path} routes, review.
+  # - Removed upstream since 2026-10-19 (dropped from this file): the old
+  #   product-attributes, family attribute, attribute-group, category, channel,
+  #   e-catalog, product data sheet and relationship link routes, and pim-product-lists.
+  "GET /api/v3/products/{product_identifier}/-/link/product-categorizations/product_category_id/{product_category_id}": public
+  "POST /api/v3/products/{product_identifier}/-/link/product-categorizations/product_category_id/{product_category_id}": public
+  "PATCH /api/v3/products/{product_identifier}/-/link/product-categorizations/product_category_id/{product_category_id}": public
+  "DELETE /api/v3/products/{product_identifier}/-/link/product-categorizations/product_category_id/{product_category_id}": public
+  "GET /api/v3/product-families/{product_family_id}/-/link/product-family-attributes/product_attribute_definition_id/{attribute_identifier}": public
+  "POST /api/v3/product-families/{product_family_id}/-/link/product-family-attributes/product_attribute_definition_id/{attribute_identifier}": public
+  "PATCH /api/v3/product-families/{product_family_id}/-/link/product-family-attributes/product_attribute_definition_id/{attribute_identifier}": public
+  "DELETE /api/v3/product-families/{product_family_id}/-/link/product-family-attributes/product_attribute_definition_id/{attribute_identifier}": public
+  "GET /api/v3/product-attribute-groups/{product_attribute_group_id}/-/link/product-attribute-groupings/product_attribute_definition_id/{attribute_identifier}": public
+  "POST /api/v3/product-attribute-groups/{product_attribute_group_id}/-/link/product-attribute-groupings/product_attribute_definition_id/{attribute_identifier}": public
+  "PATCH /api/v3/product-attribute-groups/{product_attribute_group_id}/-/link/product-attribute-groupings/product_attribute_definition_id/{attribute_identifier}": public
+  "DELETE /api/v3/product-attribute-groups/{product_attribute_group_id}/-/link/product-attribute-groupings/product_attribute_definition_id/{attribute_identifier}": public
+  "POST /api/v3/-/bulk/products": public
+  "PATCH /api/v3/-/bulk/products": public
+  "DELETE /api/v3/-/bulk/products": public
+  "GET /api/v3/product-attribute-definitions": public
+  "POST /api/v3/product-attribute-definitions": public
+  "GET /api/v3/product-attribute-definitions/{identifier}": public
+  "PATCH /api/v3/product-attribute-definitions/{identifier}": public
+  "DELETE /api/v3/product-attribute-definitions/{identifier}": public
+  "GET /api/v3/product-attribute-definitions/{identifier}/{path}": public
+  "PATCH /api/v3/product-attribute-definitions/{identifier}/{path}": public
+  "DELETE /api/v3/product-attribute-definitions/{identifier}/{path}": public
+  "GET /api/v3/-/bulk/-/jobs/{identifier}": public
+  "GET /api/v3/-/auth-context": public
+  "GET /api/v3/memberships": public
+  "GET /api/v3/memberships/{identifier}": public
+  "GET /api/v3/users": public
+  "GET /api/v3/users/{identifier}": public
+  "GET /api/v3/product-categories/{product_category_id}/-/link/product-categorizations/product_id/{product_identifier}": review
+  "POST /api/v3/product-categories/{product_category_id}/-/link/product-categorizations/product_id/{product_identifier}": review
+  "PATCH /api/v3/product-categories/{product_category_id}/-/link/product-categorizations/product_id/{product_identifier}": review
+  "DELETE /api/v3/product-categories/{product_category_id}/-/link/product-categorizations/product_id/{product_identifier}": review
+  "GET /api/v3/product-attribute-definitions/{attribute_identifier}/-/link/product-family-attributes/product_family_id/{product_family_id}": review
+  "POST /api/v3/product-attribute-definitions/{attribute_identifier}/-/link/product-family-attributes/product_family_id/{product_family_id}": review
+  "PATCH /api/v3/product-attribute-definitions/{attribute_identifier}/-/link/product-family-attributes/product_family_id/{product_family_id}": review
+  "DELETE /api/v3/product-attribute-definitions/{attribute_identifier}/-/link/product-family-attributes/product_family_id/{product_family_id}": review
+  "GET /api/v3/product-attribute-definitions/{attribute_identifier}/-/link/product-attribute-groupings/product_attribute_group_id/{product_attribute_group_id}": review
+  "POST /api/v3/product-attribute-definitions/{attribute_identifier}/-/link/product-attribute-groupings/product_attribute_group_id/{product_attribute_group_id}": review
+  "PATCH /api/v3/product-attribute-definitions/{attribute_identifier}/-/link/product-attribute-groupings/product_attribute_group_id/{product_attribute_group_id}": review
+  "DELETE /api/v3/product-attribute-definitions/{attribute_identifier}/-/link/product-attribute-groupings/product_attribute_group_id/{product_attribute_group_id}": review
+  "PATCH /api/v3/-/bulk/products/{path}": review
+  "DELETE /api/v3/-/bulk/products/{path}": review
+  "GET /api/v3/-/bulk/-/jobs/{identifier}/{path}": review
+  "GET /api/v3/memberships/{identifier}/{path}": review
+  "GET /api/v3/users/{identifier}/{path}": review
+  "GET /api/v3/products/{product_identifier}/-/link/product-relationships/product_relationship_type_id/{product_relationship_type_id}/from_product_id/{from_product_id}": pending
+  "POST /api/v3/products/{product_identifier}/-/link/product-relationships/product_relationship_type_id/{product_relationship_type_id}/from_product_id/{from_product_id}": pending
+  "PATCH /api/v3/products/{product_identifier}/-/link/product-relationships/product_relationship_type_id/{product_relationship_type_id}/from_product_id/{from_product_id}": pending
+  "DELETE /api/v3/products/{product_identifier}/-/link/product-relationships/product_relationship_type_id/{product_relationship_type_id}/from_product_id/{from_product_id}": pending
+  "GET /api/v3/products/{product_identifier}/-/link/product-relationships/from_product_id/{from_product_id}/product_relationship_type_id/{product_relationship_type_id}": pending
+  "POST /api/v3/products/{product_identifier}/-/link/product-relationships/from_product_id/{from_product_id}/product_relationship_type_id/{product_relationship_type_id}": pending
+  "PATCH /api/v3/products/{product_identifier}/-/link/product-relationships/from_product_id/{from_product_id}/product_relationship_type_id/{product_relationship_type_id}": pending
+  "DELETE /api/v3/products/{product_identifier}/-/link/product-relationships/from_product_id/{from_product_id}/product_relationship_type_id/{product_relationship_type_id}": pending
+  "GET /api/v3/products/{product_identifier}/-/link/product-relationships/product_relationship_type_id/{product_relationship_type_id}/to_product_id/{to_product_id}": pending
+  "POST /api/v3/products/{product_identifier}/-/link/product-relationships/product_relationship_type_id/{product_relationship_type_id}/to_product_id/{to_product_id}": pending
+  "PATCH /api/v3/products/{product_identifier}/-/link/product-relationships/product_relationship_type_id/{product_relationship_type_id}/to_product_id/{to_product_id}": pending
+  "DELETE /api/v3/products/{product_identifier}/-/link/product-relationships/product_relationship_type_id/{product_relationship_type_id}/to_product_id/{to_product_id}": pending
+  "GET /api/v3/products/{product_identifier}/-/link/product-relationships/to_product_id/{to_product_id}/product_relationship_type_id/{product_relationship_type_id}": pending
+  "POST /api/v3/products/{product_identifier}/-/link/product-relationships/to_product_id/{to_product_id}/product_relationship_type_id/{product_relationship_type_id}": pending
+  "PATCH /api/v3/products/{product_identifier}/-/link/product-relationships/to_product_id/{to_product_id}/product_relationship_type_id/{product_relationship_type_id}": pending
+  "DELETE /api/v3/products/{product_identifier}/-/link/product-relationships/to_product_id/{to_product_id}/product_relationship_type_id/{product_relationship_type_id}": pending
+  "GET /api/v3/product-relationship-types/{product_relationship_type_id}/-/link/product-relationships/to_product_id/{to_product_id}/from_product_id/{from_product_id}": pending
+  "POST /api/v3/product-relationship-types/{product_relationship_type_id}/-/link/product-relationships/to_product_id/{to_product_id}/from_product_id/{from_product_id}": pending
+  "PATCH /api/v3/product-relationship-types/{product_relationship_type_id}/-/link/product-relationships/to_product_id/{to_product_id}/from_product_id/{from_product_id}": pending
+  "DELETE /api/v3/product-relationship-types/{product_relationship_type_id}/-/link/product-relationships/to_product_id/{to_product_id}/from_product_id/{from_product_id}": pending
+  "GET /api/v3/product-relationship-types/{product_relationship_type_id}/-/link/product-relationships/from_product_id/{from_product_id}/to_product_id/{to_product_id}": pending
+  "POST /api/v3/product-relationship-types/{product_relationship_type_id}/-/link/product-relationships/from_product_id/{from_product_id}/to_product_id/{to_product_id}": pending
+  "PATCH /api/v3/product-relationship-types/{product_relationship_type_id}/-/link/product-relationships/from_product_id/{from_product_id}/to_product_id/{to_product_id}": pending
+  "DELETE /api/v3/product-relationship-types/{product_relationship_type_id}/-/link/product-relationships/from_product_id/{from_product_id}/to_product_id/{to_product_id}": pending
+  "POST /api/v3/-/{action}/-/jobs/{job_id}/cancel": pending
+  "GET /api/v3/-/bulk/-/jobs": pending
+  "GET /api/v3/product-lists": removed
+  "POST /api/v3/product-lists": removed
+  "GET /api/v3/product-lists/{identifier}": removed
+  "PATCH /api/v3/product-lists/{identifier}": removed
+  "DELETE /api/v3/product-lists/{identifier}": removed
+  "GET /api/v3/product-lists/{identifier}/{path}": removed
+  "PATCH /api/v3/product-lists/{identifier}/{path}": removed
+  "DELETE /api/v3/product-lists/{identifier}/{path}": removed

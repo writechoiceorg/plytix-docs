@@ -4,17 +4,8 @@ accounts,ACCT,ACCT-accounts
 asset-lists,ALST,ALST-asset-lists
 assets,ASST,ASST-assets
 bulk,BULK,BULK-bulk
-channels,CHAN,CHAN-channels
-connections,CONN,CONN-connections
-ecatalogs,ECAT,ECAT-ecatalogs
-health,HEAL,HEAL-health
-import-profiles,IMPR,IMPR-import-profiles
 product-attribute-groups,PAGR,PAGR-product-attribute-groups
 product-attribute-definitions,PATT,PATT-product-attribute-definitions
 product-categories,PCAT,PCAT-product-categories
-pdf-catalogs,PDFC,PDFC-pdf-catalogs
 product-families,PFAM,PFAM-product-families
-product-lists,PLST,PLST-product-lists
-product-relationships,PREL,PREL-product-relationships
 products,PROD,PROD-products
-product-relationship-types,PRTY,PRTY-product-relationship-types

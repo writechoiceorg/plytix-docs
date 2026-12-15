@@ -53,7 +53,9 @@ def operations(spec):
 
 
 def compare(new_path):
-    new_spec, _ = load_spec(new_path)
+    # Local change: the new baseline goes through the same merge and scope as the working spec.
+    from build_spec import build
+    new_spec = build(new_path)[0]
     current = find_spec()
     old_spec = load_spec(current)[0] if current else {}
     old, new = operations(old_spec), operations(new_spec)
@@ -81,7 +83,8 @@ def main():
     for kind, items in diff.items():
         if items:
             print(f"  {kind}: " + ", ".join(items[:15]) + (" ..." if len(items) > 15 else ""))
-    same_bytes = current and current.read_bytes() == fetched.read_bytes()
+    baseline = REFERENCE / "openapi-v3.json"
+    same_bytes = baseline.exists() and baseline.read_bytes() == fetched.read_bytes()
     if sys.argv[1] == "check":
         if any(diff.values()) or not same_bytes:
             print("next: python3 scripts/spec.py pull")
@@ -89,12 +92,10 @@ def main():
     if same_bytes:
         print("the spec in reference/ is already this version: nothing to pull")
         return
-    REFERENCE.mkdir(exist_ok=True)
-    target = current if current and current.suffix.lower() == fetched.suffix.lower() else REFERENCE / fetched.name.split("-", 4)[-1]
-    if current and target != current:
-        current.unlink()  # one spec in reference/: the format changed (JSON <-> YAML)
-    shutil.copyfile(fetched, target)
-    print(f"replaced {rel(target)} from {source}")
+    shutil.copyfile(fetched, baseline)
+    print(f"replaced {rel(baseline)} from {source}")
+    if subprocess.run([sys.executable, str(ROOT / "scripts" / "build_spec.py")]).returncode:
+        sys.exit(1)
     sys.exit(subprocess.run([sys.executable, str(ROOT / "scripts" / "inventory.py")]).returncode)
 
 

@@ -22,6 +22,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 REF = ROOT / "reference"
 OUT = ROOT / "work" / "openapi-merged.json"
+VISIBILITY = ROOT / "docs" / "visibility.yaml"
 METHODS = ("get", "put", "post", "delete", "patch", "options", "head", "trace")
 DOC_KEYS = {"description", "summary", "title", "example", "examples", "operationId", "tags"}
 
@@ -58,8 +59,9 @@ def tag_for(path):
     return TAG_OF.get(first, first.replace("_", "-"))
 
 
-def main():
-    spec = json.loads((REF / "openapi-v3.json").read_text(encoding="utf-8"))
+def build(baseline=None):
+    """Return (spec, merge log, dropped operations by status). spec.py reuses this to compare a new baseline."""
+    spec = json.loads(Path(baseline or REF / "openapi-v3.json").read_text(encoding="utf-8"))
     manifest = yaml.safe_load((REF / "supplements" / "manifest.yaml").read_text(encoding="utf-8")) or {}
     problems = []
     log = []
@@ -102,6 +104,20 @@ def main():
     if problems:
         sys.exit("merge problems:\n  " + "\n  ".join(problems))
 
+    # Scope: only operations Plytix marks public are tested (docs/visibility.yaml).
+    dropped = {}
+    if VISIBILITY.exists():
+        vis = (yaml.safe_load(VISIBILITY.read_text(encoding="utf-8")) or {}).get("operations") or {}
+        for path in list(spec["paths"]):
+            item = spec["paths"][path]
+            for m in METHODS:
+                if isinstance(item.get(m), dict):
+                    status = vis.get(f"{m.upper()} {path}", "unclassified")
+                    if status != "public":
+                        del item[m]
+                        dropped.setdefault(status, []).append(f"{m.upper()} {path}")
+            if not any(m in item for m in METHODS):
+                del spec["paths"][path]
     count = 0
     for path, item in spec["paths"].items():
         for m in METHODS:
@@ -110,10 +126,19 @@ def main():
                 count += 1
     spec["tags"] = [{"name": t} for t in sorted({o["tags"][0] for i in spec["paths"].values()
                                                   for m, o in i.items() if m in METHODS})]
+    return spec, log, dropped
+
+
+def main():
+    spec, log, dropped = build()
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(json.dumps(spec, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print("\n".join(log))
-    print(f"{OUT.relative_to(ROOT)}: {count} operations in {len(spec['tags'])} tags")
+    for status, keys in sorted(dropped.items()):
+        print(f"dropped {len(keys):3} {status}")
+    count = sum(1 for i in spec["paths"].values() for m in i if m in METHODS)
+    print(f"{OUT.relative_to(ROOT)}: {count} operations in {len(spec['tags'])} tags; "
+          f"{sum(len(k) for k in dropped.values())} out of scope")
 
 
 if __name__ == "__main__":
