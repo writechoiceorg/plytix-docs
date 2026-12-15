@@ -2,7 +2,7 @@
 
 # Bruno collection
 
-85 operations · 1 cases (1 pass) · 0 flows. Run from the project root with `scripts/run.sh`.
+85 operations · 1 cases (1 pass) · 7 flows. Run from the project root with `scripts/run.sh`.
 
 ## Endpoints
 
@@ -18,3 +18,15 @@
 | PCAT | [product-categories](endpoints/PCAT-product-categories/) | 8 | 0 |
 | PFAM | [product-families](endpoints/PFAM-product-families/) | 12 | 0 |
 | PROD | [products](endpoints/PROD-products/) | 12 | 1 |
+
+## Use-case flows
+
+| ID | Use case | Status | Automation |
+| --- | --- | --- | --- |
+| UC-001 | [Create, update and delete a product](flows/UC-001-create-update-and-delete-a-product/) | not tested | full |
+| UC-002 | [Find products with filters, fields and pages](flows/UC-002-find-products-with-filters-fields-and-pa/) | not tested | full |
+| UC-003 | [Organise products with categories](flows/UC-003-organise-products-with-categories/) | not tested | full |
+| UC-004 | [Set up a family with attributes and groups](flows/UC-004-set-up-a-family-with-attributes-and-grou/) | not tested | full |
+| UC-005 | [Upload an asset and organise it](flows/UC-005-upload-an-asset-and-organise-it/) | not tested | full |
+| UC-006 | [Update many products in one request and follow the job](flows/UC-006-update-many-products-in-one-request-and/) | not tested | full |
+| UC-007 | [Find out who the API token belongs to](flows/UC-007-find-out-who-the-api-token-belongs-to/) | not tested | full |

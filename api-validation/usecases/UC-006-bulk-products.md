@@ -1,6 +1,6 @@
 # UC-006: Update many products in one request and follow the job
 
-Requested by: Marcos · Approved by: · Guide target: new guide: bulk operations
+Requested by: Marcos · Approved by: Marcos, 2026-12-15 · Guide target: new guide: bulk operations
 
 ## Goal
 Send one request that changes several products and check how it finished.

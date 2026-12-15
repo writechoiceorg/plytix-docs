@@ -1,6 +1,6 @@
 # UC-004: Set up a family with attributes and groups
 
-Requested by: Marcos · Approved by: · Guide target: new guide: product model setup
+Requested by: Marcos · Approved by: Marcos, 2026-12-15 · Guide target: new guide: product model setup
 
 ## Goal
 Create an attribute, an attribute group and a product family, then connect them.

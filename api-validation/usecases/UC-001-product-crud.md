@@ -1,6 +1,6 @@
 # UC-001: Create, update and delete a product
 
-Requested by: Marcos · Approved by: · Guide target: new guide: product basics
+Requested by: Marcos · Approved by: Marcos, 2026-12-15 · Guide target: new guide: product basics
 
 ## Goal
 Create a product, read it back, change it and delete it.

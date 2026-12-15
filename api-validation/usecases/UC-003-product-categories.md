@@ -1,6 +1,6 @@
 # UC-003: Organise products with categories
 
-Requested by: Marcos · Approved by: · Guide target: new guide: categories
+Requested by: Marcos · Approved by: Marcos, 2026-12-15 · Guide target: new guide: categories
 
 ## Goal
 Put a product into a category and take it out again.

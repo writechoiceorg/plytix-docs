@@ -8,7 +8,7 @@
 
 ## Summary
 
-We tested **1 of 85 operations** against the sandbox environment (`pim.dev.plytix.com`). Nothing needs action from you.
+We tested **1 of 85 operations** and **0 end-to-end use cases** against the sandbox environment (`pim.dev.plytix.com`). Nothing needs action from you.
 
 <!-- summary:start -->
 _Write the summary here: what was tested, the two or three things that matter most, and what happens next. Plain words, no counts (the line above is generated), no internal IDs._

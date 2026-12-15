@@ -31,3 +31,17 @@ Status at the end:
 85 operations, 1 with cases, 1 cases
 PROD 12 ops, 1 case, 1 pass
 ```
+
+## Phase 2: Use-case intake (2026-12-15)
+Done:
+- Seven use cases written, registered and approved by Marcos on 2026-12-15: UC-001 product create/update/delete, UC-002 find products, UC-003 product categories, UC-004 families, attributes and groups, UC-005 upload and organise an asset, UC-006 bulk-update products and follow the job, UC-007 who am I.
+- Every step maps to one of the 85 public operations. Plan correction: forward link routes and the single-job lookup are public (commit 203a8a1).
+- Decision: flows run after the tags they use (Phase 4).
+- Open questions carried into the use cases: SKU lookup, how to set an asset's category, PATCH on link routes, POST /product-families, job duration and failed-item shape.
+- Not done: independent review (results-reviewer agent not loaded in the session).
+Status at the end:
+```
+85 operations, 1 with cases, 1 cases
+flows: 7 (7 not-tested), 7 approved
+check: 0 errors, 1 warning (84 operations without cases)
+```

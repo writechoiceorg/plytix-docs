@@ -1,6 +1,6 @@
 # UC-007: Find out who the API token belongs to
 
-Requested by: Marcos · Approved by: · Guide target: new guide: first API call
+Requested by: Marcos · Approved by: Marcos, 2026-12-15 · Guide target: new guide: first API call
 
 ## Goal
 Check which user, account and role a token has, and look at the account's users and memberships.

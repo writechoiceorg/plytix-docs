@@ -1,6 +1,6 @@
 # UC-005: Upload an asset and organise it
 
-Requested by: Marcos · Approved by: · Guide target: new guide: assets
+Requested by: Marcos · Approved by: Marcos, 2026-12-15 · Guide target: new guide: assets
 
 ## Goal
 Add an asset from a URL, put it in a category, and group assets in a list.

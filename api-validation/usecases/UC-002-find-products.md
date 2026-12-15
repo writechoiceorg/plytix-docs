@@ -1,6 +1,6 @@
 # UC-002: Find products with filters, fields and pages
 
-Requested by: Marcos · Approved by: · Guide target: new guide: search products
+Requested by: Marcos · Approved by: Marcos, 2026-12-15 · Guide target: new guide: search products
 
 ## Goal
 Find products by SKU or attribute, choose which fields come back, and page through the results.
