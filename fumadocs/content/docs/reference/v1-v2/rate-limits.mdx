@@ -1,11 +1,15 @@
 ---
-title: V1/V2 rate limits
-description: "Reference for how rate limits work on V1/V2, what happens when you exceed them, and where to find the limits for your plan."
+title: V1 and V2 rate limits
+description: "Reference for how rate limits work on V1 and V2, what happens when you exceed them, and where to find the limits for your plan."
 ---
 
-import { KeyRegular, WarningRegular } from '@/components/icons';
+import { GaugeRegular, KeyRegular, WarningRegular } from '@/components/icons';
 
-Plytix enforces rate limits on the API so that no single account can degrade the platform for everyone else. This page covers how those limits work on V1/V2, what happens when you exceed them, and where to check the limits for your plan.
+<Callout type="info" title="V1 and V2">
+This page covers the V1 and V2 APIs. For V3 (Beta), see [V3 Rate limits](/reference/v3/rate-limits).
+</Callout>
+
+Plytix enforces rate limits on the API so that no single account can degrade the platform for everyone else. This page covers how those limits work on V1 and V2, what happens when you exceed them, and where to check the limits for your plan.
 
 <Callout type="warn" title="Checking your plan's limits">
   Rate limits vary by account plan. To confirm the limits that apply to your account, ask your account manager.
@@ -23,7 +27,7 @@ Your account plan sets the limits, and they apply to all resources in the API. T
 | PRO and Standard+ | 50 requests | 5,000 requests |
 
 {/* FLAG (open):
-  The plan values come from Plytix's V1/V2 rate-limits brief (materials/api-references/v1-reference/Plytix API v1_v2 Rate Limits.pdf, p. 1). V3 is hidden until its later release. When it's published, confirm with Plytix whether calls to V1/V2 and V3 add to one shared count.
+  The plan values come from Plytix's V1 and V2 rate-limits brief (materials/api-references/v1-reference/Plytix API v1_v2 Rate Limits.pdf, p. 1). V3 is now published: confirm with Plytix whether calls to V1, V2, and V3 add to one shared count.
 */}
 
 ## Exceeding your limit
@@ -38,5 +42,8 @@ If you reach either limit, the API returns a `429 TOO MANY REQUESTS` status code
   </Card>
   <Card icon={<WarningRegular />} title="Errors and status codes" href="/reference/v1-v2/errors-status-codes">
     See the status codes the API returns, including `429`.
+  </Card>
+  <Card icon={<GaugeRegular />} title="V3 rate limits" href="/reference/v3/rate-limits">
+    See how rate limits work in V3.
   </Card>
 </Cards>

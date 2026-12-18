@@ -45,14 +45,14 @@ export type SectionRoute = (typeof sections)[number]['route'];
  * search, llms.txt, .md routes and OG images together; next.config.mjs reads the
  * same file and skips redirects that would land on them.
  *
- * API V3 ships in a later phase (David, 6 Nov 2026, FB-061): the November 9
- * launch has the Plytix MCP pages and the V1/V2 reference only. Every API guide
- * is written for V3, so they're hidden with it. To publish V3, empty the list,
- * restore guides/meta.json, and revert the V1/V2 page edits from the same commit.
+ * The list is empty on staging: V3 and its guides are published for review
+ * (December 2026). On the November 9 launch (David, 6 Nov 2026, FB-061) it held
+ * reference/v3 and every V3 guide; to hide them again, list them here and trim
+ * guides/meta.json. V1 and V2 concept pages link to V3 in their MDX.
  */
 export const hiddenContent: readonly string[] = hiddenContentList;
 
-/** Whether V3 content is published. Drives the V3 notes in generated V1/V2 pages. */
+/** Whether V3 content is published. Drives the V3 notes in generated V1 and V2 pages. */
 export const v3Published = !hiddenContent.includes('reference/v3');
 
 /** Whether a content path (relative to content/docs, with or without extension) is hidden. */

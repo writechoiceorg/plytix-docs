@@ -1,11 +1,15 @@
 ---
-title: V1/V2 errors and status codes
-description: "Reference for the HTTP status codes the V1/V2 APIs return, and the response formats for successful requests and for errors."
+title: V1 and V2 errors and status codes
+description: "Reference for the HTTP status codes the V1 and V2 APIs return, and the response formats for successful requests and for errors."
 ---
 
-import { GaugeRegular, KeyRegular } from '@/components/icons';
+import { ArrowSwapRegular, GaugeRegular, KeyRegular, WarningRegular } from '@/components/icons';
 
-This page documents the HTTP status codes and the response formats you encounter when you call the V1/V2 APIs. Successful responses and error responses use different shapes, so it helps to know both before you write error handling.
+<Callout type="info" title="V1 and V2">
+This page covers the V1 and V2 APIs. For V3 (Beta), see [V3 Errors and status codes](/reference/v3/errors-status-codes).
+</Callout>
+
+This page documents the HTTP status codes and the response formats you encounter when you call the V1 and V2 APIs. Successful responses and error responses use different shapes, so it helps to know both before you write error handling.
 
 <Callout type="warn" title="Deprecation notice">
   The API sends a custom `X-Plytix-Deprecation` header in the response when the endpoint you're calling is scheduled for deprecation soon. Log this header in your integration so you hear about a retirement before it happens.
@@ -128,5 +132,11 @@ A detailed error lists each field that failed validation:
   </Card>
   <Card icon={<GaugeRegular />} title="Rate limits" href="/reference/v1-v2/rate-limits">
     See when the API returns `429` and how long to wait.
+  </Card>
+  <Card icon={<WarningRegular />} title="V3 errors and status codes" href="/reference/v3/errors-status-codes">
+    Compare these codes with the status codes and error shapes in V3.
+  </Card>
+  <Card icon={<ArrowSwapRegular />} title="Responses and updates" href="/guides/migrating-to-v3/responses-and-updates">
+    See how response and error handling change when you move to V3.
   </Card>
 </Cards>

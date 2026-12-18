@@ -1,14 +1,19 @@
 ---
 title: API Reference
-description: Open the V1/V2 API reference to browse every endpoint, with its parameters, request bodies, and example responses for each resource.
+description: Choose an API version to browse its endpoint reference, with parameters, request bodies, and example responses for each resource.
 ---
 
-import { HistoryRegular } from '@/components/icons';
+import { HistoryRegular, RocketRegular } from '@/components/icons';
 
-The Plytix API reference covers the V1 API, plus the small set of V2 (beta) endpoints. Use the sidebar to browse it, or open the overview below.
+Plytix's API is available in two versions. Each one has its own section in the sidebar, or use the cards below to open either one.
 
 <Cards>
-  <Card icon={<HistoryRegular />} title="V1/V2 (Legacy)" href="/reference/v1-v2/api-v1-v2-reference">
+  <Card icon={<RocketRegular />} title="V3 (Beta)" href="/reference/v3">
+    The newest version of the REST API, currently in beta. Use this for new integrations.
+  </Card>
+  <Card icon={<HistoryRegular />} title="V1 and V2" href="/reference/v1-v2/api-v1-v2-reference">
     Core concepts, authentication, and the reference for every V1 resource and V2 (beta) endpoint.
   </Card>
 </Cards>
+
+See [Migration overview](/guides/migrating-to-v3) for guidance on moving an existing V1 or V2 integration to V3.

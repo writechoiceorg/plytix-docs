@@ -14,25 +14,26 @@ export const metadata: Metadata = {
   twitter: { title: appName, description: siteDescription, images: [homeImage] },
 };
 
-// API V3 isn't public yet: the homepage points only to the V1/V2 reference and
-// avoids V3-dependent steps. The Help Center stays reachable from the footer.
+// The homepage leads with V3 (the guides and the V3 reference); the V1 and V2
+// reference is one click away in the API Reference sidebar. The Help Center
+// stays reachable from the footer.
 const cards = [
   {
     title: 'Get started',
     icon: RocketRegular,
     description:
-      'Authenticate with your API credentials and make your first request against the V1 and V2 API.',
-    bullets: ['Exchange your API key and password for a bearer token', 'Check rate limits and status codes'],
-    href: '/reference/v1-v2/token-authentication',
-    linkLabel: 'Authenticate your requests',
+      'Create an access token in your Plytix account and read your first products with the API V3.',
+    bullets: ['Create an access token in your account settings', 'Read products from your own catalog with curl'],
+    href: '/guides/quickstart',
+    linkLabel: 'Follow the quickstart',
   },
   {
     title: 'API reference',
     icon: BookOpenRegular,
     description:
       'Explore the resources the API exposes, with parameters, request bodies, and example responses for every endpoint.',
-    bullets: ['Products, assets, and categories', 'Filtering, search, and pagination'],
-    href: '/reference/v1-v2/api-v1-v2-reference',
+    bullets: ['Products, assets, and categories', 'Filtering, search, and pagination', 'V1 and V2 reference for existing integrations'],
+    href: '/reference/v3',
     linkLabel: 'Browse the reference',
   },
   {
@@ -82,7 +83,7 @@ export default function HomePage() {
         </p>
         <div className="flex flex-wrap items-center justify-center gap-4">
           <Link
-            href="/reference/v1-v2/api-v1-v2-reference"
+            href="/guides/what-is-the-plytix-api"
             className="inline-flex items-center rounded-full bg-[#7A52FF] px-6 py-3 text-lg text-white no-underline transition-colors hover:bg-[#6a40f5]"
           >
             Get started

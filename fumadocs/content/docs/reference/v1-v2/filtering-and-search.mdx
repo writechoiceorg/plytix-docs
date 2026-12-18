@@ -1,11 +1,15 @@
 ---
-title: V1/V2 filtering and search
-description: Reference for the search request body in V1/V2, including filters, operators, returned attributes, and relationship filters.
+title: V1 and V2 filtering and search
+description: Reference for the search request body in V1 and V2, including filters, operators, returned attributes, and relationship filters.
 ---
 
-import { FilterRegular, TextNumberListLtrRegular } from '@/components/icons';
+import { ArrowSwapRegular, FilterRegular, TextNumberListLtrRegular } from '@/components/icons';
 
-Search endpoints in V1/V2 take their filters in a JSON request body, not in the query string. This page documents that body: how to write filter conditions, which operators exist, how to choose the attributes that come back, and how to filter products by their relationships.
+<Callout type="info" title="V1 and V2">
+This page covers the V1 and V2 APIs. For V3 (Beta), see [V3 Filtering and search](/reference/v3/filtering-and-search).
+</Callout>
+
+Search endpoints in V1 and V2 take their filters in a JSON request body, not in the query string. This page documents that body: how to write filter conditions, which operators exist, how to choose the attributes that come back, and how to filter products by their relationships.
 
 Key points on this page:
 
@@ -102,7 +106,7 @@ Each searchable resource has a matching endpoint that lists its fields, the oper
 | Assets | `GET /api/v1/filters/asset` |
 | Relationships | `GET /api/v1/filters/relationships` |
 
-Use the `key` value from these responses as the `field` in a filter or as an entry in `attributes`. The same endpoint gives you each custom attribute's name and label.
+Use the `key` value from these responses as the `field` in a filter or as an entry in `attributes`. The same endpoint gives you each custom attribute's name and label. V3 has no equivalent of these endpoints.
 
 ## Choose which attributes come back
 
@@ -195,5 +199,11 @@ When a request includes a `relationships.` column in `attributes`, each product 
   </Card>
   <Card icon={<FilterRegular />} title="Get available product filters" href="/reference/v1-v2/available-filters/get-available-product-filters">
     List the product fields you can filter on, with their operators and keys.
+  </Card>
+  <Card icon={<FilterRegular />} title="V3 filtering and search" href="/reference/v3/filtering-and-search">
+    See the V3 filter syntax that replaces V1 filter objects.
+  </Card>
+  <Card icon={<ArrowSwapRegular />} title="Filter operators" href="/guides/migrating-to-v3/filter-operators">
+    Map V1 filter operators to their V3 query-string equivalents.
   </Card>
 </Cards>

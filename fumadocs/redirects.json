@@ -41,7 +41,7 @@
   },
   {
     "source": "/guides",
-    "destination": "/mcp/overview",
+    "destination": "/guides/what-is-the-plytix-api",
     "permanent": false
   },
   {
