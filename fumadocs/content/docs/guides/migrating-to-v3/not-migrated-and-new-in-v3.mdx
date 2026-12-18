@@ -15,7 +15,7 @@ Each entry below falls into one of these groups:
 
 ## V1 endpoints missing from the V3 contract
 
-The endpoints below remain documented in the [V1/V2 reference](/reference/v1-v2/api-v1-v2-reference), and none of them has a matching endpoint in the current V3 contract. [Endpoint mapping](/guides/migrating-to-v3/endpoint-mapping) gives the V3 outcome for every V1/V2 endpoint, including the ones with an equivalent.
+The endpoints below remain documented in the [V1 and V2 reference](/reference/v1-v2/api-v1-v2-reference), and none of them has a matching endpoint in the current V3 contract. [Endpoint mapping](/guides/migrating-to-v3/endpoint-mapping) gives the V3 outcome for every V1 and V2 endpoint, including the ones with an equivalent.
 
 | V1 endpoint | Status | What to do |
 |---|---|---|
@@ -26,7 +26,7 @@ The endpoints below remain documented in the [V1/V2 reference](/reference/v1-v2/
 | `POST /api/v1/accounts/api-credentials/search` | Legacy only | Keep on V1. You can manage API keys in the Plytix dashboard under the **API** tab, but that doesn't replace searching them through the API. |
 | `POST /api/v1/accounts/memberships/search` | Legacy only | Keep on V1. You can manage users in the Plytix dashboard, but that doesn't replace searching them through the API. |
 | `POST /api/v1/product_families/{product_family_id}/all_attributes/edit` | Alternative in V3, partial | Change each custom attribute's `level` with `PATCH /api/v3/product-families/{product_family_id}/attributes/{attribute_id}`. V3 has no documented way to set inheritance for system attributes, so keep that on V1. |
-| Relationship types (`/api/v1/relationships`), and adding, updating, or removing related products (`/api/v1/products/{product_id}/relationships/{relationship_id}` and its `/unlink`, plus their V2 counterparts) | Planned | Keep on V1/V2. V3's earlier relationship routes are retired, and their replacement, product relationship types, isn't documented yet. See [Product relationships](/guides/migrating-to-v3/endpoint-mapping#product-relationships). |
+| Relationship types (`/api/v1/relationships`), and adding, updating, or removing related products (`/api/v1/products/{product_id}/relationships/{relationship_id}` and its `/unlink`, plus their V2 counterparts) | Planned | Keep on V1 and V2. V3's earlier relationship routes are retired, and their replacement, product relationship types, isn't documented yet. See [Product relationships](/guides/migrating-to-v3/endpoint-mapping#product-relationships). |
 
 ## Bulk operations
 
@@ -53,9 +53,9 @@ Now that you know what doesn't move, you can explore these related pages.
 
 <Cards>
   <Card icon={<ArrowSwapRegular />} title="Migration overview" href="/guides/migrating-to-v3">
-    Plan the full migration, from what moves to V3 to what stays on V1/V2.
+    Plan the full migration, from what moves to V3 to what stays on V1 and V2.
   </Card>
-  <Card icon={<BookOpenRegular />} title="API V1/V2 reference" href="/reference/v1-v2/api-v1-v2-reference">
+  <Card icon={<BookOpenRegular />} title="API V1 and V2 reference" href="/reference/v1-v2/api-v1-v2-reference">
     Browse the endpoints your integration keeps calling on the older versions.
   </Card>
 </Cards>

@@ -16,7 +16,7 @@ const umamiWebsiteId = process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID;
 // Where the tracker sends pageviews (`data-host-url`). Unset: the script's own host.
 const umamiHostUrl = process.env.NEXT_PUBLIC_UMAMI_HOST_URL || undefined;
 
-// Page titles keep their own name ("Get a product · V1 (Legacy)") and take the
+// Page titles keep their own name ("Get a product · V1") and take the
 // portal name as a suffix (STG-001).
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

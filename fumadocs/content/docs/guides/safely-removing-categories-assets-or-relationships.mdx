@@ -68,7 +68,7 @@ Follow the steps below to read a product's current categories, remove one of the
   Earlier versions of this guide used `/api/v3/products/<product_id>/relationships/<relationship_id>`, `/api/v3/relationships`, `/api/v3/related-products`, and the `product_relationships` field. They're no longer part of V3: the routes return `404`, `405`, or `422`, so don't build on them. Their replacement, product relationship types, isn't documented yet.
 </Callout>
 
-Until V3 relationship types are documented, manage a product's related products with the V1/V2 API, which uses its own [authentication](/reference/v1-v2/token-authentication):
+Until V3 relationship types are documented, manage a product's related products with the V1 and V2 API, which uses its own [authentication](/reference/v1-v2/token-authentication):
 
 - [Remove products from a relationship](/reference/v1-v2/products/remove-related-products) unlinks the related products you name from one relationship, and keeps the others.
 - [Add products to a relationship](/reference/v1-v2/products/add-related-products) links them again.

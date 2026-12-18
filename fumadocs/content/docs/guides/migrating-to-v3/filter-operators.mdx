@@ -119,7 +119,7 @@ The pairs below show the same filter in both versions, using only equality and n
 
 ### A custom attribute
 
-This filter finds products whose `stock` custom attribute is greater than 10. V1/V2 names the attribute with an `attributes.` prefix inside the filter object:
+This filter finds products whose `stock` custom attribute is greater than 10. V1 and V2 name the attribute with an `attributes.` prefix inside the filter object:
 
 ```json
 {
@@ -139,7 +139,7 @@ Both return the products with a `stock` value above 10.
 
 ### A boolean group
 
-This filter finds products that are drafts or were created after January 1, 2026, and that also have a `stock` above 10 or a `suggested_retail_price` below 20. V1/V2 expands the two OR groups into every pairing:
+This filter finds products that are drafts or were created after January 1, 2026, and that also have a `stock` above 10 or a `suggested_retail_price` below 20. V1 and V2 expand the two OR groups into every pairing:
 
 ```json
 {

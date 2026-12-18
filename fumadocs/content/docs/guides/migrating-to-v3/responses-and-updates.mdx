@@ -1,6 +1,6 @@
 ---
 title: "Responses and updates"
-description: "Compare V1/V2 and V3 response conventions, and learn the update and delete behaviors that break migrated code, such as replacing the attributes map."
+description: "Compare V1 and V2 and V3 response conventions, and learn the update and delete behaviors that break migrated code, such as replacing the attributes map."
 ---
 
 import { DocumentEditRegular, WarningRegular } from '@/components/icons';
@@ -9,9 +9,9 @@ V3 changed what a write gives back and what a write does. The status codes are t
 
 ## Response conventions
 
-The V1/V2 column follows the documented examples in the V1/V2 Postman collection, which vary by operation. The V3 column follows the current V3 OpenAPI specification.
+The V1 and V2 column follows the documented examples in the V1 and V2 Postman collection, which vary by operation. The V3 column follows the current V3 OpenAPI specification.
 
-| Operation | V1/V2 | V3 |
+| Operation | V1 and V2 | V3 |
 |---|---|---|
 | Search | `200` with `data` as an array and `pagination` | `200` with `data` as an array and `pagination` |
 | Get one | `200` with `data` as an array holding one record | `200` with `data` as an object and no `pagination` key |
@@ -23,7 +23,7 @@ The V1/V2 column follows the documented examples in the V1/V2 Postman collection
 
 ## Response shapes
 
-Response bodies depend on the operation, and the `204` from a DELETE has no body to parse. Where a response carries `data`, its shape changes with the operation: a search returns an array, while a single-record GET, a create, and an update return an object. V1/V2 wraps single records in an array, so code that reads `data[0]` has to read `data` instead, even when the record inside looks the same.
+Response bodies depend on the operation, and the `204` from a DELETE has no body to parse. Where a response carries `data`, its shape changes with the operation: a search returns an array, while a single-record GET, a create, and an update return an object. V1 and V2 wrap single records in an array, so code that reads `data[0]` has to read `data` instead, even when the record inside looks the same.
 
 A V3 search returns `data` as an array:
 
@@ -51,7 +51,7 @@ A V3 GET on one record returns `data` as an object (abridged):
 }
 ```
 
-The V1/V2 GET wraps the same record in an array (abridged):
+The V1 and V2 GET wraps the same record in an array (abridged):
 
 ```json
 {
@@ -92,7 +92,7 @@ A failed V3 request returns an `errors` array. This one is a create sent without
 
 V3's PATCH returns `200` with the updated record in `data`, so you can check the result without reading the record again. A PATCH on one field, such as `attributes/brand`, returns the whole record too, not only that field.
 
-Code that reads V1/V2 update or create responses needs checking: `data` is now an object rather than an array. For products, an update and a create both leave out expanded relations such as `categories`, `assets`, and `thumbnail`, so read the record back if your integration needs them.
+Code that reads V1 and V2 update or create responses needs checking: `data` is now an object rather than an array. For products, an update and a create both leave out expanded relations such as `categories`, `assets`, and `thumbnail`, so read the record back if your integration needs them.
 
 ## How PATCH treats the attributes map
 

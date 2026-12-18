@@ -1,21 +1,21 @@
 ---
 title: "Endpoint mapping"
-description: "Reference for every endpoint in the V1/V2 reference and what replaces it in V3, resource by resource: a V3 equivalent, a workaround, or staying on V1/V2."
+description: "Reference for every endpoint in the V1 and V2 reference and what replaces it in V3, resource by resource: a V3 equivalent, a workaround, or staying on V1 and V2."
 ---
 
 import { BookOpenRegular, DocumentEditRegular } from '@/components/icons';
 
-This page maps every endpoint in the [V1/V2 reference](/reference/v1-v2/api-v1-v2-reference) to V3, one resource at a time, and ends with the link and unlink endpoints that replaced V1's array fields. V2 endpoints are covered through their V1 counterparts, as each section notes. The Notes column records where the payload, the scope of the operation, or the response shape changes, because a similar-looking path doesn't always have the same effect.
+This page maps every endpoint in the [V1 and V2 reference](/reference/v1-v2/api-v1-v2-reference) to V3, one resource at a time, and ends with the link and unlink endpoints that replaced V1's array fields. V2 endpoints are covered through their V1 counterparts, as each section notes. The Notes column records where the payload, the scope of the operation, or the response shape changes, because a similar-looking path doesn't always have the same effect.
 
 Every row has one of three outcomes:
 
 - **A V3 endpoint:** V3 does the same operation, with the differences in Notes.
 - **No dedicated endpoint:** V3 has no matching endpoint, but Notes gives the workflow that covers the operation.
-- **No V3 equivalent** or **Not available yet:** V3 can't do the operation, so keep that call on V1/V2. "Not available yet" means a replacement is planned but not documented. [What's new and not migrated](/guides/migrating-to-v3/not-migrated-and-new-in-v3) collects those in one place. It's part of the reference set for [Migration overview](/guides/migrating-to-v3).
+- **No V3 equivalent** or **Not available yet:** V3 can't do the operation, so keep that call on V1 and V2. "Not available yet" means a replacement is planned but not documented. [What's new and not migrated](/guides/migrating-to-v3/not-migrated-and-new-in-v3) collects those in one place. It's part of the reference set for [Migration overview](/guides/migrating-to-v3).
 
 ## Products
 
-Every V1 endpoint in this table also has a V2 counterpart under `/api/v2`. V2 is a separate products-only beta, so check the [V1/V2 reference](/reference/v1-v2/api-v1-v2-reference) before treating a V2 path as interchangeable with its V1 version.
+Every V1 endpoint in this table also has a V2 counterpart under `/api/v2`. V2 is a separate products-only beta, so check the [V1 and V2 reference](/reference/v1-v2/api-v1-v2-reference) before treating a V2 path as interchangeable with its V1 version.
 
 | V1 | V3 | Notes |
 |---|---|---|

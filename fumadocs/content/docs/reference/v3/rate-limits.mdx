@@ -15,7 +15,7 @@ Plytix enforces rate limits on the API so that no single account can degrade the
 
 Your account plan sets how many requests you can make. To find the limits for your account during the V3 beta, ask your account manager.
 
-{/* FLAG (open): D7 and David's answer of 2026-12-07 ("Leave quotas and Bulk counting rules out of this update"). The V1/V2 plan values (20 per 10 seconds and 2,000 per hour; 50 and 5,000), the two time windows, and "every request counts as one hit" were removed on 2026-12-07. Add the V3 values and how a bulk request counts only when Plytix publishes them. */}
+{/* FLAG (open): D7 and David's answer of 2026-12-07 ("Leave quotas and Bulk counting rules out of this update"). The V1 and V2 plan values (20 per 10 seconds and 2,000 per hour; 50 and 5,000), the two time windows, and "every request counts as one hit" were removed on 2026-12-07. Add the V3 values and how a bulk request counts only when Plytix publishes them. */}
 
 Rate limits are enforced across all resources available in the API, and they're based on your account plan. Some large clients have found their plan's limit too low for occasional high-volume operations, such as uploading a large catalog, and have requested a temporary rate-limit extension for those operations. If your integration needs to do something similar, ask your account manager ahead of time rather than building around the assumption that a temporary extension is automatic.
 

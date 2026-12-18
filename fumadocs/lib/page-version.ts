@@ -5,7 +5,7 @@ type PageLike = Parameters<typeof getPageOperation>[0] & { slugs: string[] };
 
 const VERSION_LABELS: Record<string, string> = {
   v3: 'V3 (Beta)',
-  'v1-v2': 'V1/V2 (Legacy)',
+  'v1-v2': 'V1 and V2',
 };
 
 /**
@@ -19,7 +19,7 @@ export function getPageVersionLabel(page: PageLike): string | undefined {
   // V1 and V2 (beta) both have pages such as "Create a product"; name the one
   // each endpoint belongs to.
   const found = slugs[1] === 'v1-v2' ? getPageOperation(page) : undefined;
-  if (found?.path.startsWith('/api/v1/')) return 'V1 (Legacy)';
-  if (found?.path.startsWith('/api/v2/')) return 'V2 beta (Legacy)';
+  if (found?.path.startsWith('/api/v1/')) return 'V1';
+  if (found?.path.startsWith('/api/v2/')) return 'V2 beta';
   return VERSION_LABELS[slugs[1]];
 }

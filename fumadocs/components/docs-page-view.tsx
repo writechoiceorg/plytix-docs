@@ -94,8 +94,9 @@ function v3EquivalentFor(path: string): { href: string; label: string } {
 }
 
 /**
- * V1/V2 endpoint pages are generated, so their version note is added here
- * rather than in each file. Concept pages carry the same note in their MDX.
+ * V1 and V2 endpoint pages are generated, so their version note is added here
+ * rather than in each file. It names the endpoint's own version, since V2
+ * covers only some product endpoints. Concept pages carry a similar note in their MDX.
  */
 function LegacyVersionNote({ slugs, page }: { slugs: string[]; page: NonNullable<ReturnType<typeof source.getPage>> }) {
   // The note only points to V3, so it's off while V3 is hidden (hiddenContent).
@@ -107,7 +108,7 @@ function LegacyVersionNote({ slugs, page }: { slugs: string[]; page: NonNullable
   const api = found.path.startsWith('/api/v2/') ? 'V2 beta API' : 'V1 API';
   const target = v3EquivalentFor(found.path);
   return (
-    <Callout type="info" title="V1/V2 (Legacy)">
+    <Callout type="info" title={api}>
       This endpoint is part of the {api}. For V3 (Beta), see <Link href={target.href}>{target.label}</Link>.
     </Callout>
   );
@@ -152,32 +153,32 @@ function operationDescription(summary: string, version: string, route: string): 
  */
 const PAGE_META_OVERRIDES: Record<string, { title?: string; description?: string }> = {
   '/reference/v1-v2/product-families/list-all-family-attributes': {
-    title: 'List all family attributes · V1 (Legacy)',
+    title: 'List all family attributes · V1',
     description:
-      'List every attribute of a product family, system attributes included, with its inheritance level. Plytix V1 (Legacy) API.',
+      'List every attribute of a product family, system attributes included, with its inheritance level. Plytix V1 API.',
   },
   '/reference/v1-v2/product-families/edit-all-family-attributes': {
-    title: 'Edit all family attributes · V1 (Legacy)',
+    title: 'Edit all family attributes · V1',
     description:
-      "Set the inheritance level of a product family's attributes, system attributes included. Plytix V1 (Legacy) API.",
+      "Set the inheritance level of a product family's attributes, system attributes included. Plytix V1 API.",
   },
   '/reference/v1-v2/authentication/get-token': {
     description:
-      'Exchange your API key and password for the bearer token every V1/V2 request needs. Plytix V1/V2 (Legacy) API: POST /auth/api/get-token.',
+      'Exchange your API key and password for the bearer token every V1 and V2 request needs. Plytix V1 and V2 API: POST /auth/api/get-token.',
   },
   '/reference/v1-v2/product-attribute-groups/create-product-attribute-group': {
     description:
-      'Create a product attribute group and choose the attributes it holds. Plytix V1 (Legacy) API: POST /api/v1/attribute-groups/product.',
+      'Create a product attribute group and choose the attributes it holds. Plytix V1 API: POST /api/v1/attribute-groups/product.',
   },
   '/reference/v1-v2/available-filters/get-available-product-filters': {
     description:
-      'List the fields you can filter products on, and the operators each one accepts. Plytix V1 (Legacy) API: GET /api/v1/filters/product.',
+      'List the fields you can filter products on, and the operators each one accepts. Plytix V1 API: GET /api/v1/filters/product.',
   },
 };
 
 /**
  * Titles get the site name from the root layout's title template, and
- * reference pages also name their API version, so V3 and V1/V2 pages with the
+ * reference pages also name their API version, so V3, V1 and V2 pages with the
  * same name ("Get a product") stay distinct in tabs and search results.
  * Generated endpoint pages have no description of their own, so one is built
  * from the operation.

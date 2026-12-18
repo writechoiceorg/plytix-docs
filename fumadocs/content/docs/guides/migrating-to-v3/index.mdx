@@ -1,21 +1,21 @@
 ---
 title: "Migration overview"
-description: "Decide which parts of a V1/V2 integration move to V3, which have to stay where they are, and how to convert the parts that move."
+description: "Decide which parts of a V1 or V2 integration move to V3, which have to stay where they are, and how to convert the parts that move."
 ---
 
 import { BoxDismissRegular, DocumentEditRegular, FilterRegular, KeyRegular, SearchRegular, TableRegular } from '@/components/icons';
 
-V3 reorganized the Plytix API rather than replicating it. Most of what a V1/V2 integration does moves across and gets better in the process, but a few operations have no V3 equivalent at all, so a working integration usually ends up calling both versions rather than cutting over wholesale.
+V3 reorganized the Plytix API rather than replicating it. Most of what a V1 or V2 integration does moves across and gets better in the process, but a few operations have no V3 equivalent at all, so a working integration usually ends up calling both versions rather than cutting over wholesale.
 
-This guide covers that split: what moves, what stays, and how to convert the parts that move. V1/V2 keep their current authentication, and V3 uses access tokens you create in your account settings.
+This guide covers that split: what moves, what stays, and how to convert the parts that move. V1 and V2 keep their current authentication, and V3 uses access tokens you create in your account settings.
 
 ## Prerequisites
 
 Before you start, you need:
 
-- **A working V1/V2 integration**, and access to its source. This guide assumes you're changing existing code, not starting fresh.
+- **A working V1 or V2 integration**, and access to its source. This guide assumes you're changing existing code, not starting fresh.
 - **A test account or a safe dataset.** Write behavior differs between versions in ways that are hard to spot until something is already deleted.
-- **Your current API credentials** for the calls you keep on V1/V2, and **V3 beta access** for the calls that move. V3 uses its own access tokens; see step 2.
+- **Your current API credentials** for the calls you keep on V1 and V2, and **V3 beta access** for the calls that move. V3 uses its own access tokens; see step 2.
 
 ## Migrate your integration
 
@@ -34,7 +34,7 @@ Before you start, you need:
    | Connecting assets to a product | Media and media gallery attributes: a media attribute takes a bare asset ID and a gallery takes an array of IDs. `thumbnail_id` sets the main image |
    | Listing and reading account users and memberships | `GET /api/v3/users` and `GET /api/v3/memberships` list them for the current account, with lookups by ID. They're read-only and for account managers only: other callers get `403` |
 
-   **Keep these on V1/V2.** They have no confirmed V3 equivalent today:
+   **Keep these on V1 and V2.** They have no confirmed V3 equivalent today:
 
    | Operation | V1 endpoint | Status in V3 |
    |---|---|---|
@@ -47,13 +47,13 @@ Before you start, you need:
 
    **Bulk product writes run as jobs in V3.** To create, update, or delete many products, send one batch to `/api/v3/-/bulk/products`. The `202` response holds a `bulk_job_id`, and the job's result counts the products that succeeded and failed. See [Update products in bulk and check the results](/guides/updating-products-in-bulk). Other resources have no bulk endpoints, so a large change to them is many single requests, paced under your [rate limit](/reference/v3/rate-limits).
 
-   <Callout type="info" title="Keeping some calls on V1/V2">
-     If your integration keeps some calls on V1/V2, each version authenticates in its own way. V1/V2 keep the current token flow, and V3 uses an access token you create in your account settings. A V3 access token works only with V3, so you need both.
+   <Callout type="info" title="Keeping some calls on V1 and V2">
+     If your integration keeps some calls on V1 and V2, each version authenticates in its own way. V1 and V2 keep the current token flow, and V3 uses an access token you create in your account settings. A V3 access token works only with V3, so you need both.
    </Callout>
 
 2. **Plan authentication for each version.**
 
-   V1/V2 keep their current authentication: you exchange your API Key and password for a bearer token and send it in the `Authorization` header. Your credentials, their roles, and your token-refresh logic keep working for those calls. V3 doesn't use that exchange. You create an access token in the **API v3** tab of your account settings, choose its permissions and expiration date, and send it directly as the bearer token. It lasts until the expiration date you chose rather than 15 minutes, so your V3 calls don't need the token-refresh logic, but your integration does need a way to receive a new token when you rotate or replace it. See [Authentication and base URLs](/guides/migrating-to-v3/authentication-and-base-urls) for both flows side by side.
+   V1 and V2 keep their current authentication: you exchange your API Key and password for a bearer token and send it in the `Authorization` header. Your credentials, their roles, and your token-refresh logic keep working for those calls. V3 doesn't use that exchange. You create an access token in the **API v3** tab of your account settings, choose its permissions and expiration date, and send it directly as the bearer token. It lasts until the expiration date you chose rather than 15 minutes, so your V3 calls don't need the token-refresh logic, but your integration does need a way to receive a new token when you rotate or replace it. See [Authentication and base URLs](/guides/migrating-to-v3/authentication-and-base-urls) for both flows side by side.
 
 3. **Convert your searches from a POST body to a GET query.**
 
@@ -161,7 +161,7 @@ Before you start, you need:
 
    | Operation | V3 response |
    |---|---|
-   | Create | `201` with `data` as an object holding the resource's creation representation. For products, that leaves out expanded relations such as `categories` and `assets`. V1/V2 return the created record inside an array |
+   | Create | `201` with `data` as an object holding the resource's creation representation. For products, that leaves out expanded relations such as `categories` and `assets`. V1 and V2 return the created record inside an array |
    | Update (PATCH) | `200` with `data` as an object holding the updated record, also for a PATCH on one field. For products, it has the same fields as a create |
    | Delete | `204` with no body |
    | Duplicate on create | `409` |
@@ -221,7 +221,7 @@ Six reference pages sit under this guide and carry the detail the steps above po
 
 <Cards>
   <Card icon={<KeyRegular />} title="Authentication and base URLs" href="/guides/migrating-to-v3/authentication-and-base-urls">
-    The base URLs and path prefixes, the V1/V2 token flow, and V3 access tokens.
+    The base URLs and path prefixes, the V1 and V2 token flow, and V3 access tokens.
   </Card>
   <Card icon={<SearchRegular />} title="Search and pagination" href="/guides/migrating-to-v3/searching-and-pagination">
     The V1 search body translated into a V3 query string, and how V3 pages.
@@ -233,7 +233,7 @@ Six reference pages sit under this guide and carry the detail the steps above po
     What each write returns, and the behaviors that break migrated code.
   </Card>
   <Card icon={<TableRegular />} title="Endpoint mapping" href="/guides/migrating-to-v3/endpoint-mapping">
-    The V1/V2 endpoints with their V3 equivalents, resource by resource.
+    The V1 and V2 endpoints with their V3 equivalents, resource by resource.
   </Card>
   <Card icon={<BoxDismissRegular />} title="What's new and not migrated" href="/guides/migrating-to-v3/not-migrated-and-new-in-v3">
     What has no V3 counterpart, what V3 added, and what V2 covers.
