@@ -1,6 +1,7 @@
 import { llms, loader } from 'fumadocs-core/source';
 import { fluentIconsPlugin } from './fluent-icons-plugin';
 import { sidebarTitlePlugin } from './sidebar-title-plugin';
+import { mcpSectionPlugin } from './mcp-section-plugin';
 import { z } from 'zod';
 import { absoluteUrl, appName, docsRoute, getPageUrl, isHiddenContent, siteDescription } from './shared';
 import { defineDocs } from 'fumadocs-mdx/macro';
@@ -47,7 +48,7 @@ export const source = loader({
   baseUrl: docsRoute,
   url: (slugs) => getPageUrl(slugs),
   source: publishedSource,
-  plugins: [fluentIconsPlugin(), sidebarTitlePlugin(), openapi.loaderPlugin()],
+  plugins: [fluentIconsPlugin(), sidebarTitlePlugin(), mcpSectionPlugin(), openapi.loaderPlugin()],
 });
 
 type PageNode = Parameters<typeof source.getNodePage>[0];

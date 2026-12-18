@@ -53,13 +53,11 @@ const isMcpUrl = (url: string) => url.startsWith(`${mcpRoute}/`);
 /**
  * Header tabs: Guides, API Reference, and MCP, as on main.
  *
- * The Plytix MCP section (guides/mcp, served at /mcp) gets its own "MCP" tab.
- * It's a nested folder inside Guides, and Fumadocs only makes tabs out of root
- * folders. A folder tab also links to the current page while its folder is
- * active, so on /mcp/** a Guides folder tab would point back at the MCP page.
- * Every tab is therefore a plain link with a fixed url, active on an explicit
- * set of urls: its folder's pages, minus the MCP pages for Guides. When the MCP
- * section is all its root folder publishes, that folder gets no tab of its own.
+ * The Plytix MCP section (guides/mcp, served at /mcp) is moved out of Guides
+ * into a root folder of its own (lib/mcp-section-plugin.ts), so it has its own
+ * sidebar; its tab is labeled "MCP", as on main. A folder tab links to the
+ * current page while its folder is active, so every tab is a plain link with a
+ * fixed url instead, active on an explicit set of urls: its folder's pages.
  */
 function getTabs(tree: PageTree.Root): LayoutTab[] {
   const folderUrls = new Map<PageTree.Folder, string[]>();
